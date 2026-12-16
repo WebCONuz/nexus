@@ -1,0 +1,58 @@
+# Roadmap
+
+Ordered by priority. `TODO(<feature>)` comments mark the main insertion points in the code.
+
+## 1. Landing
+
+- [ ] Hero: mission bento with live waveform and radar, side metrics, pointer parallax
+- [ ] First Signal: pinned counter, waveform drawn by scroll, backdrop parallax
+- [ ] Universe preview: live 3D map of the four galaxies with fly-to selection
+- [ ] Featured discoveries: asymmetric tiles, category filter, hover canvases
+- [ ] Instrument: tilted live preview that flattens on scroll, performance strip
+- [ ] Final CTA: Thalassa-4 sunrise horizon, hyperspace transition into `/universe`
+
+## 2. Universe Explorer
+
+- [ ] System markers with label modes, object selection
+- [ ] GSAP camera rig: galaxy dives, planet focus, orbit lock
+- [ ] HUD: left navigation, object panel, bottom controls, layer selector, minimap
+- [ ] Mobile bottom sheet for region and planet
+
+## 3. Planet Detail
+
+- [ ] SVG charts: area, donut, treemap, bars
+- [ ] Textures for the other planets, layer switch (surface, clouds, thermal)
+
+## 4. Galaxy
+
+- [ ] Point-cloud hero
+- [ ] Pannable system map with routes, legend and cursor coordinates
+
+## 5. Star System
+
+- [ ] 3D orbits with a planet selector
+
+## 6. Explore
+
+- [ ] List view, sort by discovery date, filters in the URL, mobile load-more
+
+## 7. Codex
+
+- [ ] Archive search, category filter, sorting, entry pages
+- [ ] Force-directed knowledge graph
+
+## 8. Discoveries
+
+- [ ] Concentric progress rings per galaxy
+- [ ] Mission log entries from real actions
+
+## 9. Profile and Settings
+
+- [ ] Profile editing, share card, quick settings
+- [ ] Language, units, HUD opacity, camera controls, live preview
+- [ ] Sound: settings are stored, but nothing plays yet
+
+## Across features
+
+- [ ] Notifications: read state and entries raised by the stores
+- [ ] Real Open Graph image
