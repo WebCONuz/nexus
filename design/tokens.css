@@ -1,0 +1,157 @@
+/* ==========================================================================
+   NEXUS — Digital Universe · Design tokens (v2)
+   Source of truth: Figma › "A — Design System" (Variables: Primitives,
+   Semantic, Spacing & Radius · Text styles · Effect styles).
+   Use the SEMANTIC tokens in components; primitives are for the token layer only.
+   ========================================================================== */
+
+:root {
+  /* ---------- Primitives ---------- */
+  --nx-void-black: #070a12;
+  --nx-deep-space: #0d1424;
+  --nx-nebula-navy: #18233b;
+  --nx-nebula-navy-2: #22304d;
+  --nx-space-black: #03050b;        /* immersive scene background (Universe, heroes) */
+  --nx-panel: #0e1526;              /* bottom sheets, drawers, command palette */
+
+  --nx-cosmic-indigo: #6b75f5;
+  --nx-nebula-violet: #8a7cf8;
+  --nx-signal-cyan: #5cd6d0;
+
+  --nx-text-100: #f2f4fa;
+  --nx-text-300: #a1a9bd;
+  --nx-text-500: #69748d;
+
+  --nx-success: #4cc38a;
+  --nx-warning: #e8b44c;
+  --nx-danger: #e5605a;
+  --nx-uncharted: #7f95c9;
+
+  /* Galaxy accents — only inside their galaxy's context */
+  --nx-aetherion: #4fb3f0;  --nx-aetherion-300: #9adcf5;
+  --nx-veloris:   #c46be8;  --nx-veloris-300:   #e3a6f2;
+  --nx-umbra:     #e2573a;  --nx-umbra-300:     #f59a6b;
+  --nx-unknown:   #3e5a9e;  --nx-unknown-300:   #7f95c9;
+
+  /* ---------- Semantic ---------- */
+  --bg-canvas: var(--nx-void-black);
+  --bg-scene: var(--nx-space-black);
+  --bg-surface: var(--nx-deep-space);
+  --bg-elevated: var(--nx-nebula-navy);
+  --bg-panel: var(--nx-panel);
+  --border-subtle: rgb(242 244 250 / 0.08);
+  --border-default: rgb(242 244 250 / 0.14);
+  --border-strong: rgb(242 244 250 / 0.22);
+
+  --text-primary: var(--nx-text-100);
+  --text-secondary: var(--nx-text-300);
+  --text-muted: var(--nx-text-500);
+  --text-on-light: var(--nx-void-black);
+
+  --accent-primary: var(--nx-cosmic-indigo);
+  --accent-secondary: var(--nx-nebula-violet);
+  --accent-signal: var(--nx-signal-cyan);   /* live / selected / focus — the ONE accent */
+
+  --status-explored: var(--nx-success);
+  --status-partial: var(--nx-warning);
+  --status-restricted: var(--nx-danger);
+  --status-uncharted: var(--nx-uncharted);
+  --status-new-signal: var(--nx-signal-cyan);
+
+  /* ---------- Gradients ---------- */
+  --grad-signal: linear-gradient(90deg, #6b75f5 0%, #5cd6d0 100%);          /* progress, tracks */
+  --grad-headline: linear-gradient(90deg, #9adcf5 0%, #8a7cf8 100%);        /* hero accent word */
+  --grad-scrim-bottom: linear-gradient(180deg, rgb(7 10 18 / 0) 0%, #070a12 100%);
+  --grad-scrim-left: linear-gradient(90deg, #03050b 0%, rgb(3 5 11 / 0.94) 32%, rgb(3 5 11 / 0.45) 62%, rgb(3 5 11 / 0) 100%);
+
+  /* ---------- Glass (HUD panels) ---------- */
+  --glass-fill: linear-gradient(120deg, rgb(26 36 64 / 0.55) 0%, rgb(11 17 32 / 0.65) 100%);
+  --glass-fill-strong: linear-gradient(120deg, rgb(26 36 64 / 0.75) 0%, rgb(11 17 32 / 0.85) 100%);
+  --glass-border: rgb(242 244 250 / 0.12);  /* Figma uses a 1px gradient stroke 22% → 5% → 12% */
+  --glass-blur: 32px;
+  --glass-shadow: 0 20px 50px -10px rgb(0 0 0 / 0.35);
+
+  /* ---------- Elevation & glow (use sparingly) ---------- */
+  --shadow-1: 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 16px 48px -8px rgb(0 0 0 / 0.45);
+  --shadow-overlay: 0 40px 100px -10px rgb(0 0 0 / 0.6);
+  --glow-signal: 0 0 24px rgb(92 214 208 / 0.35);
+  --glow-indigo: 0 8px 32px -4px rgb(107 117 245 / 0.4);
+  --glow-light-button: 0 8px 32px -6px rgb(204 217 255 / 0.25);
+  --focus-ring: 0 0 0 2px var(--nx-signal-cyan);
+
+  /* ---------- Typography ---------- */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* size / line-height / letter-spacing / weight  (desktop) */
+  --type-display-xl: 300 112px/104px var(--font-display);   --ls-display-xl: -0.04em;
+  --type-display-l: 300 80px/80px var(--font-display);      --ls-display-l: -0.03em;
+  --type-h1: 400 56px/60px var(--font-display);             --ls-h1: -0.02em;
+  --type-h2: 400 40px/46px var(--font-display);             --ls-h2: -0.015em;
+  --type-h3: 500 28px/34px var(--font-display);             --ls-h3: -0.01em;
+  --type-h4: 500 20px/26px var(--font-display);             --ls-h4: -0.005em;
+  --type-card-title: 500 18px/24px var(--font-display);     --ls-card-title: -0.003em;
+  --type-body-l: 400 18px/30px var(--font-sans);
+  --type-body-m: 400 15px/24px var(--font-sans);
+  --type-body-s: 400 13px/20px var(--font-sans);
+  --type-label-m: 500 14px/20px var(--font-sans);
+  --type-label-s: 500 12px/16px var(--font-sans);           --ls-label-s: 0.002em;
+  --type-overline: 500 11px/16px var(--font-mono);          --ls-overline: 0.12em;  /* uppercase */
+  --type-data-l: 400 24px/28px var(--font-mono);            --ls-data-l: -0.02em;
+  --type-data-m: 400 14px/20px var(--font-mono);
+  --type-data-s: 400 11px/16px var(--font-mono);            --ls-data-s: 0.02em;
+
+  /* Button label: Inter Medium 13px, uppercase, letter-spacing 0.08em */
+
+  /* ---------- Spacing (4-pt) ---------- */
+  --space-0: 0;     --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px;  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;
+  --space-10: 40px; --space-12: 48px; --space-16: 64px; --space-20: 80px;
+  --space-24: 96px; --space-32: 128px;
+
+  /* ---------- Radius ---------- */
+  --radius-xs: 4px;  --radius-sm: 8px;  --radius-md: 12px;  --radius-lg: 16px;
+  --radius-xl: 24px; --radius-2xl: 28px; --radius-full: 999px;
+  /* cards 20–22px · panels 24–28px · bottom sheets 32px (top corners) */
+
+  /* ---------- Layout ---------- */
+  --container: 1200px;     /* desktop content width (1440 − 2×120) */
+  --gutter: 24px;
+  --page-margin: 120px;    /* desktop */
+  --page-margin-mobile: 24px;
+  --hud-inset: 24px;       /* immersive screens: HUD floats 24px from edges */
+  --tabbar-height: 68px;   /* mobile, + 34px home-indicator safe area */
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* expo.out — reveals */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* power3.inOut — camera flights */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);      /* UI state changes */
+  --dur-fast: 150ms;      /* hover, press */
+  --dur-base: 250ms;      /* toggles, chips, tooltips */
+  --dur-slow: 450ms;      /* panels, drawers, page dissolve */
+  --dur-camera: 1400ms;   /* galaxy / planet focus flights */
+  --stagger: 80ms;        /* card & bento entrance */
+  --signal-period: 41s;   /* the NX-0001 pulse — waveform & radar cycles */
+}
+
+/* Mobile type overrides (≤ 480px) */
+@media (max-width: 480px) {
+  :root {
+    --type-display-xl: 300 56px/54px var(--font-display);
+    --type-display-l: 300 48px/48px var(--font-display);
+    --type-h1: 400 34px/38px var(--font-display);
+    --type-h2: 400 28px/31px var(--font-display);
+    --type-h3: 500 24px/29px var(--font-display);
+    --type-body-l: 400 16px/26px var(--font-sans);
+  }
+}
+
+/* Reduced motion: camera flights → cross-fades, no auto-rotation */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-camera: 0ms;
+    --stagger: 0ms;
+  }
+}
