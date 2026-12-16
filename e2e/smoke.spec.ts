@@ -156,3 +156,22 @@ test("the instrument window follows the chosen capability", async ({ page }) => 
     "/universe",
   );
 });
+
+test("entering NEXUS jumps through hyperspace", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const overlay = page.locator("[data-part=hyperspace]");
+  await page.getByRole("link", { name: "Enter NEXUS" }).click();
+  await expect(overlay).toBeVisible();
+  await expect(page).toHaveURL("/universe");
+  await expect(overlay).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Aetherion" })).toBeVisible();
+});
+
+test("reduced motion enters NEXUS without the jump", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Enter NEXUS" }).click();
+  await expect(page.locator("[data-part=hyperspace]")).toHaveCount(0);
+  await expect(page).toHaveURL("/universe");
+});

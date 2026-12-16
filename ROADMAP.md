@@ -9,7 +9,7 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 - [x] Universe preview: live 3D map of the four galaxies with fly-to selection
 - [x] Featured discoveries: asymmetric tiles, category filter, hover canvases
 - [x] Instrument: tilted live preview that flattens on scroll, performance strip
-- [ ] Final CTA: Thalassa-4 sunrise horizon, hyperspace transition into `/universe`
+- [x] Final CTA: Thalassa-4 sunrise horizon, hyperspace transition into `/universe`
 
 ## 2. Universe Explorer
 
