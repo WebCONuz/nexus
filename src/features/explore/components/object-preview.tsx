@@ -9,14 +9,14 @@ import { DiscoveryActions } from "@/features/discoveries";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useIsMobile } from "@/shared/hooks";
 import { formatCoordinates } from "@/shared/lib/format";
-import { BottomSheet, Drawer, StatCard, StatusPill } from "@/shared/ui";
+import { BottomSheet, Modal, StatCard, StatusPill } from "@/shared/ui";
 
 interface ObjectPreviewProps {
   object: CatalogObject | undefined;
   onClose: () => void;
 }
 
-/** Quick preview. The only detail view for moons, anomalies and artifacts. */
+/** Quick preview: a centred modal, or a bottom sheet on phones. The only detail view for moons, anomalies and artifacts. */
 export function ObjectPreview({ object, onClose }: ObjectPreviewProps) {
   const isMobile = useIsMobile();
   const overlay = {
@@ -35,7 +35,14 @@ export function ObjectPreview({ object, onClose }: ObjectPreviewProps) {
       {content}
     </BottomSheet>
   ) : (
-    <Drawer {...overlay}>{content}</Drawer>
+    <Modal
+      {...overlay}
+      placement="center"
+      floatingClose
+      className="max-h-[min(88dvh,760px)] max-w-5xl rounded-2xl"
+    >
+      {content}
+    </Modal>
   );
 }
 
@@ -43,19 +50,22 @@ function PreviewContent({ object }: { object: CatalogObject }) {
   const artwork = getEntityArtwork(object.id, object.galaxyId);
   const metrics = object.kind === "anomaly" ? object.metrics : [];
   return (
-    <>
-      <div className="relative h-60 bg-scene max-md:-mx-6 md:h-90">
+    <div className="min-h-0 md:grid md:grid-cols-[5fr_6fr] md:grid-rows-[minmax(0,1fr)]">
+      <div className="relative h-60 bg-scene max-md:-mx-6 md:h-auto md:min-h-120">
         <Image
           src={artwork.src}
           alt=""
           fill
-          sizes="(max-width: 767px) 100vw, 520px"
+          sizes="(max-width: 767px) 100vw, 900px"
           style={{ objectPosition: artwork.position }}
           className="object-cover"
         />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-panel" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-panel md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-1/3 md:bg-linear-to-r" />
       </div>
-      <div className="relative -mt-10 space-y-6 md:px-8 md:pb-8">
+      <div
+        data-lenis-prevent
+        className="relative -mt-10 space-y-6 md:mt-0 md:overflow-y-auto md:p-10 md:pl-6"
+      >
         <StatusPill tone={object.status}>{statusLabels[object.status]}</StatusPill>
         <div>
           <p className="type-overline text-ink-muted">{kindLabels[object.kind].one} · Preview</p>
@@ -74,7 +84,11 @@ function PreviewContent({ object }: { object: CatalogObject }) {
         {metrics.length > 0 && (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
             {metrics.map((metric) => (
-              <StatCard key={metric.label} {...metric} />
+              <StatCard
+                key={metric.label}
+                {...metric}
+                className="px-3.5 whitespace-nowrap [&>p:last-child]:text-[19px]"
+              />
             ))}
           </div>
         )}
@@ -97,6 +111,6 @@ function PreviewContent({ object }: { object: CatalogObject }) {
           </ul>
         </div>
       </div>
-    </>
+    </div>
   );
 }
