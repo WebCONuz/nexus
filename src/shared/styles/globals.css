@@ -75,6 +75,7 @@
   --animate-drift: spin 240s linear infinite;
   --animate-fill: fill 6s linear both;
   --animate-scan: scan 0.9s var(--ease-out) both;
+  --animate-flow: flow 1.2s linear infinite;
 }
 
 /*
@@ -115,6 +116,30 @@
   30% {
     background: rgb(92 214 208 / 0.22);
   }
+}
+
+/* Dashes travelling along a route. One period of a "6 6" dash. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* The view of a pannable chart. Registered, so the browser can animate the numbers. */
+@property --chart-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --chart-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --chart-zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
 }
 
 /* A radar contact: lit by the beam, then fading until it returns. */
@@ -252,6 +277,13 @@
 }
 @utility duration-slow {
   transition-duration: var(--dur-slow);
+}
+
+@utility chart-glide {
+  transition:
+    --chart-x var(--dur-slow) var(--ease-out),
+    --chart-y var(--dur-slow) var(--ease-out),
+    --chart-zoom var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- Surfaces ---------- */

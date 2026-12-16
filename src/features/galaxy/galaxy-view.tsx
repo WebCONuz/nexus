@@ -1,11 +1,9 @@
-import Image from "next/image";
 import { statusLabels } from "@/entities/core";
 import type { Galaxy } from "@/entities/galaxy";
 import { getStarSystemsByGalaxy } from "@/entities/star-system";
-import { CatalogCard, DiscoveryActions } from "@/features/discoveries";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { DiscoveryActions } from "@/features/discoveries";
 import { routes } from "@/shared/config/routes";
-import { GalaxyIcon } from "@/shared/icons";
+import { ArrowRightIcon, GalaxyIcon } from "@/shared/icons";
 import { formatNumber, formatPercent } from "@/shared/lib/format";
 import {
   Breadcrumb,
@@ -13,10 +11,14 @@ import {
   EmptyState,
   HistoryTimeline,
   SectionHeader,
-  Skeleton,
   StatCard,
   StatusPill,
 } from "@/shared/ui";
+import { ChartLegend } from "./components/chart-legend";
+import { GalaxyChart } from "./components/galaxy-chart";
+import { GalaxyVisual } from "./components/galaxy-visual";
+import { SystemCard } from "./components/system-card";
+import { getChartRoutes } from "./model/chart";
 
 function getStats(galaxy: Galaxy) {
   return [
@@ -30,22 +32,23 @@ function getStats(galaxy: Galaxy) {
   );
 }
 
+function getSystemsTitle({ systemCount, chart }: Galaxy): string {
+  if (systemCount === undefined) return "Systems on the route";
+  const total = `${formatNumber(systemCount)} systems`;
+  return chart ? `${total} · ${formatNumber(chart.explored)} charted` : total;
+}
+
 export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
   const systems = getStarSystemsByGalaxy(galaxy.galaxyId);
+  // The rest is known by name only. They are all on the map.
+  const surveyed = systems.filter(({ starClass }) => starClass);
   return (
     <>
-      <section className="relative isolate flex min-h-180 items-end overflow-hidden bg-scene pt-28 pb-16">
-        {/* TODO(galaxy): replace the still with GalaxyPoints. */}
-        <div className="absolute inset-y-0 right-0 -z-10 w-full mask-radial-from-20% mask-radial-to-75% md:w-4/5">
-          <Image
-            src={getEntityArtwork(galaxy.id).src}
-            alt=""
-            fill
-            preload
-            sizes="(max-width: 767px) 100vw, 80vw"
-            className="object-cover opacity-80"
-          />
+      <section className="relative isolate flex min-h-200 items-end overflow-hidden bg-scene pt-28 pb-16 md:min-h-180">
+        <div className="absolute inset-0 -z-10">
+          <GalaxyVisual galaxyId={galaxy.galaxyId} />
         </div>
+        <div className="absolute inset-y-0 left-0 -z-10 w-1/2 bg-scrim-left opacity-70 max-md:hidden" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-scrim-bottom" />
         <div className="page-container">
           <Breadcrumb
@@ -85,15 +88,15 @@ export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
           </div>
         </section>
 
-        {/* TODO(galaxy): pannable system map with routes, legend and cursor coordinates. */}
         <section aria-labelledby="map-title">
           <SectionHeader
             id="map-title"
             index="01"
             overline="Galaxy map"
-            title={`Charted routes of ${galaxy.name}`}
+            title={`${getChartRoutes(galaxy.galaxyId).length > 0 ? "Charted routes of" : "Known sites in"} ${galaxy.name}`}
+            aside={<ChartLegend galaxyId={galaxy.galaxyId} />}
           />
-          <Skeleton className="mt-10 h-100 rounded-xl border border-line-subtle md:h-160" />
+          <GalaxyChart galaxyId={galaxy.galaxyId} name={galaxy.name} />
         </section>
 
         <section aria-labelledby="systems-title">
@@ -101,13 +104,20 @@ export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
             id="systems-title"
             index="02"
             overline="Star systems"
-            title={systems.length > 0 ? "Systems on the route" : "Nothing charted yet"}
+            title={systems.length > 0 ? getSystemsTitle(galaxy) : "Nothing charted yet"}
+            aside={
+              systems.length > 0 && (
+                <ButtonLink href={routes.explore} variant="glass" icon={ArrowRightIcon}>
+                  View all systems
+                </ButtonLink>
+              )
+            }
           />
           {systems.length > 0 ? (
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {systems.map((system) => (
-                <li key={system.id}>
-                  <CatalogCard object={system} />
+            <ul className="mt-10 scrollbar-none gap-4 max-sm:mx-[calc(50%-50vw)] max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-8 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] sm:grid sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
+              {surveyed.map((system) => (
+                <li key={system.id} className="max-sm:w-70 max-sm:shrink-0 max-sm:snap-start">
+                  <SystemCard system={system} />
                 </li>
               ))}
             </ul>
