@@ -20,7 +20,7 @@ export function SiteHeader() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
-      <div className="mx-auto flex max-w-360 items-center justify-between gap-4 px-4 pt-4 *:pointer-events-auto md:px-6 md:pt-5">
+      <div className="mx-auto flex max-w-360 items-center justify-between gap-4 px-4 pt-4 *:pointer-events-auto md:px-6 md:pt-5 xl:px-10">
         <Link href={routes.home} className="flex items-center gap-3 rounded-full">
           <LogoMark />
           <span className="font-display text-[17px] leading-5 font-medium tracking-[0.38em]">
