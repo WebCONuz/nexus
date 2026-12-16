@@ -1,7 +1,7 @@
 import { galaxies } from "@/entities/galaxy";
 import { getPlanetById } from "@/entities/planet";
 import { HyperspaceLink } from "@/features/hyperspace";
-import { AetherionPrimeVisual } from "@/features/planet";
+import { PlanetVisual } from "@/features/planet";
 import { routes } from "@/shared/config/routes";
 import { GalaxyIcon, PlanetIcon, SignalIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
@@ -37,7 +37,7 @@ export function Hero() {
       </div>
       <div className={cn(planetBox, "-z-10")}>
         <div data-part="planet" data-depth="-22" className="relative size-full">
-          <AetherionPrimeVisual />
+          <PlanetVisual />
         </div>
       </div>
       <div className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[calc(50%+280px)] bg-scrim-left opacity-70 md:block" />

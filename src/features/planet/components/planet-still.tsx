@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import { getAsset } from "@/shared/config/assets";
+import { getPlanetStill } from "../model/looks";
+import { usePlanetLayers } from "./planet-layers";
 
 /** Disc diameter relative to the box. The 3D camera in PlanetScene uses the same framing. */
 const DISC = 0.88;
@@ -7,8 +11,26 @@ const DISC = 0.88;
 const WIDTH = DISC / 0.42;
 const HEIGHT = WIDTH / 1.5;
 
-/** The photographed planet, cropped to its disc. Also the landing page's LCP image. */
+/** The planet without WebGL or motion, and the LCP image until the 3D scene is ready. */
 export function PlanetStill() {
+  const { planetId, layer } = usePlanetLayers();
+  const still = getPlanetStill(planetId, layer);
+  if (!still) return <PrimePhotograph />;
+  return (
+    <Image
+      key={layer}
+      src={still}
+      alt=""
+      fill
+      preload={layer === "surface"}
+      sizes="(max-width: 767px) 130vw, 76vw"
+      className="object-contain"
+    />
+  );
+}
+
+/** Aetherion Prime's source photograph, cropped to its disc. */
+function PrimePhotograph() {
   return (
     <div className="absolute inset-0 overflow-hidden mask-radial-from-88% mask-radial-to-100% mask-radial-closest-side">
       <div
