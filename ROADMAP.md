@@ -25,8 +25,8 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 4. Galaxy
 
-- [ ] Point-cloud hero
-- [ ] Pannable system map with routes, legend and cursor coordinates
+- [x] Point-cloud hero
+- [x] Pannable system map with routes, legend and cursor coordinates
 
 ## 5. Star System
 

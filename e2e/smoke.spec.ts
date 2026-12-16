@@ -279,3 +279,66 @@ test("phones open an object in a sheet that leaves the map usable", async ({ pag
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL("/universe");
 });
+
+test("the galaxy map pans, zooms and opens a system", async ({ page }) => {
+  await page.goto("/galaxy/aetherion");
+  await page.waitForLoadState("networkidle");
+  const map = page.getByRole("region", { name: "Charted routes of Aetherion" });
+  const chart = map.locator("[data-part=chart]");
+  const cursor = map.locator("[data-part=cursor]");
+  const selected = map.getByRole("region", { name: "Selected object" });
+  const tessaly = map.locator("[data-marker=tessaly]");
+  await expect(selected.getByRole("heading", { name: "Lyra-Vane" })).toBeVisible();
+  await chart.scrollIntoViewIfNeeded();
+
+  // The cursor reads the sector of the object under it.
+  await map.locator("[data-marker=hollowmere]").hover();
+  await expect(cursor).toContainText("CURSOR AE-13 · 22h 4");
+
+  // A drag moves the chart by the same distance and selects nothing on the way.
+  const before = (await tessaly.boundingBox())!;
+  const start = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 120, start.y + 40, { steps: 6 });
+  await page.mouse.up();
+  const after = (await tessaly.boundingBox())!;
+  expect(after.x - before.x).toBeCloseTo(120, -1);
+  expect(after.y - before.y).toBeCloseTo(40, -1);
+  await expect(selected.getByRole("heading", { name: "Lyra-Vane" })).toBeVisible();
+
+  await tessaly.click();
+  await expect(selected.getByRole("link", { name: "Open system" })).toHaveAttribute(
+    "href",
+    "/system/tessaly",
+  );
+
+  await map.getByRole("button", { name: "Zoom in" }).click();
+  await expect(cursor).toContainText("ZOOM 1.5×");
+  await chart.focus();
+  await page.keyboard.press("+");
+  await expect(cursor).toContainText("ZOOM 2.3×");
+  await map.getByRole("button", { name: "Reset the map" }).click();
+  await expect(cursor).toContainText("CENTRE AE-01");
+  await expect(cursor).toContainText("ZOOM 1.0×");
+
+  // Ctrl + wheel belongs to the map, the plain wheel to the page.
+  await chart.hover({ position: { x: 300, y: 400 } });
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await expect(cursor).not.toContainText("ZOOM 1.0×");
+  const scroll = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scroll + 150);
+});
+
+test("a galaxy without surveys still maps its known sites", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/galaxy/unknown");
+  const map = page.getByRole("region", { name: "Known sites in Unknown" });
+  await expect(map.locator("[data-marker=the-vey-shard]")).toBeVisible();
+  await expect(map.locator("[data-part=cursor]")).toContainText("Unresolved");
+  await expect(page.getByRole("heading", { name: "No published surveys" })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
