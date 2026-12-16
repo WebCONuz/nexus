@@ -1,0 +1,6 @@
+import { createFinder } from "@/entities/core";
+import { moons } from "./data";
+
+export const getMoonById = createFinder(moons);
+export const getMoonsBySystem = (systemId: string) =>
+  moons.filter((moon) => moon.systemId === systemId);
