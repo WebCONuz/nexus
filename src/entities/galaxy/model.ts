@@ -11,6 +11,14 @@ export const galaxySchema = celestialObjectSchema.extend({
   clearance: z.enum(["I", "II", "III"]).optional(),
   /** Missing when the galaxy is uncharted. */
   systemCount: z.number().int().positive().optional(),
+  /** Systems by survey state. Adds up to `systemCount`. */
+  chart: z
+    .object({
+      explored: z.number().int().nonnegative(),
+      partial: z.number().int().nonnegative(),
+      uncharted: z.number().int().nonnegative(),
+    })
+    .optional(),
   planetCount: z.number().int().positive().optional(),
   artifactCount: z.number().int().nonnegative().optional(),
   habitableZoneCount: z.number().int().nonnegative().optional(),

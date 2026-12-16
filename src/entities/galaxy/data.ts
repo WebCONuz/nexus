@@ -16,6 +16,7 @@ export const galaxies: readonly Galaxy[] = [
     exploredPercent: 71,
     explorerProgress: 71,
     systemCount: 2184,
+    chart: { explored: 1551, partial: 402, uncharted: 231 },
     planetCount: 9412,
     artifactCount: 37,
     habitableZoneCount: 318,
