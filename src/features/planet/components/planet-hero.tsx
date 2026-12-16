@@ -23,7 +23,7 @@ export function PlanetHero({ planet }: { planet: Planet }) {
 
   return (
     <section className="relative isolate overflow-hidden bg-scene pt-28 pb-16 md:min-h-240 md:pt-30">
-      <div className="absolute top-8 left-1/2 -z-10 aspect-square w-[130vw] -translate-x-1/2 md:-right-[12vw] md:left-auto md:w-[min(76vw,1130px)] md:translate-x-0">
+      <div className="absolute top-8 left-1/2 -z-10 aspect-square w-[130vw] -translate-x-1/2 md:left-[calc(50%-min(14vw,201px))] md:w-[min(76vw,1130px)] md:translate-x-0">
         {planet.id === "aetherion-prime" ? (
           <AetherionPrimeVisual />
         ) : (
