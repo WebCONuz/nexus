@@ -120,3 +120,24 @@ test("the galaxy map selects from the switcher and leaves the wheel to the page"
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 200);
 });
+
+test("featured discoveries filter by category", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: /Recently charted/ });
+  await expect(section.getByRole("article")).toHaveCount(5);
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await section.getByRole("radio", { name: "Artifacts" }).click();
+    await expect(section.getByRole("article")).toHaveCount(2, { timeout: 1000 });
+  }).toPass();
+  await section.getByRole("link", { name: "Monolith of Vey" }).click();
+  await expect(page).toHaveURL("/explore?object=monolith-of-vey");
+});
+
+test("sections below the fold can be reached with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const link = page.getByRole("link", { name: "Open the Galactic Archive" });
+  await link.focus();
+  await expect(link).toBeFocused();
+});
