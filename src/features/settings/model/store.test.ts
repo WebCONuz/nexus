@@ -1,0 +1,24 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { defaultSettings, settingsSchema, useSettingsStore } from "./store";
+
+const KEY = "nexus.settings";
+
+describe("settings store", () => {
+  beforeEach(() => useSettingsStore.getState().reset());
+
+  it("starts from valid defaults", () => {
+    expect(settingsSchema.safeParse(defaultSettings).success).toBe(true);
+  });
+
+  it("persists a change without persisting the actions", () => {
+    useSettingsStore.getState().update({ renderQuality: "low", starCount: 20_000 });
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? "{}") as { state: object };
+    expect(stored.state).toEqual({ ...defaultSettings, renderQuality: "low", starCount: 20_000 });
+  });
+
+  it("ignores stored values that fail validation", async () => {
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, state: { starCount: 9e9 } }));
+    await useSettingsStore.persist.rehydrate();
+    expect(useSettingsStore.getState().starCount).toBe(defaultSettings.starCount);
+  });
+});
