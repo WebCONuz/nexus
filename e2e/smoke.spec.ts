@@ -176,6 +176,27 @@ test("reduced motion enters NEXUS without the jump", async ({ page }) => {
   await expect(page).toHaveURL("/universe");
 });
 
+test("planet charts switch data and read out with the keyboard", async ({ page }) => {
+  await page.goto("/planet/aetherion-prime");
+  const section = page.getByRole("region", { name: /Live readings/ });
+  const nitrogen = section.getByRole("list", { name: /Gases by/ }).getByText("56.6%");
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await section.getByRole("radio", { name: "Mass" }).click();
+    await expect(nitrogen).toBeVisible({ timeout: 1000 });
+  }).toPass();
+
+  const temperature = section.getByRole("slider", { name: /Temperature/ });
+  await expect(temperature).toHaveAttribute("aria-valuetext", "Equator, 21.4 °C");
+  await temperature.press("ArrowRight");
+  await expect(temperature).toHaveAttribute("aria-valuetext", "10° N, 17 °C");
+
+  const energy = section.getByRole("slider", { name: /Energy/ });
+  await expect(energy).toHaveAttribute("aria-valuetext", "Cycle 2296.08, Beacon surge · 3.4×");
+  await section.getByRole("radio", { name: "96c" }).click();
+  await expect(energy).toHaveAttribute("aria-valuetext", /2296\.08 – 2296\.11/);
+});
+
 test("the explorer flies from the galaxy to a planet and back", async ({ page }) => {
   // Test browsers draw 3D on the CPU. The lowest quality keeps the page responsive there.
   await page.addInitScript(() => {
