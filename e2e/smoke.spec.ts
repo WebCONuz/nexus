@@ -175,3 +175,62 @@ test("reduced motion enters NEXUS without the jump", async ({ page }) => {
   await expect(page.locator("[data-part=hyperspace]")).toHaveCount(0);
   await expect(page).toHaveURL("/universe");
 });
+
+test("the explorer flies from the galaxy to a planet and back", async ({ page }) => {
+  // Test browsers draw 3D on the CPU. The lowest quality keeps the page responsive there.
+  await page.addInitScript(() => {
+    const state = { renderQuality: "low", starCount: 10_000 };
+    localStorage.setItem("nexus.settings", JSON.stringify({ version: 1, state }));
+  });
+  await page.goto("/universe");
+  const navigation = page.getByRole("navigation", { name: "Universe" });
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await navigation.getByRole("button", { name: "Star Systems", exact: true }).click();
+    await expect(navigation.getByRole("region")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await navigation.getByRole("button", { name: /Lyra-Vane/ }).click();
+  await expect(page).toHaveURL("/universe?focus=lyra-vane");
+  await expect(page.getByRole("heading", { level: 1, name: "Lyra-Vane" })).toBeVisible();
+
+  const planets = page.getByRole("list", { name: "Planets of Lyra-Vane" });
+  await planets.getByRole("button", { name: "Aetherion Prime" }).click();
+  const panel = page.getByRole("region", { name: "Aetherion Prime" });
+  await expect(panel.getByText("18,140")).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Explore details" })).toHaveAttribute(
+    "href",
+    "/planet/aetherion-prime",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/universe?focus=lyra-vane");
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/universe");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Lyra-Vane" })).toBeVisible();
+});
+
+test("a shared link opens the explorer on its object", async ({ page }) => {
+  await page.goto("/universe?focus=the-hollow-eye");
+  await expect(page.getByRole("heading", { level: 1, name: "The Hollow Eye" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Anomalies" })).toBeChecked();
+});
+
+test("the explorer stays usable under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/universe");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("button", { name: "Zoom in" }).first()).toBeDisabled();
+  await page.locator("[data-marker=tessaly]").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tessaly" })).toBeVisible();
+});
+
+test("phones open an object in a sheet that leaves the map usable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/universe?focus=lyra-vane");
+  const sheet = page.getByRole("dialog", { name: "Lyra-Vane" });
+  await expect(sheet).toBeVisible();
+  await page.getByRole("button", { name: "Back to Aetherion" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL("/universe");
+});

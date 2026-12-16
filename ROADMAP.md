@@ -13,10 +13,10 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 2. Universe Explorer
 
-- [ ] System markers with label modes, object selection
-- [ ] GSAP camera rig: galaxy dives, planet focus, orbit lock
-- [ ] HUD: left navigation, object panel, bottom controls, layer selector, minimap
-- [ ] Mobile bottom sheet for region and planet
+- [x] System markers with label modes, object selection
+- [x] GSAP camera rig: galaxy dives, planet focus, orbit lock
+- [x] HUD: left navigation, object panel, bottom controls, layer selector, minimap
+- [x] Mobile bottom sheet for region and planet
 
 ## 3. Planet Detail
 
