@@ -1,8 +1,8 @@
 "use client";
 
 import { Html } from "@react-three/drei";
-import { useState, type ComponentProps, type RefObject } from "react";
-import { galaxies, type Galaxy } from "@/entities/galaxy";
+import { useState, type RefObject } from "react";
+import { galaxies, galaxyLooks, type Galaxy } from "@/entities/galaxy";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useMotionPreferences } from "@/shared/motion";
 import { GalacticGrid, GalaxyDisc, GalaxyPoints, SceneCanvas, Starfield } from "@/shared/three";
@@ -15,56 +15,21 @@ import { SignalRoute } from "./signal-route";
 
 const GRID_RINGS = [3.5, 7, 10.5, 14];
 
-type PointStyle = Pick<
-  ComponentProps<typeof GalaxyPoints>,
-  "arms" | "twist" | "spread" | "seed" | "colours" | "opacity"
-> & {
+interface MapStyle {
   /** Share of the points a focused galaxy gets on this quality level. */
   density: number;
+  /** Brightness of the photograph and of the points. */
   photo: number;
-};
+  opacity: number;
+  spread?: number;
+}
 
-const styles: Record<MapGalaxyId, PointStyle> = {
-  aetherion: {
-    arms: 4,
-    twist: 5.4,
-    spread: 0.07,
-    seed: 4,
-    density: 0.3,
-    photo: 0.95,
-    opacity: 0.4,
-    colours: { core: "--nx-text-100", arm: "--nx-aetherion-300", rim: "--nx-aetherion" },
-  },
-  veloris: {
-    arms: 3,
-    twist: 3.2,
-    spread: 0.16,
-    seed: 12,
-    density: 0.1,
-    photo: 0.9,
-    opacity: 0.35,
-    colours: { core: "--nx-text-100", arm: "--nx-veloris-300", rim: "--nx-veloris" },
-  },
-  umbra: {
-    arms: 2,
-    twist: 4.2,
-    spread: 0.12,
-    seed: 7,
-    density: 0.08,
-    photo: 0.9,
-    opacity: 0.35,
-    colours: { core: "--nx-umbra-300", arm: "--nx-umbra-300", rim: "--nx-umbra" },
-  },
-  unknown: {
-    arms: 2,
-    twist: 1.5,
-    spread: 0.34,
-    seed: 2,
-    density: 0.012,
-    photo: 0.8,
-    opacity: 0.7,
-    colours: { core: "--nx-text-100", arm: "--nx-unknown-300", rim: "--nx-unknown" },
-  },
+const styles: Record<MapGalaxyId, MapStyle> = {
+  // Tighter arms than in the explorer, because it is drawn smaller here.
+  aetherion: { density: 0.3, photo: 0.95, opacity: 0.4, spread: 0.07 },
+  veloris: { density: 0.1, photo: 0.9, opacity: 0.35 },
+  umbra: { density: 0.08, photo: 0.9, opacity: 0.35 },
+  unknown: { density: 0.012, photo: 0.8, opacity: 0.7 },
 };
 
 export interface GalaxyMapSceneProps {
@@ -148,6 +113,7 @@ function MapGalaxyObject({ galaxy, selected, onSelect, animated }: MapGalaxyObje
         rotationSpeed={rotationSpeed}
       />
       <GalaxyPoints
+        {...galaxyLooks[id]}
         {...points}
         count={Math.round(galaxyPoints * density)}
         radius={radius}

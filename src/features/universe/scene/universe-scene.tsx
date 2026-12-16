@@ -1,9 +1,9 @@
 "use client";
 
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { Suspense, useState, type ComponentProps, type Ref } from "react";
+import { Suspense, useState, type Ref } from "react";
 import type { GalaxyId } from "@/entities/core";
-import { galaxies } from "@/entities/galaxy";
+import { galaxies, galaxyLooks } from "@/entities/galaxy";
 import type { Settings } from "@/features/settings";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useMotionPreferences } from "@/shared/motion";
@@ -27,47 +27,12 @@ import { UniverseFallback } from "./universe-fallback";
 
 const GRID_RINGS = [4, 8, 12, 16, 20, 24];
 
-type PointStyle = Pick<
-  ComponentProps<typeof GalaxyPoints>,
-  "arms" | "twist" | "spread" | "seed" | "colours"
-> & {
-  /** Share of the points a focused galaxy gets on this quality level. */
-  density: number;
-};
-
-const pointStyles: Record<GalaxyId, PointStyle> = {
-  aetherion: {
-    arms: 4,
-    twist: 5.4,
-    spread: 0.09,
-    seed: 4,
-    density: 1,
-    colours: { core: "--nx-text-100", arm: "--nx-aetherion-300", rim: "--nx-aetherion" },
-  },
-  veloris: {
-    arms: 3,
-    twist: 3.2,
-    spread: 0.16,
-    seed: 12,
-    density: 0.1,
-    colours: { core: "--nx-text-100", arm: "--nx-veloris-300", rim: "--nx-veloris" },
-  },
-  umbra: {
-    arms: 2,
-    twist: 4.2,
-    spread: 0.12,
-    seed: 7,
-    density: 0.08,
-    colours: { core: "--nx-umbra-300", arm: "--nx-umbra-300", rim: "--nx-umbra" },
-  },
-  unknown: {
-    arms: 2,
-    twist: 1.5,
-    spread: 0.34,
-    seed: 2,
-    density: 0.012,
-    colours: { core: "--nx-text-100", arm: "--nx-unknown-300", rim: "--nx-unknown" },
-  },
+/** Share of the points a focused galaxy gets on this quality level. */
+const density: Record<GalaxyId, number> = {
+  aetherion: 1,
+  veloris: 0.1,
+  umbra: 0.08,
+  unknown: 0.012,
 };
 
 /** Brightness of the galaxies. Inside a system they are a dim, defocused backdrop. */
@@ -130,7 +95,6 @@ function SceneContent({
       {showGrid && !system && <GalacticGrid rings={GRID_RINGS} />}
       {galaxies.map(({ id, galaxyId }) => {
         const { position, radius } = regions[galaxyId];
-        const { density, ...style } = pointStyles[galaxyId];
         return (
           <group key={id} position={[...position]}>
             <GalaxyDisc
@@ -140,8 +104,8 @@ function SceneContent({
               rotationSpeed={turning * 0.003}
             />
             <GalaxyPoints
-              {...style}
-              count={Math.round(galaxyPoints * density)}
+              {...galaxyLooks[galaxyId]}
+              count={Math.round(galaxyPoints * density[galaxyId])}
               radius={radius}
               opacity={points}
               rotationSpeed={turning * 0.003}
