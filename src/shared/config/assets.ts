@@ -164,13 +164,43 @@ const entityArtwork: Readonly<Record<string, AssetKey>> = {
   "the-aether": "cliffs",
 };
 
-/** Equirectangular maps derived from `hero2` by `npm run assets`, for PlanetSphere. */
+export interface PlanetTextures {
+  albedo: string;
+  clouds: string;
+  thermal: string;
+  /** Light the surface gives off, on black. */
+  glow?: string;
+  /** Strip from the inner to the outer edge of the rings. */
+  rings?: string;
+}
+
+const surfaceMaps = (id: string): PlanetTextures => ({
+  albedo: `/assets/textures/${id}-albedo.webp`,
+  clouds: `/assets/textures/${id}-clouds.webp`,
+  thermal: `/assets/textures/${id}-thermal.webp`,
+});
+
+/** Equirectangular maps by planet id, built by `npm run assets` for PlanetSphere. */
 export const planetTextures = {
-  aetherionPrime: {
-    albedo: "/assets/textures/aetherion-prime-albedo.webp",
-    clouds: "/assets/textures/aetherion-prime-clouds.webp",
+  "aetherion-prime": surfaceMaps("aetherion-prime"),
+  "thalassa-4": surfaceMaps("thalassa-4"),
+  "seraph-9": surfaceMaps("seraph-9"),
+  "cinder-reach": {
+    ...surfaceMaps("cinder-reach"),
+    glow: "/assets/textures/cinder-reach-glow.webp",
   },
-} as const;
+  halcyon: { ...surfaceMaps("halcyon"), rings: "/assets/textures/halcyon-rings.webp" },
+} as const satisfies Record<string, PlanetTextures>;
+
+/** Colour tokens of the thermal maps, cold to hot. The legend shows the same ramp. */
+export const thermalRamp = [
+  "--nx-nebula-navy",
+  "--nx-cosmic-indigo",
+  "--nx-veloris",
+  "--nx-umbra",
+  "--nx-warning",
+  "--nx-text-100",
+] as const;
 
 export interface Artwork {
   src: string;

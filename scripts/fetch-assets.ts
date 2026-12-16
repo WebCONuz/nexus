@@ -15,6 +15,7 @@ import {
   planetTextures,
   type AssetDefinition,
 } from "../src/shared/config/assets";
+import { textureJobs } from "./planet-textures";
 
 const root = path.resolve(import.meta.dirname, "..");
 const cacheDir = path.join(root, ".cache/assets");
@@ -77,8 +78,8 @@ async function buildImage(key: string, asset: AssetDefinition): Promise<"written
  * crop inside the disc, divide out the baked-in shading, then mirror so the seam disappears.
  */
 async function buildPlanetTextures(): Promise<"written" | "skipped"> {
-  const albedoPath = path.join(root, "public", planetTextures.aetherionPrime.albedo);
-  const cloudsPath = path.join(root, "public", planetTextures.aetherionPrime.clouds);
+  const albedoPath = path.join(root, "public", planetTextures["aetherion-prime"].albedo);
+  const cloudsPath = path.join(root, "public", planetTextures["aetherion-prime"].clouds);
   if (!force && (await exists(albedoPath)) && (await exists(cloudsPath))) return "skipped";
 
   const source = sharp(await loadSource("hero2", assets.hero2));
@@ -153,7 +154,14 @@ async function main() {
 
   // One at a time: Commons throttles parallel downloads.
   for (const key of assetKeys) await run(key, () => buildImage(key, assets[key]));
-  await run("textures", buildPlanetTextures);
+  await run("prime maps", buildPlanetTextures);
+  for (const { id, output, build } of textureJobs) {
+    await run(id, async () => {
+      if (!force && (await exists(output))) return "skipped";
+      await build((key) => loadSource(key, assets[key]));
+      return "written";
+    });
+  }
 
   if (failures.length > 0) {
     console.error(`\n${failures.length} failed: ${failures.join(", ")}. Run the script again.`);

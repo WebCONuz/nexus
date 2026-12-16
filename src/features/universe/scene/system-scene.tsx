@@ -176,7 +176,7 @@ function MovingWorld({
         {isPrime ? (
           <Suspense fallback={painted}>
             <PlanetSphere
-              textures={planetTextures.aetherionPrime}
+              textures={planetTextures["aetherion-prime"]}
               atmosphere={{ colour: "--nx-aetherion-300", intensity: 0.6 }}
               lightPosition={star}
               radius={look.radius}

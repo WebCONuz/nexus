@@ -2,17 +2,23 @@
 
 import { useTexture } from "@react-three/drei";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import {
   AdditiveBlending,
   BackSide,
+  Color,
+  MathUtils,
   SRGBColorSpace,
   Vector3,
   type Mesh,
+  type MeshBasicMaterial,
+  type MeshStandardMaterial,
   type ShaderMaterial,
   type Texture,
 } from "three";
+import type { PlanetTextures } from "@/shared/config/assets";
 import { getTokenColour } from "./lib/token-colour";
+import { PlanetRings } from "./planet-rings";
 import { useQualityPreset } from "./quality";
 import {
   atmosphereHaloFragmentShader,
@@ -24,9 +30,21 @@ import {
 const CLOUD_SPEED_RATIO = 1.3;
 const HALO_RADIUS = 1.07;
 const scratch = new Vector3();
+/** How fast one layer fades into another. Higher is faster. */
+const LAYER_DAMPING = 5;
+const CLOUD_OPACITY = { surface: 0.7, clouds: 1, thermal: 0 } as const;
+const daylight = new Color("white");
+/** Dims the surface, so the cloud deck stands out. */
+const underClouds = new Color(0.07, 0.1, 0.17);
+
+export type PlanetLayer = keyof typeof CLOUD_OPACITY;
 
 export interface PlanetSphereProps {
-  textures: { albedo: string; clouds?: string };
+  textures: PlanetTextures;
+  /** What the sphere shows. A change fades over. */
+  layer?: PlanetLayer;
+  /** Opacity of the clouds above the natural surface. */
+  cloudiness?: number;
   atmosphere?: { colour: `--${string}`; intensity?: number };
   /** Direction towards the star. */
   lightDirection?: readonly [number, number, number];
@@ -41,6 +59,8 @@ export interface PlanetSphereProps {
 
 export function PlanetSphere({
   textures,
+  layer = "surface",
+  cloudiness = CLOUD_OPACITY.surface,
   atmosphere,
   lightDirection = [-1, 0.7, 0.8],
   lightPosition,
@@ -51,6 +71,9 @@ export function PlanetSphere({
 }: PlanetSphereProps) {
   const surface = useRef<Mesh>(null);
   const clouds = useRef<Mesh>(null);
+  // The heat map loads when it is first asked for and stays, so it can fade out again.
+  const [thermalUsed, setThermalUsed] = useState(layer === "thermal");
+  if (layer === "thermal" && !thermalUsed) setThermalUsed(true);
   const { planetSegments } = useQualityPreset();
 
   useFrame((_state, delta) => {
@@ -62,13 +85,29 @@ export function PlanetSphere({
     <group position={position} rotation={rotation} scale={radius}>
       <mesh ref={surface}>
         <sphereGeometry args={[1, planetSegments, planetSegments / 2]} />
-        <SurfaceMaterial url={textures.albedo} />
+        <SurfaceMaterial textures={textures} layer={layer} />
+        {thermalUsed && (
+          <Suspense fallback={null}>
+            <mesh>
+              <sphereGeometry args={[1.003, planetSegments, planetSegments / 2]} />
+              <ThermalMaterial url={textures.thermal} visible={layer === "thermal"} />
+            </mesh>
+          </Suspense>
+        )}
       </mesh>
-      {textures.clouds && (
-        <mesh ref={clouds}>
-          <sphereGeometry args={[1.006, planetSegments, planetSegments / 2]} />
-          <CloudMaterial url={textures.clouds} />
-        </mesh>
+      <mesh ref={clouds}>
+        <sphereGeometry args={[1.006, planetSegments, planetSegments / 2]} />
+        <CloudMaterial
+          url={textures.clouds}
+          opacity={layer === "surface" ? cloudiness : CLOUD_OPACITY[layer]}
+        />
+      </mesh>
+      {textures.rings && (
+        <PlanetRings
+          url={textures.rings}
+          lightDirection={lightDirection}
+          lightPosition={lightPosition}
+        />
       )}
       {atmosphere && (
         <Atmosphere
@@ -88,15 +127,81 @@ function configureTexture(texture: Texture) {
   texture.anisotropy = 8;
 }
 
-function SurfaceMaterial({ url }: { url: string }) {
-  const map = useTexture(url, configureTexture);
-  // The photograph doubles as relief: bright cloud tops sit higher than the dark ocean.
-  return <meshStandardMaterial map={map} bumpMap={map} bumpScale={0.5} roughness={0.85} />;
+function SurfaceMaterial({ textures, layer }: { textures: PlanetTextures; layer: PlanetLayer }) {
+  const map = useTexture(textures.albedo, configureTexture);
+  const material = useRef<MeshStandardMaterial>(null);
+  useFrame((_state, delta) => {
+    material.current?.color.lerp(
+      layer === "clouds" ? underClouds : daylight,
+      1 - Math.exp(-LAYER_DAMPING * delta),
+    );
+  });
+  return (
+    <>
+      {/* The photograph doubles as relief: bright cloud tops sit higher than the dark ocean. */}
+      <meshStandardMaterial
+        ref={material}
+        map={map}
+        bumpMap={map}
+        bumpScale={0.5}
+        roughness={0.85}
+      />
+      {textures.glow && <Glow url={textures.glow} visible={layer !== "thermal"} />}
+    </>
+  );
 }
 
-function CloudMaterial({ url }: { url: string }) {
+/** Light from the surface itself, so it also shows on the night side. */
+function Glow({ url, visible }: { url: string; visible: boolean }) {
   const map = useTexture(url, configureTexture);
-  return <meshStandardMaterial map={map} transparent opacity={0.7} depthWrite={false} />;
+  const { planetSegments } = useQualityPreset();
+  return (
+    <mesh visible={visible}>
+      <sphereGeometry args={[1.002, planetSegments, planetSegments / 2]} />
+      <meshBasicMaterial map={map} transparent depthWrite={false} blending={AdditiveBlending} />
+    </mesh>
+  );
+}
+
+function CloudMaterial({ url, opacity }: { url: string; opacity: number }) {
+  const map = useTexture(url, configureTexture);
+  const material = useRef<MeshStandardMaterial>(null);
+  const [initial] = useState(opacity);
+  useFrame((_state, delta) => {
+    if (material.current) fadeTo(material.current, opacity, delta);
+  });
+  return (
+    <meshStandardMaterial
+      ref={material}
+      map={map}
+      transparent
+      opacity={initial}
+      depthWrite={false}
+    />
+  );
+}
+
+/** Unlit: heat is measured, not illuminated. */
+function ThermalMaterial({ url, visible }: { url: string; visible: boolean }) {
+  const map = useTexture(url, configureTexture);
+  const material = useRef<MeshBasicMaterial>(null);
+  useFrame((_state, delta) => {
+    if (material.current) fadeTo(material.current, visible ? 1 : 0, delta);
+  });
+  return (
+    <meshBasicMaterial
+      ref={material}
+      map={map}
+      transparent
+      opacity={0}
+      depthWrite={false}
+      toneMapped={false}
+    />
+  );
+}
+
+function fadeTo(material: { opacity: number }, opacity: number, delta: number) {
+  material.opacity = MathUtils.damp(material.opacity, opacity, LAYER_DAMPING, delta);
 }
 
 interface AtmosphereProps {

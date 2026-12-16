@@ -1,15 +1,34 @@
 "use client";
 
-import { planetTextures } from "@/shared/config/assets";
+import { useFrame } from "@react-three/fiber";
+import { useRef, type ReactNode } from "react";
+import type { Group } from "three";
 import { useMotionPreferences } from "@/shared/motion";
 import { PlanetSphere, SceneCanvas } from "@/shared/three";
+import { usePlanetLayers } from "../components/planet-layers";
 import { PlanetStill } from "../components/planet-still";
+import { getPlanetLook } from "../model/looks";
+import type { Turn } from "../model/turn";
 
 const LIGHT: readonly [number, number, number] = [-1, 0.7, 0.8];
 
-/** Aetherion Prime, live. Framed so the disc lines up with PlanetStill underneath. */
+/** The chosen planet, live. Framed so the disc lines up with PlanetStill underneath. */
 export default function PlanetScene() {
   const { level } = useMotionPreferences();
+  const { planetId, layer, turn } = usePlanetLayers();
+  const { textures, atmosphere, rotation, radius, cloudiness } = getPlanetLook(planetId);
+  const planet = (
+    <PlanetSphere
+      textures={textures}
+      layer={layer}
+      cloudiness={cloudiness}
+      atmosphere={atmosphere}
+      lightDirection={LIGHT}
+      rotationSpeed={level === "minimal" ? 0 : 0.02}
+      rotation={[...rotation]}
+      radius={radius}
+    />
+  );
   return (
     <SceneCanvas
       fallback={<PlanetStill />}
@@ -18,14 +37,17 @@ export default function PlanetScene() {
     >
       <ambientLight intensity={0.06} />
       <directionalLight position={[...LIGHT]} intensity={3.4} />
-      <PlanetSphere
-        textures={planetTextures.aetherionPrime}
-        atmosphere={{ colour: "--nx-aetherion-300", intensity: 0.9 }}
-        lightDirection={LIGHT}
-        rotationSpeed={level === "minimal" ? 0 : 0.02}
-        // Axial tilt of 18°. The yaw starts on the most detailed part of the texture.
-        rotation={[0.12, Math.PI, (-18 * Math.PI) / 180]}
-      />
+      {turn ? <Turntable turn={turn}>{planet}</Turntable> : planet}
     </SceneCanvas>
   );
+}
+
+/** Follows the drag, then coasts to a stop. */
+function Turntable({ turn, children }: { turn: Turn; children: ReactNode }) {
+  const group = useRef<Group>(null);
+  useFrame((_state, delta) => {
+    const { yaw, pitch } = turn.step(delta);
+    group.current?.rotation.set(pitch, yaw, 0);
+  });
+  return <group ref={group}>{children}</group>;
 }

@@ -3,7 +3,7 @@ export { GalaxyDisc, type GalaxyDiscProps } from "./galaxy-disc";
 export { GalaxyPoints, type GalaxyPointsProps } from "./galaxy-points";
 export { NebulaSprite, type NebulaSpriteProps } from "./nebula-sprite";
 export { OrbitPath, type OrbitPathProps } from "./orbit-path";
-export { PlanetSphere, type PlanetSphereProps } from "./planet-sphere";
+export { PlanetSphere, type PlanetLayer, type PlanetSphereProps } from "./planet-sphere";
 export { SceneCanvas, type SceneCanvasProps } from "./scene-canvas";
 export { Starfield, type StarfieldProps } from "./starfield";
 export { getTokenColour } from "./lib/token-colour";
