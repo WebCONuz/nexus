@@ -88,7 +88,6 @@ test("the first signal is received while scrolling", async ({ page }) => {
 test("the first signal shows its final frame under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
   await expect(page.locator("[data-part=counter]")).toHaveText("41.000s");
 });
 
@@ -140,4 +139,20 @@ test("sections below the fold can be reached with the keyboard", async ({ page }
   const link = page.getByRole("link", { name: "Open the Galactic Archive" });
   await link.focus();
   await expect(link).toBeFocused();
+});
+
+test("the instrument window follows the chosen capability", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: /An instrument/ });
+  const camera = section.getByRole("button", { name: /Cinematic camera/ });
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await camera.click();
+    await expect(camera).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass();
+  await expect(section.getByText(/^LOCKED/)).toHaveCSS("opacity", "1");
+  await expect(section.getByRole("link", { name: "Open the explorer" })).toHaveAttribute(
+    "href",
+    "/universe",
+  );
 });
