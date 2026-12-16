@@ -2,6 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 import { CommandPalette } from "@/features/command-palette";
+import { HyperspaceOverlay } from "@/features/hyperspace";
 import { useResolvedReducedMotion, useSettingsStore } from "@/features/settings";
 import { MotionProvider } from "@/shared/motion";
 import { SceneSettingsContext } from "@/shared/three/quality";
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
           {children}
           <CommandPalette />
           <Toaster />
+          <HyperspaceOverlay />
         </TooltipProvider>
       </SceneSettingsContext>
     </MotionProvider>
