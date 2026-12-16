@@ -70,9 +70,3 @@ export function cameraDistance({ focus, zoom }: MapView, aspect: number): number
   const base = focus ? Math.max(6.5, mapGalaxies[focus].radius * 3) : OVERVIEW_DISTANCE;
   return base * Math.max(1, DESIGN_ASPECT / aspect) * 0.8 ** zoom;
 }
-
-/** The turn from one angle to an equivalent of another that is at most half a circle. */
-export function nearestAngle(from: number, to: number): number {
-  const full = Math.PI * 2;
-  return from + ((((to - from + Math.PI) % full) + full) % full) - Math.PI;
-}

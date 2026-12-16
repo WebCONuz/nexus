@@ -12,6 +12,7 @@ type ColourToken = `--${string}`;
 
 export interface GalaxyPointsProps extends GalaxyShape {
   colours: { core: ColourToken; arm: ColourToken; rim: ColourToken };
+  /** Changes fade instead of jumping. */
   opacity?: number;
   /** Radians per second. */
   rotationSpeed?: number;
@@ -35,6 +36,7 @@ export function GalaxyPoints({
   const points = useRef<Points>(null);
   const material = useRef<ShaderMaterial>(null);
   const gl = useThree((state) => state.gl);
+  const shown = useRef(opacity);
   const { core, arm, rim } = colours;
 
   const data = useMemo(
@@ -45,16 +47,18 @@ export function GalaxyPoints({
     () => ({
       uPixelRatio: { value: 1 },
       uPointScale: { value: 34 },
-      uOpacity: { value: opacity },
+      uOpacity: { value: 0 },
       uCoreColour: { value: getTokenColour(core) },
       uArmColour: { value: getTokenColour(arm) },
       uRimColour: { value: getTokenColour(rim) },
     }),
-    [core, arm, rim, opacity],
+    [core, arm, rim],
   );
 
   useFrame((_state, delta) => {
     setUniform(material, "uPixelRatio", gl.getPixelRatio());
+    shown.current += (opacity - shown.current) * Math.min(1, delta * 4);
+    setUniform(material, "uOpacity", shown.current);
     if (points.current) points.current.rotation.y += delta * rotationSpeed;
   });
 

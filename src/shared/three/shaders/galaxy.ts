@@ -7,8 +7,9 @@ export const galaxyVertexShader = /* glsl */ `
 
   void main() {
     vDistance = aTraits.x;
-    vBrightness = aTraits.z;
     vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+    // Points right in front of the camera would add up to a white screen.
+    vBrightness = aTraits.z * smoothstep(1.0, 7.0, -viewPosition.z);
     gl_PointSize = max(1.0, aTraits.y * uPointScale * uPixelRatio / -viewPosition.z);
     gl_Position = projectionMatrix * viewPosition;
   }

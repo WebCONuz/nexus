@@ -9,6 +9,7 @@ import {
   SRGBColorSpace,
   Vector3,
   type Mesh,
+  type ShaderMaterial,
   type Texture,
 } from "three";
 import { getTokenColour } from "./lib/token-colour";
@@ -22,12 +23,15 @@ import {
 /** Clouds turn slightly faster than the surface, per the motion spec. */
 const CLOUD_SPEED_RATIO = 1.3;
 const HALO_RADIUS = 1.07;
+const scratch = new Vector3();
 
 export interface PlanetSphereProps {
   textures: { albedo: string; clouds?: string };
   atmosphere?: { colour: `--${string}`; intensity?: number };
   /** Direction towards the star. */
   lightDirection?: readonly [number, number, number];
+  /** World position of the star. Replaces `lightDirection` for planets that move. */
+  lightPosition?: readonly [number, number, number];
   /** Radians per second. */
   rotationSpeed?: number;
   radius?: number;
@@ -39,6 +43,7 @@ export function PlanetSphere({
   textures,
   atmosphere,
   lightDirection = [-1, 0.7, 0.8],
+  lightPosition,
   rotationSpeed = 0.02,
   radius = 1,
   position,
@@ -70,6 +75,7 @@ export function PlanetSphere({
           token={atmosphere.colour}
           intensity={atmosphere.intensity ?? 1}
           lightDirection={lightDirection}
+          lightPosition={lightPosition}
           segments={planetSegments}
         />
       )}
@@ -97,10 +103,17 @@ interface AtmosphereProps {
   token: `--${string}`;
   intensity: number;
   lightDirection: readonly [number, number, number];
+  lightPosition: readonly [number, number, number] | undefined;
   segments: number;
 }
 
-function Atmosphere({ token, intensity, lightDirection, segments }: AtmosphereProps) {
+function Atmosphere({
+  token,
+  intensity,
+  lightDirection,
+  lightPosition,
+  segments,
+}: AtmosphereProps) {
   const [x, y, z] = lightDirection;
   const uniforms = useMemo(
     () => ({
@@ -111,11 +124,26 @@ function Atmosphere({ token, intensity, lightDirection, segments }: AtmospherePr
     }),
     [token, intensity, x, y, z],
   );
+  const rim = useRef<Mesh>(null);
+  const material = useRef<ShaderMaterial>(null);
+
+  // Both shells share the uniforms, so one write moves the light on both.
+  useFrame(() => {
+    const direction = material.current?.uniforms.uLightDirection?.value as Vector3 | undefined;
+    if (!lightPosition || !rim.current || !direction) return;
+    rim.current.getWorldPosition(direction);
+    direction
+      .negate()
+      .add(scratch.set(...lightPosition))
+      .normalize();
+  });
+
   return (
     <>
-      <mesh>
+      <mesh ref={rim}>
         <sphereGeometry args={[1.01, segments, segments / 2]} />
         <shaderMaterial
+          ref={material}
           uniforms={uniforms}
           vertexShader={atmosphereVertexShader}
           fragmentShader={atmosphereRimFragmentShader}

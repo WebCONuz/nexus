@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cameraDistance, nearestAngle, overview, ZOOM_RANGE, zoomBy } from "./galaxy-map";
+import { nearestAngle } from "@/shared/lib/angle";
+import { cameraDistance, overview, ZOOM_RANGE, zoomBy } from "./galaxy-map";
 
 describe("galaxy map camera", () => {
   it("keeps zoom in range and the focus in place", () => {

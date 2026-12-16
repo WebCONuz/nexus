@@ -9,18 +9,20 @@ import { getSnapTarget, snapHeights, type SnapPoint } from "./bottom-sheet-snap"
 
 export interface BottomSheetProps extends OverlayProps {
   initialSnap?: SnapPoint;
+  /** `false` leaves the page behind the sheet visible and usable. */
+  modal?: boolean;
   children: ReactNode;
 }
 
 /** Mobile counterpart of Drawer. Drag the handle between peek, half and full, or down to close. */
-export function BottomSheet({ open, onOpenChange, ...props }: BottomSheetProps) {
+export function BottomSheet({ open, onOpenChange, modal = true, ...props }: BottomSheetProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root open={open} onOpenChange={onOpenChange} modal={modal}>
       <AnimatePresence>
         {open && (
           <Dialog.Portal forceMount>
-            <Scrim />
-            <SheetPanel onClose={() => onOpenChange(false)} {...props} />
+            {modal && <Scrim />}
+            <SheetPanel modal={modal} onClose={() => onOpenChange(false)} {...props} />
           </Dialog.Portal>
         )}
       </AnimatePresence>
@@ -34,6 +36,7 @@ function SheetPanel({
   description,
   hideTitle = false,
   initialSnap = "half",
+  modal,
   onClose,
   children,
 }: Omit<BottomSheetProps, "open" | "onOpenChange"> & { onClose: () => void }) {
@@ -52,7 +55,14 @@ function SheetPanel({
   };
 
   return (
-    <Dialog.Content asChild forceMount {...(description ? {} : { "aria-describedby": undefined })}>
+    <Dialog.Content
+      asChild
+      forceMount
+      onInteractOutside={(event) => {
+        if (!modal) event.preventDefault();
+      }}
+      {...(description ? {} : { "aria-describedby": undefined })}
+    >
       <motion.div
         drag="y"
         dragControls={dragControls}

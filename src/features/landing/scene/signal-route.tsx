@@ -4,7 +4,7 @@ import { Line } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ComponentRef } from "react";
 import { QuadraticBezierCurve3, Vector3, type Group } from "three";
-import { useToken } from "./use-token";
+import { useToken } from "@/shared/three";
 
 const SEGMENTS = 64;
 /** Seconds a pulse takes from one galaxy to the next. */

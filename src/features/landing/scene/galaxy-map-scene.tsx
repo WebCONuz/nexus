@@ -5,14 +5,15 @@ import { useState, type ComponentProps, type RefObject } from "react";
 import { galaxies, type Galaxy } from "@/entities/galaxy";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useMotionPreferences } from "@/shared/motion";
-import { GalaxyDisc, GalaxyPoints, SceneCanvas, Starfield } from "@/shared/three";
+import { GalacticGrid, GalaxyDisc, GalaxyPoints, SceneCanvas, Starfield } from "@/shared/three";
 import { useQualityPreset } from "@/shared/three/quality";
 import { GalaxyLabel } from "../components/galaxy-label";
 import { GalaxyMapStill } from "../components/galaxy-map-still";
 import { mapGalaxies, signalRoutes, type MapGalaxyId, type MapView } from "../model/galaxy-map";
 import { MapCamera } from "./map-camera";
-import { MapGrid } from "./map-grid";
 import { SignalRoute } from "./signal-route";
+
+const GRID_RINGS = [3.5, 7, 10.5, 14];
 
 type PointStyle = Pick<
   ComponentProps<typeof GalaxyPoints>,
@@ -92,7 +93,7 @@ export default function GalaxyMapScene({
       className="size-full cursor-grab active:cursor-grabbing"
     >
       <Starfield count={2500} />
-      {showGrid && <MapGrid />}
+      {showGrid && <GalacticGrid rings={GRID_RINGS} />}
       {showRoutes &&
         signalRoutes.map(({ from, to, confirmed }, index) => (
           <SignalRoute

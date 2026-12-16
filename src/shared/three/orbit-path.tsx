@@ -45,7 +45,7 @@ export function OrbitPath({
         dashSize={radius * 0.02}
         gapSize={radius * 0.03}
         transparent
-        opacity={selected ? 0.9 : 0.45}
+        opacity={selected ? 0.9 : 0.7}
       />
     </group>
   );

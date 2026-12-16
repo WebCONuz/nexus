@@ -4,17 +4,10 @@ import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef, type ComponentRef, type RefObject } from "react";
 import { PerspectiveCamera, Spherical, Vector3 } from "three";
+import { degrees, nearestAngle } from "@/shared/lib/angle";
 import { durations, gsapEases } from "@/shared/motion";
 import { gsap, ScrollTrigger } from "@/shared/motion/gsap";
-import {
-  cameraDistance,
-  mapGalaxies,
-  nearestAngle,
-  OVERVIEW_TARGET,
-  type MapView,
-} from "../model/galaxy-map";
-
-const degrees = (value: number) => (value * Math.PI) / 180;
+import { cameraDistance, mapGalaxies, OVERVIEW_TARGET, type MapView } from "../model/galaxy-map";
 
 const HOME = { azimuth: 0, polar: degrees(62) };
 const POLAR_RANGE = { min: degrees(25), max: degrees(80) };

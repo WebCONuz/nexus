@@ -9,6 +9,8 @@ interface HotkeyOptions {
 
 export function useHotkey(key: string, handler: () => void, { mod = false }: HotkeyOptions = {}) {
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    // A dialog or menu has already answered this key.
+    if (event.defaultPrevented) return;
     if (event.key.toLowerCase() !== key.toLowerCase()) return;
     if (mod !== (event.metaKey || event.ctrlKey)) return;
     event.preventDefault();
