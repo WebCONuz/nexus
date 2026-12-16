@@ -68,7 +68,7 @@ export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <DiscoveryActions object={{ id: galaxy.id, name: galaxy.name }} />
-            <ButtonLink href={routes.universe} variant="glass" icon={GalaxyIcon}>
+            <ButtonLink href={routes.universeFocus(galaxy.id)} variant="glass" icon={GalaxyIcon}>
               Open in universe
             </ButtonLink>
           </div>

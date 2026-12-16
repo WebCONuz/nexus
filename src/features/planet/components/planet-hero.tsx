@@ -75,7 +75,7 @@ export function PlanetHero({ planet }: { planet: Planet }) {
           </dl>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <DiscoveryActions object={{ id: planet.id, name: planet.name }} />
-            <ButtonLink href={routes.universe} variant="glass" icon={OrbitIcon}>
+            <ButtonLink href={routes.universeFocus(planet.id)} variant="glass" icon={OrbitIcon}>
               Locate in universe
             </ButtonLink>
           </div>
