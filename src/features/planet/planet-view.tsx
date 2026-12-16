@@ -1,16 +1,10 @@
 import { getRelatedObjects } from "@/entities/catalog";
 import type { Planet } from "@/entities/planet";
 import { CatalogCard } from "@/features/discoveries";
-import { HistoryTimeline, SectionHeader, Skeleton } from "@/shared/ui";
+import { HistoryTimeline, SectionHeader } from "@/shared/ui";
+import { PlanetAnalysis } from "./components/planet-analysis";
 import { PlanetHero } from "./components/planet-hero";
 import { PlanetMetrics } from "./components/planet-metrics";
-
-const analysisCharts = [
-  "Temperature distribution",
-  "Atmospheric composition",
-  "Surface coverage",
-  "Energy activity",
-];
 
 export function PlanetView({ planet }: { planet: Planet }) {
   const related = getRelatedObjects(planet);
@@ -57,22 +51,20 @@ export function PlanetView({ planet }: { planet: Planet }) {
           </div>
         </section>
 
-        {/* TODO(planet): SVG area, donut, treemap and bar charts. */}
         <section aria-labelledby="analysis-title">
           <SectionHeader
             id="analysis-title"
             index="03"
             overline="Planet analysis"
-            title="Live readings"
+            title="Live readings · updated every pass"
           />
-          <ul className="mt-10 grid gap-4 lg:grid-cols-2">
-            {analysisCharts.map((title) => (
-              <li key={title} className="rounded-xl border border-line-subtle bg-surface p-6">
-                <h3 className="type-card-title">{title}</h3>
-                <Skeleton className="mt-6 h-52 rounded-md" />
-              </li>
-            ))}
-          </ul>
+          {planet.analysis ? (
+            <PlanetAnalysis analysis={planet.analysis} atmosphere={planet.atmosphere} />
+          ) : (
+            <p className="mt-10 text-ink-secondary type-body-m">
+              {planet.name} needs more survey passes before its readings can be charted.
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="related-title">

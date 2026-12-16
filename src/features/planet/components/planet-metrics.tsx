@@ -1,6 +1,8 @@
-import type { Planet } from "@/entities/planet";
+import { getGasShares, type Planet } from "@/entities/planet";
+import { ShareBar } from "@/shared/charts";
 import { formatNumber } from "@/shared/lib/format";
 import { MetricCard, type MetricCardProps } from "@/shared/ui";
+import { toGasShares } from "../model/analysis";
 
 function getMetrics({ metrics }: Planet): MetricCardProps[] {
   const { temperatureC: temperature } = metrics;
@@ -43,6 +45,7 @@ function getMetrics({ metrics }: Planet): MetricCardProps[] {
 export function PlanetMetrics({ planet }: { planet: Planet }) {
   const metrics = getMetrics(planet);
   const { atmosphere } = planet;
+  const gases = atmosphere && getGasShares(atmosphere);
   if (metrics.length === 0 && !atmosphere) {
     return (
       <p className="text-ink-secondary type-body-m">
@@ -64,12 +67,14 @@ export function PlanetMetrics({ planet }: { planet: Planet }) {
               : `${atmosphere.gases.length} gases`
           }
           unit={atmosphere.pressureBar !== undefined ? "bar" : undefined}
-          note={atmosphere.gases
-            .map(({ formula, percent }) =>
-              percent === undefined ? formula : `${formula} ${percent}%`,
-            )
-            .join(" · ")}
-        />
+          note={gases ? undefined : atmosphere.gases.map(({ formula }) => formula).join(" · ")}
+        >
+          {gases && (
+            <div className="mt-3">
+              <ShareBar label="Gases by volume" shares={toGasShares(gases)} />
+            </div>
+          )}
+        </MetricCard>
       )}
     </div>
   );
