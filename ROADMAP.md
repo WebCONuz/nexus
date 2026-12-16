@@ -4,8 +4,8 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 1. Landing
 
-- [ ] Hero: mission bento with live waveform and radar, side metrics, pointer parallax
-- [ ] First Signal: pinned counter, waveform drawn by scroll, backdrop parallax
+- [x] Hero: mission bento with live waveform and radar, side metrics, pointer parallax
+- [x] First Signal: pinned counter, waveform drawn by scroll, backdrop parallax
 - [ ] Universe preview: live 3D map of the four galaxies with fly-to selection
 - [ ] Featured discoveries: asymmetric tiles, category filter, hover canvases
 - [ ] Instrument: tilted live preview that flattens on scroll, performance strip
