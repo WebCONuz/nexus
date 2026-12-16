@@ -100,3 +100,23 @@ test("the hero planet stays next to the headline on ultra-wide screens", async (
   expect(box?.x).toBeLessThan(1280);
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan(2560);
 });
+
+test("the galaxy map selects from the switcher and leaves the wheel to the page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: /Four galaxies/ });
+  await section.getByRole("button", { name: /Umbra.*clearance III/i }).click();
+  await expect(section.getByRole("heading", { level: 3, name: "Umbra" })).toBeVisible();
+  await expect(section.getByRole("link", { name: "Galaxy details" })).toHaveAttribute(
+    "href",
+    "/galaxy/umbra",
+  );
+
+  const map = section.locator("canvas");
+  await expect(map).toBeVisible();
+  await map.hover();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 200);
+});
