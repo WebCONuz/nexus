@@ -36,6 +36,7 @@ flowchart TD
 | `src/features/<name>` | `components/`, `hooks/`, `model/` (stores, queries), and a public `index.ts`. Small features stay flat. |
 | `src/entities/<name>` | `model.ts` (zod schema and type), `data.ts` (seed), `selectors.ts` (pure queries), optional `ui/`.      |
 | `src/shared/ui`       | Design-system primitives. `/dev/ui` shows every one of them in development.                             |
+| `src/shared/charts`   | Area, bar, donut and treemap charts, with their geometry as pure functions.                             |
 | `src/shared/three`    | 3D building blocks, shaders and data generators.                                                        |
 | `src/shared/motion`   | GSAP and Lenis setup, motion preferences, presets.                                                      |
 | `design/`             | Figma handoff. `tokens.css` is imported by the app; it is the only definition of a token.               |
