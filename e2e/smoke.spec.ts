@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+
+const pages = [
+  { path: "/", heading: /Beyond the Known/ },
+  { path: "/universe", heading: "Aetherion" },
+  { path: "/explore", heading: "Explore the Unknown" },
+  { path: "/galaxy/aetherion", heading: "Aetherion" },
+  { path: "/galaxy/unknown", heading: "Unknown" },
+  { path: "/system/lyra-vane", heading: "Lyra-Vane" },
+  { path: "/planet/aetherion-prime", heading: "Aetherion Prime" },
+  { path: "/planet/cinder-reach", heading: "Cinder Reach" },
+  { path: "/codex", heading: /Knowledge is the key/ },
+  { path: "/discoveries", heading: "Your corner of the universe." },
+  { path: "/profile", heading: "Explorer Vann" },
+  { path: "/settings", heading: "Tune your instrument." },
+  { path: "/credits", heading: "Image credits" },
+];
+
+for (const { path, heading } of pages) {
+  test(`${path} renders without errors`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(errors).toEqual([]);
+  });
+}
+
+test("unknown ids and development routes return 404", async ({ request }) => {
+  expect((await request.get("/planet/zephyrion")).status()).toBe(404);
+  expect((await request.get("/dev/ui")).status()).toBe(404);
+});
+
+test("search, save and find an object in Discoveries", async ({ page }) => {
+  await page.goto("/codex");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("aetherion prime");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/planet/aetherion-prime");
+
+  await page.getByRole("button", { name: "Add to Discoveries", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Aetherion Prime added to Discoveries");
+  await page.getByRole("status").getByRole("link", { name: "View" }).click();
+  await expect(page).toHaveURL("/discoveries");
+
+  await page.reload();
+  const collection = page.getByRole("region", { name: "Saved to your archive" });
+  await expect(collection.getByRole("link", { name: "Aetherion Prime" })).toBeVisible();
+});
+
+test("objects without a page open in the Explore preview", async ({ page }) => {
+  await page.goto("/explore?object=the-hollow-eye");
+  const dialog = page.getByRole("dialog", { name: "The Hollow Eye" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL("/explore");
+});
+
+test("3D scenes fall back to a still under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/universe");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
