@@ -14,6 +14,8 @@ export interface SegmentedControlProps<T extends string> {
   options: readonly SegmentedOption<T>[];
   value: T;
   onValueChange: (value: T) => void;
+  /** "sm" fits a card header. */
+  size?: "sm" | "md";
   className?: string;
 }
 
@@ -23,6 +25,7 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onValueChange,
+  size = "md",
   className,
 }: SegmentedControlProps<T>) {
   return (
@@ -44,7 +47,10 @@ export function SegmentedControl<T extends string>({
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
-          className="h-9 shrink-0 rounded-full px-4 type-label-s text-ink-muted transition-colors duration-base hover:text-ink data-[state=on]:bg-ink/14 data-[state=on]:text-ink"
+          className={cn(
+            "shrink-0 rounded-full text-ink-muted transition-colors duration-base hover:text-ink data-[state=on]:bg-ink/14 data-[state=on]:text-ink",
+            size === "sm" ? "h-6.5 px-3 type-data-s" : "h-9 px-4 type-label-s",
+          )}
         >
           {option.label}
           {option.count && (
