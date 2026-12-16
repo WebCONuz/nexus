@@ -30,11 +30,52 @@ export const planets: readonly Planet[] = [
     atmosphere: {
       pressureBar: 1.8,
       gases: [
-        { name: "Nitrogen", formula: "N₂", percent: 58 },
-        { name: "Oxygen", formula: "O₂", percent: 24 },
-        { name: "Water vapour", formula: "H₂O", percent: 11 },
-        { name: "Argon + trace", formula: "Ar", percent: 7 },
+        { name: "Nitrogen", formula: "N₂", percent: 58, molarMass: 28.01 },
+        { name: "Oxygen", formula: "O₂", percent: 24, molarMass: 32 },
+        { name: "Water vapour", formula: "H₂O", percent: 11, molarMass: 18.02 },
+        { name: "Argon + trace", formula: "Ar", percent: 7, molarMass: 39.95 },
       ],
+    },
+    analysis: {
+      temperature: {
+        surface: [
+          -58, -56, -52, -47, -40, -25, -7, 8, 22, 21.4, 17, 4, -9, -25, -40, -50, -55, -57.5, -58,
+        ],
+        upper: [
+          -71, -70, -68, -64, -59, -55, -53, -54, -56, -57, -56, -54, -52, -54, -58, -63, -67, -70,
+          -72,
+        ],
+      },
+      coverage: {
+        surface: [
+          { name: "Open ocean", percent: 71 },
+          { name: "Ice shelves", percent: 13 },
+          { name: "Archipelagos", percent: 9 },
+          { name: "Tidal flats", percent: 7 },
+        ],
+        subOcean: [
+          { name: "Abyssal plains", percent: 52 },
+          { name: "Ridge systems", percent: 24 },
+          { name: "Trenches", percent: 15 },
+          { name: "Archive fields", percent: 9 },
+        ],
+      },
+      energy: {
+        lastCycle: "2296.11",
+        threshold: 2.7,
+        // prettier-ignore
+        readings: [
+          0.8, 1.1, 1.4, 1.2, 0.9, 1.3, 1.6, 1.2, 1.0, 1.5, 1.3, 0.9,
+          1.2, 1.7, 1.4, 1.1, 1.5, 1.9, 1.3, 1.0, 1.6, 1.4, 1.2, 1.8,
+          1.3, 1.0, 1.7, 2.1, 1.5, 1.2, 1.6, 1.4, 1.1, 1.9, 2.2, 1.6,
+          1.2, 1.8, 1.5, 1.3, 2.0, 2.8, 1.9, 1.4, 1.1, 1.7, 2.1, 1.5,
+          1.3, 1.9, 1.6, 1.2, 2.2, 1.8, 1.4, 1.0, 1.9, 2.3, 1.7, 1.3,
+          1.6, 2.1, 1.8, 1.2, 2.4, 2.0, 1.5, 1.1, 2.2, 1.9, 2.5, 1.6,
+          1.0, 2.4, 2.0, 2.3, 1.9, 1.1, 2.3, 2.8, 1.5, 1.0, 2.4, 2.0,
+          2.3, 1.8, 1.1, 2.3, 2.0, 1.5, 2.6, 2.8, 3.4, 1.1, 2.4, 1.9,
+        ],
+        events: [{ cycle: "2296.08", title: "Beacon surge" }],
+      },
     },
     discovery: { cycle: "2294.07", explorer: "Explorer Okafor" },
     overview: {

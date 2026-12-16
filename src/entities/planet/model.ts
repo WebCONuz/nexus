@@ -11,6 +11,8 @@ export const gasSchema = z.object({
   formula: z.string().min(1),
   /** Share by volume. Missing when the gas is detected but not quantified. */
   percent: z.number().min(0).max(100).optional(),
+  /** In g/mol. Converts shares by volume into shares by mass. */
+  molarMass: z.number().positive().optional(),
 });
 
 export const atmosphereSchema = z
@@ -34,6 +36,34 @@ export const planetMetricsSchema = z.object({
   orbitAu: z.number().positive().optional(),
 });
 
+/** Parts of a whole, largest first. */
+const coverageSchema = z
+  .array(z.object({ name: z.string().min(1), percent: z.number().positive() }))
+  .refine(
+    (parts) => parts.reduce((sum, { percent }) => sum + percent, 0) === 100,
+    "coverage must add up to 100",
+  )
+  .refine(
+    (parts) => parts.every(({ percent }, index) => percent <= (parts[index - 1]?.percent ?? 100)),
+    "coverage must be sorted, largest first",
+  );
+
+/** °C from pole to pole, south first, every 10° of latitude. */
+const latitudeProfileSchema = z.array(z.number()).length(19);
+
+export const planetAnalysisSchema = z.object({
+  temperature: z.object({ surface: latitudeProfileSchema, upper: latitudeProfileSchema }),
+  coverage: z.object({ surface: coverageSchema, subOcean: coverageSchema }),
+  /** Emission index, one reading per cycle subdivision, oldest first. */
+  energy: z.object({
+    lastCycle: cycleSchema,
+    threshold: z.number().positive(),
+    readings: z.array(z.number().nonnegative()).length(96),
+    events: z.array(z.object({ cycle: cycleSchema, title: z.string().min(1) })),
+  }),
+});
+export type PlanetAnalysis = z.infer<typeof planetAnalysisSchema>;
+
 export const planetSchema = celestialObjectSchema.extend({
   kind: z.literal("planet"),
   systemId: slugSchema.optional(),
@@ -45,6 +75,7 @@ export const planetSchema = celestialObjectSchema.extend({
   distance: z.string().min(1).optional(),
   metrics: planetMetricsSchema,
   atmosphere: atmosphereSchema.optional(),
+  analysis: planetAnalysisSchema.optional(),
   discovery: z.object({ cycle: cycleSchema, explorer: z.string().min(1) }).optional(),
   overview: z
     .object({
@@ -55,4 +86,5 @@ export const planetSchema = celestialObjectSchema.extend({
   relatedIds: z.array(slugSchema),
   history: z.array(historyEventSchema),
 });
+export type Atmosphere = z.infer<typeof atmosphereSchema>;
 export type Planet = z.infer<typeof planetSchema>;
