@@ -6,7 +6,7 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 - [x] Hero: mission bento with live waveform and radar, side metrics, pointer parallax
 - [x] First Signal: pinned counter, waveform drawn by scroll, backdrop parallax
-- [ ] Universe preview: live 3D map of the four galaxies with fly-to selection
+- [x] Universe preview: live 3D map of the four galaxies with fly-to selection
 - [ ] Featured discoveries: asymmetric tiles, category filter, hover canvases
 - [ ] Instrument: tilted live preview that flattens on scroll, performance strip
 - [ ] Final CTA: Thalassa-4 sunrise horizon, hyperspace transition into `/universe`
