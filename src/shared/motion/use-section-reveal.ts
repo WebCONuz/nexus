@@ -15,7 +15,8 @@ interface SectionRevealOptions {
  * - `[data-reveal="lines"]` splits into lines that rise one after another
  * - `[data-reveal]` fades up, staggered in document order
  *
- * Content is visible without JavaScript and under reduced motion.
+ * Content is visible without JavaScript and under reduced motion. It fades with opacity, never
+ * visibility, so it can be reached with the keyboard before it has been scrolled to.
  */
 export function useSectionReveal<T extends HTMLElement>({
   start = "top 75%",
@@ -33,7 +34,7 @@ export function useSectionReveal<T extends HTMLElement>({
       if (blocks.length > 0) {
         gsap.from(blocks, {
           y: 24,
-          autoAlpha: 0,
+          opacity: 0,
           duration: 0.8,
           ease: gsapEases.out,
           stagger,
@@ -49,7 +50,7 @@ export function useSectionReveal<T extends HTMLElement>({
           onSplit: (split) =>
             gsap.from(split.lines, {
               y: 40,
-              autoAlpha: 0,
+              opacity: 0,
               duration: 0.9,
               ease: gsapEases.out,
               stagger,
