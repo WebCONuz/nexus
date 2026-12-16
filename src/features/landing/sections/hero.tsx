@@ -14,7 +14,7 @@ import { MissionBento } from "./mission-bento";
  * ultra-wide screens the planet stays next to the headline and grows a little.
  */
 const planetBox =
-  "absolute -top-6 left-1/2 aspect-square w-[150vw] -translate-x-1/2 md:top-22 md:left-[calc(50%-min(6.4vw,92px))] md:w-[min(62vw,max(900px,min(40vw,1100px)))] md:translate-x-0";
+  "absolute -top-6 left-1/2 aspect-square w-[150vw] -translate-x-1/2 md:top-22 md:left-[calc(50%-min(9.2vw,132px))] md:w-[min(65vw,max(940px,min(42vw,1120px)))] md:translate-x-0";
 
 const stats = [
   { icon: GalaxyIcon, value: String(galaxies.length).padStart(2, "0"), label: "Galaxies" },
@@ -43,7 +43,7 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-x-0 top-56 bottom-0 -z-10 bg-linear-to-b from-canvas/0 to-canvas to-[520px] md:top-155 md:to-[580px]" />
       <PlanetOverlay />
 
-      <div className="relative page-container flex min-h-212 items-end md:block md:min-h-0 md:pt-40 xl:pt-52">
+      <div className="relative mx-auto flex min-h-212 max-w-360 items-end px-6 md:block md:min-h-0 md:px-10 md:pt-40 xl:pt-52">
         <div className="max-w-180">
           <div className={rise} style={delay(0)}>
             <MetaPill tone="explored" label="System status" value="SIGNAL NX-0001 · LOCKED" />
@@ -60,7 +60,7 @@ export function Hero() {
             </span>
           </h1>
           <p
-            className={cn("mt-6 max-w-120 text-ink-secondary type-body-l", rise)}
+            className={cn("mt-6 max-w-120 text-ink-secondary type-body-l md:max-lg:max-w-85", rise)}
             style={delay(380)}
           >
             Enter NEXUS — a region of space revealed by a single cosmic signal. Navigate four living
@@ -103,7 +103,7 @@ function PlanetOverlay() {
             ry="180"
             transform="rotate(-14 450 450)"
             pathLength="100"
-            strokeDasharray="36 64"
+            strokeDasharray="26 74"
             strokeDashoffset="-63"
             opacity="0.3"
           />
@@ -121,7 +121,7 @@ function PlanetOverlay() {
 
         <GlassPanel
           radius="full"
-          className={cn("absolute top-[9%] right-[13.5%] w-22 py-6", rise)}
+          className={cn("absolute top-[9%] right-[13%] w-22 py-6", rise)}
           style={delay(800)}
         >
           <dl className="space-y-7">
@@ -136,7 +136,7 @@ function PlanetOverlay() {
         </GlassPanel>
 
         {target && (
-          <div className={cn("absolute top-[55%] right-[13.5%] w-70", rise)} style={delay(1000)}>
+          <div className={cn("absolute top-[55%] right-[13%] w-70", rise)} style={delay(1000)}>
             {/* Leader line from the reticle on the surface to the panel. */}
             <svg
               aria-hidden
