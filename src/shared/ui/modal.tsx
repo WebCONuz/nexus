@@ -11,6 +11,10 @@ import { Scrim, type OverlayProps } from "./overlay";
 
 export interface ModalProps extends OverlayProps {
   children: ReactNode;
+  /** `top` suits search and short forms, `center` suits content to read. */
+  placement?: "top" | "center";
+  /** Close button over the content. For modals whose title is hidden. */
+  floatingClose?: boolean;
   className?: string;
 }
 
@@ -21,6 +25,8 @@ export function Modal({
   description,
   hideTitle = false,
   children,
+  placement = "top",
+  floatingClose = false,
   className,
 }: ModalProps) {
   return (
@@ -29,16 +35,25 @@ export function Modal({
         {open && (
           <Dialog.Portal forceMount>
             <Scrim />
-            <div className="pointer-events-none fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]">
+            <div
+              className={cn(
+                "pointer-events-none fixed inset-0 z-50 flex justify-center px-4",
+                placement === "center" ? "items-center py-6" : "items-start pt-[12vh]",
+              )}
+            >
               <Dialog.Content
                 asChild
                 forceMount
                 {...(description ? {} : { "aria-describedby": undefined })}
               >
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                  initial={
+                    placement === "center"
+                      ? { opacity: 0, scale: 0.94 }
+                      : { opacity: 0, y: 12, scale: 0.98 }
+                  }
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
                   transition={transitions.panel}
                   className={cn(
                     "pointer-events-auto relative flex max-h-[76vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-overlay",
@@ -65,6 +80,16 @@ export function Modal({
                     >
                       {description}
                     </Dialog.Description>
+                  )}
+                  {floatingClose && (
+                    <Dialog.Close asChild>
+                      <IconButton
+                        icon={CloseIcon}
+                        label="Close"
+                        size="sm"
+                        className="absolute top-5 right-5 z-10"
+                      />
+                    </Dialog.Close>
                   )}
                   {children}
                 </motion.div>
