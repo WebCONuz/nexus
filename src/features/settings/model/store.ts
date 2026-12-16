@@ -33,7 +33,7 @@ export const defaultSettings: Settings = {
   masterVolume: 40,
   ambientSound: true,
   interfaceSounds: true,
-  labelMode: "hover",
+  labelMode: "always",
 };
 
 interface SettingsStore extends Settings {

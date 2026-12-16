@@ -20,7 +20,13 @@ export function SiteHeader() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
-      <div className="mx-auto flex max-w-360 items-center justify-between gap-4 px-4 pt-4 *:pointer-events-auto md:px-6 md:pt-5 xl:px-10">
+      <div
+        className={cn(
+          "mx-auto flex items-center justify-between gap-4 px-4 pt-4 *:pointer-events-auto md:px-6 md:pt-5",
+          // The explorer is full-bleed and puts its panels at the edges of the window.
+          pathname !== routes.universe && "max-w-360 xl:px-10",
+        )}
+      >
         <Link href={routes.home} className="flex items-center gap-3 rounded-full">
           <LogoMark />
           <span className="font-display text-[17px] leading-5 font-medium tracking-[0.38em]">
@@ -55,7 +61,7 @@ export function SiteHeader() {
             type="button"
             onClick={() => openPalette(true)}
             aria-keyshortcuts="Meta+K Control+K"
-            className="glass relative hidden h-11 items-center gap-2.5 rounded-full px-4 type-label-s text-ink-muted md:flex"
+            className="glass relative hidden h-11 items-center gap-2.5 rounded-full px-4 type-label-s whitespace-nowrap text-ink-muted md:flex"
           >
             <SearchIcon className="text-ink" />
             Search the universe
@@ -72,7 +78,7 @@ export function SiteHeader() {
           <NotificationCenter />
           <Link
             href={routes.profile}
-            className="glass relative hidden h-11 items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 type-label-s md:flex"
+            className="glass relative hidden h-11 items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 type-label-s whitespace-nowrap md:flex lg:max-xl:pr-1.5"
           >
             <Image
               src={getAsset("neptune").src}
@@ -81,7 +87,7 @@ export function SiteHeader() {
               height={32}
               className="size-8 rounded-full object-cover"
             />
-            {explorer.name}
+            <span className="lg:max-xl:sr-only">{explorer.name}</span>
           </Link>
         </div>
       </div>
