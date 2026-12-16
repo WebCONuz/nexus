@@ -69,3 +69,34 @@ test("3D scenes fall back to a still under reduced motion", async ({ page }) => 
   await page.waitForLoadState("networkidle");
   await expect(page.locator("canvas")).toHaveCount(0);
 });
+
+test("the first signal is received while scrolling", async ({ page }) => {
+  await page.goto("/");
+  const stage = page.locator("[data-part=stage]");
+  const counter = page.locator("[data-part=counter]");
+  await expect(counter).toHaveText("00.000s");
+
+  // Scroll until the stage lets go.
+  await page.getByRole("heading", { name: /In cycle 2291/ }).scrollIntoViewIfNeeded();
+  await expect(async () => {
+    await page.mouse.wheel(0, 600);
+    await expect(stage).toHaveAttribute("data-locked", "true", { timeout: 250 });
+  }).toPass();
+  await expect(counter).toHaveText("41.000s");
+});
+
+test("the first signal shows its final frame under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("[data-part=counter]")).toHaveText("41.000s");
+});
+
+test("the hero planet stays next to the headline on ultra-wide screens", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 920 });
+  await page.goto("/");
+  const planet = page.locator("[data-part=planet]");
+  const box = await planet.boundingBox();
+  expect(box?.x).toBeLessThan(1280);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan(2560);
+});
