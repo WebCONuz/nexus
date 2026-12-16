@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+*.log
+.vercel
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Full-size originals downloaded by `npm run assets`
+/.cache/
