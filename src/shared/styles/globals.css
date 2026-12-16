@@ -72,6 +72,9 @@
   --animate-rise: rise 1.1s var(--ease-out) backwards;
   --animate-sweep: spin 6s linear infinite;
   --animate-contact: contact 6s linear infinite;
+  --animate-drift: spin 240s linear infinite;
+  --animate-fill: fill 6s linear both;
+  --animate-scan: scan 0.9s var(--ease-out) both;
 }
 
 /*
@@ -97,6 +100,20 @@
 @keyframes spin {
   to {
     rotate: 360deg;
+  }
+}
+
+/* Timer bar of an auto-advancing list. */
+@keyframes fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* A table row being read. */
+@keyframes scan {
+  30% {
+    background: rgb(92 214 208 / 0.22);
   }
 }
 
