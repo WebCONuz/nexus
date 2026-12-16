@@ -21,7 +21,7 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 ## 3. Planet Detail
 
 - [x] SVG charts: area, donut, treemap, bars
-- [ ] Textures for the other planets, layer switch (surface, clouds, thermal)
+- [x] Textures for the other planets, layer switch (surface, clouds, thermal), drag to rotate
 
 ## 4. Galaxy
 

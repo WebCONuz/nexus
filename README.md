@@ -27,7 +27,8 @@ Open http://localhost:3000. The style guide is at `/dev/ui` in development.
 | `npm run typecheck`           | Route types and TypeScript                                                                  |
 | `npm test`                    | Unit and component tests                                                                    |
 | `npm run e2e`                 | Builds the app and runs the Playwright smoke tests. Once: `npx playwright install chromium` |
-| `npm run assets`              | Fetches and converts the imagery. Files that exist are skipped                              |
+| `npm run assets`              | Fetches the imagery and builds the planet textures. Files that exist are skipped            |
+| `npm run assets:stills`       | Captures the planet stills from a running `npm run dev`, after a change to a planet's look  |
 
 Add `?debug` to a page with a 3D scene in development for frame stats and scene controls.
 

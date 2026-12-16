@@ -46,7 +46,8 @@ test("search, save and find an object in Discoveries", async ({ page }) => {
 
   await page.getByRole("button", { name: "Add to Discoveries", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Aetherion Prime added to Discoveries");
-  await page.getByRole("status").getByRole("link", { name: "View" }).click();
+  // By keyboard: a click waits for the toast to stand still, and it only stays for four seconds.
+  await page.getByRole("status").getByRole("link", { name: "View" }).press("Enter");
   await expect(page).toHaveURL("/discoveries");
 
   await page.reload();
@@ -174,6 +175,29 @@ test("reduced motion enters NEXUS without the jump", async ({ page }) => {
   await page.getByRole("link", { name: "Enter NEXUS" }).click();
   await expect(page.locator("[data-part=hyperspace]")).toHaveCount(0);
   await expect(page).toHaveURL("/universe");
+});
+
+test("planet layers switch on the live planet", async ({ page }) => {
+  await page.goto("/planet/aetherion-prime");
+  const layers = page.getByRole("radiogroup", { name: "Planet layer" });
+  await expect(page.locator("[data-part=planet] canvas")).toBeVisible();
+  await expect(page.getByText("Drag to rotate")).toBeVisible();
+  await layers.getByRole("radio", { name: "Thermal" }).click();
+  await expect(page.getByText(/Scale from.*−58 °C/)).toBeVisible();
+});
+
+test("planet layers switch between stills under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/planet/cinder-reach");
+  const image = page.locator("[data-part=planet] img");
+  await expect(image).toHaveAttribute("src", /cinder-reach-surface/);
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await page.getByRole("radio", { name: "Clouds" }).click();
+    await expect(image).toHaveAttribute("src", /cinder-reach-clouds/, { timeout: 1000 });
+  }).toPass();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.getByText("Drag to rotate")).toHaveCount(0);
 });
 
 test("planet charts switch data and read out with the keyboard", async ({ page }) => {

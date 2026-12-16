@@ -80,8 +80,11 @@ old or edited data cannot break the app.
 **Design tokens map to Tailwind v4** through `@theme inline reference` in `globals.css`. Text styles
 are utilities such as `type-h1`, one per Figma style.
 
-**Planet textures are derived.** `npm run assets` crops the photographed disc of Aetherion Prime,
-evens out its shading and mirrors it into seamless surface and cloud maps.
+**Planet textures are derived.** `npm run assets` turns the photographed discs of Aetherion Prime,
+Thalassa-4 and Seraph-9 into seamless surface, cloud and thermal maps. Cinder Reach and Halcyon are
+painted with noise, because their photographs show too little of the lit side. Halcyon's rings are
+read from its photograph. `npm run assets:stills` then captures each layer from the live scene, so
+the layer switch also works without WebGL or motion.
 
 ## Adding a feature
 
