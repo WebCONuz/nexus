@@ -32,7 +32,7 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-line-subtle py-16">
+    <footer className="border-t border-line-subtle bg-scene py-16">
       <div className="page-container">
         <div className="flex flex-col justify-between gap-12 md:flex-row">
           <div className="max-w-75">

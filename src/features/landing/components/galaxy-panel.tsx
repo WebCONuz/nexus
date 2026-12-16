@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { statusLabels } from "@/entities/core";
 import type { Galaxy } from "@/entities/galaxy";
+import { HyperspaceLink } from "@/features/hyperspace";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { routes } from "@/shared/config/routes";
-import { ArrowRightIcon } from "@/shared/icons";
 import { formatNumber } from "@/shared/lib/format";
 import { ButtonLink, StatusPill } from "@/shared/ui";
 
@@ -46,9 +46,7 @@ export function GalaxyPanel({ galaxy }: { galaxy: Galaxy }) {
         <div className="mt-5 flex flex-wrap gap-2.5">
           {/* The explorer opens in Aetherion. The other galaxies have their own page. */}
           {galaxy.id === "aetherion" && (
-            <ButtonLink href={routes.universe} icon={ArrowRightIcon}>
-              Enter {galaxy.name}
-            </ButtonLink>
+            <HyperspaceLink href={routes.universe}>Enter {galaxy.name}</HyperspaceLink>
           )}
           <ButtonLink
             href={routes.galaxy(galaxy.id)}

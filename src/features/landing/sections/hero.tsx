@@ -1,8 +1,9 @@
 import { galaxies } from "@/entities/galaxy";
 import { getPlanetById } from "@/entities/planet";
+import { HyperspaceLink } from "@/features/hyperspace";
 import { AetherionPrimeVisual } from "@/features/planet";
 import { routes } from "@/shared/config/routes";
-import { ArrowRightIcon, GalaxyIcon, PlanetIcon, SignalIcon } from "@/shared/icons";
+import { GalaxyIcon, PlanetIcon, SignalIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { ButtonLink, GlassPanel, GlowDot, MetaPill } from "@/shared/ui";
 import { ParallaxSection } from "../components/parallax-section";
@@ -68,9 +69,7 @@ export function Hero() {
             archive of discoveries.
           </p>
           <div className={cn("mt-8 flex flex-wrap gap-3", rise)} style={delay(470)}>
-            <ButtonLink href={routes.universe} icon={ArrowRightIcon}>
-              Begin exploration
-            </ButtonLink>
+            <HyperspaceLink href={routes.universe}>Begin exploration</HyperspaceLink>
             <ButtonLink href="#first-signal" variant="glass" icon={SignalIcon}>
               Discover the signal
             </ButtonLink>

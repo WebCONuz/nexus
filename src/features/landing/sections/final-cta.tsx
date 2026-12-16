@@ -1,32 +1,37 @@
+import { HyperspaceLink } from "@/features/hyperspace";
 import { routes } from "@/shared/config/routes";
-import { ArrowRightIcon, CodexIcon } from "@/shared/icons";
+import { CodexIcon } from "@/shared/icons";
 import { RevealSection } from "@/shared/motion";
 import { ButtonLink } from "@/shared/ui";
+import { SunriseBackdrop } from "../components/sunrise-backdrop";
 
-/** TODO(landing): Thalassa-4 sunrise horizon and the hyperspace transition into /universe. */
 export function FinalCta() {
   return (
     <RevealSection
       aria-labelledby="cta-title"
-      className="relative flex min-h-160 items-center overflow-hidden text-center"
+      className="relative isolate h-205 text-center md:h-240"
     >
-      <div
-        aria-hidden
-        className="absolute top-[68%] left-1/2 aspect-square w-[160vw] -translate-x-1/2 rounded-full border-t border-signal/50 bg-linear-to-b from-indigo/30 to-canvas to-30% shadow-glow-signal"
-      />
-      <div className="relative page-container">
-        <p className="type-overline text-ink-secondary">
-          <span className="text-signal">05</span> — Your mission
+      <SunriseBackdrop />
+      <div className="page-container pt-24 md:pt-35">
+        <p className="flex items-center justify-center gap-4 type-overline text-ink-secondary">
+          <span className="text-signal">05</span>
+          <span aria-hidden className="h-px w-12 bg-signal/60" />
+          Your mission
         </p>
-        <h2 id="cta-title" data-reveal="lines" className="mt-5 type-display-l">
+        <h2
+          id="cta-title"
+          data-reveal="lines"
+          className="mt-6 type-display-l lg:text-[100px] lg:leading-none"
+        >
           Your journey
           <br />
           begins here.
         </h2>
-        <div data-reveal className="mt-10 flex flex-wrap justify-center gap-3">
-          <ButtonLink href={routes.universe} icon={ArrowRightIcon}>
-            Enter NEXUS
-          </ButtonLink>
+        <p data-reveal className="mt-6 text-ink-secondary type-body-l">
+          Receive your Explorer credentials and step through the gateway.
+        </p>
+        <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
+          <HyperspaceLink href={routes.universe}>Enter NEXUS</HyperspaceLink>
           <ButtonLink href={routes.codex} variant="glass" icon={CodexIcon}>
             Read the Codex
           </ButtonLink>
