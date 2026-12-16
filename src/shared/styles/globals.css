@@ -69,6 +69,45 @@
   --ease-standard: var(--ease-standard);
 
   --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-rise: rise 1.1s var(--ease-out) backwards;
+  --animate-sweep: spin 6s linear infinite;
+  --animate-contact: contact 6s linear infinite;
+}
+
+/*
+ * Large screens where a section may hold still while scrolling drives it. Never under reduced
+ * motion: the attribute is set by MotionProvider.
+ */
+@custom-variant staged {
+  @media (min-width: 64rem) and (min-height: 45rem) {
+    html:not([data-reduced-motion="true"]) & {
+      @slot;
+    }
+  }
+}
+
+/* Entrance in plain CSS, so server-rendered content never flashes before hydration. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* A radar contact: lit by the beam, then fading until it returns. */
+@keyframes contact {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
 }
 
 @keyframes shimmer {
@@ -250,6 +289,7 @@
 [data-reduced-motion="true"] *::before,
 [data-reduced-motion="true"] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
