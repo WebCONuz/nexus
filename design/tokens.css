@@ -6,6 +6,7 @@
    ========================================================================== */
 
 :root {
+  /* Til: oʻzbekcha lotin. Raqamlar: 13,8 (vergul), 12 756 (boʻsh joy, NBSP tavsiya). */
   /* ---------- Primitives ---------- */
   --nx-void-black: #070a12;
   --nx-deep-space: #0d1424;
@@ -83,7 +84,9 @@
   /* ---------- Typography ---------- */
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", "Space Grotesk", ui-monospace, SFMono-Regular, monospace;
+  /* JetBrains Mono'da U+02BB (ʻ — oʻ, gʻ) belgisi yoʻq. Brauzer shu belgini avtomatik
+     keyingi shriftdan (Space Grotesk) oladi. Fallback'ni olib tashlamang! */
 
   /* size / line-height / letter-spacing / weight  (desktop) */
   --type-display-xl: 300 112px/104px var(--font-display);   --ls-display-xl: -0.04em;
