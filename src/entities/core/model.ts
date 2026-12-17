@@ -55,4 +55,6 @@ export const celestialObjectSchema = z.object({
   description: z.string().min(1).optional(),
   status: explorationStatusSchema,
   coordinates: coordinatesSchema.optional(),
+  /** When the object was first charted, and by whom if that is on record. */
+  discovery: z.object({ cycle: cycleSchema, explorer: z.string().min(1).optional() }).optional(),
 });

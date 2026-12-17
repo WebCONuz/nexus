@@ -381,3 +381,63 @@ test("star systems stay usable under reduced motion", async ({ page }) => {
   await page.locator("[data-part=orbits] [data-world=Halcyon] circle").click();
   await expect(page.getByRole("heading", { level: 2, name: "Halcyon" })).toBeVisible();
 });
+
+test("the archive keeps its filters in the address", async ({ page }) => {
+  await page.goto("/explore?kind=star-system&galaxy=aetherion&sort=newest&view=list");
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(page.getByRole("button", { name: /^Star Systems/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(rows.nth(1)).toContainText("Vessa");
+  await expect(rows.last()).toContainText("Corvane");
+
+  await page.getByRole("button", { name: /^Anomalies/ }).click();
+  await expect(page).toHaveURL("/explore?kind=anomaly&galaxy=aetherion&sort=newest&view=list");
+  await expect(rows).toHaveCount(2);
+  await page.goBack();
+  await expect(rows.nth(1)).toContainText("Vessa");
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL("/explore?sort=newest&view=list");
+  const search = page.getByRole("searchbox", { name: "Search the catalogue" });
+  await search.pressSequentially("vey shard");
+  await expect(search).toHaveValue("vey shard");
+  await expect(page).toHaveURL(/q=vey\+shard/);
+
+  // The preview opens on top of the results and leaves them as they were.
+  await page.getByRole("link", { name: "The Vey Shard" }).click();
+  await expect(page.getByRole("dialog", { name: "The Vey Shard" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/explore\?q=vey\+shard&sort=newest&view=list$/);
+  await expect(search).toHaveValue("vey shard");
+});
+
+test("the archive has pages on wide screens", async ({ page }) => {
+  await page.goto("/explore");
+  await page.getByRole("button", { name: "Page 3" }).click();
+  await expect(page).toHaveURL("/explore?page=3");
+  await expect(page.getByText("Showing 2 of 26 objects")).toBeInViewport();
+});
+
+test("phones load more of the archive below", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/explore");
+  await expect(page.getByRole("navigation", { name: "Pagination" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Load 12 more" }).click();
+  await expect(page.getByText("Showing 24 of 26 objects")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("article").nth(12).getByRole("link")).toBeFocused();
+  await page.getByRole("button", { name: "Load 2 more" }).click();
+  await expect(page.getByText("Showing 26 of 26 objects")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Load/ })).toHaveCount(0);
+});
+
+test("a related object replaces the open preview", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/explore?object=the-vey-shard");
+  const shard = page.getByRole("dialog", { name: "The Vey Shard" });
+  await shard.getByRole("link", { name: "Monolith of Vey" }).click();
+  await expect(page.getByRole("dialog", { name: "Monolith of Vey" })).toBeVisible();
+  await page.goBack();
+  await expect(shard).toBeVisible();
+});

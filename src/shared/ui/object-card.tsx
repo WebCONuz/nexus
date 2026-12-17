@@ -8,6 +8,8 @@ import { StatusTag } from "./status-tag";
 
 export interface ObjectCardProps {
   href: string;
+  /** `false` keeps the scroll position, for links that stay on the page. */
+  scroll?: boolean;
   title: string;
   description: string;
   /** Category tag, such as "Planet". */
@@ -31,6 +33,7 @@ export interface ObjectCardProps {
 /** Presentational card for any celestial object. The whole card is one link. */
 export function ObjectCard({
   href,
+  scroll,
   title,
   description,
   category,
@@ -86,7 +89,7 @@ export function ObjectCard({
           <span className="truncate">{classification}</span>
         </p>
         <h3 className="mt-2 truncate type-h4">
-          <Link href={href} className="outline-none after:absolute after:inset-0">
+          <Link href={href} scroll={scroll} className="outline-none after:absolute after:inset-0">
             {title}
           </Link>
         </h3>

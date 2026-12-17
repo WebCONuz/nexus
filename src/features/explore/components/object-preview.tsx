@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { getObjectHref, getRelatedObjects, type CatalogObject } from "@/entities/catalog";
+import {
+  getObjectHref,
+  getRelatedObjects,
+  hasOwnPage,
+  type CatalogObject,
+} from "@/entities/catalog";
 import { GalaxyDot, kindLabels, statusLabels } from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
 import { DiscoveryActions } from "@/features/discoveries";
@@ -13,11 +18,13 @@ import { BottomSheet, Modal, StatCard, StatusPill } from "@/shared/ui";
 
 interface ObjectPreviewProps {
   object: CatalogObject | undefined;
+  /** Keeps the filters in the address when a related object opens in the preview. */
+  getPreviewHref: (object: CatalogObject) => string | undefined;
   onClose: () => void;
 }
 
 /** Quick preview: a centred modal, or a bottom sheet on phones. The only detail view for moons, anomalies and artifacts. */
-export function ObjectPreview({ object, onClose }: ObjectPreviewProps) {
+export function ObjectPreview({ object, getPreviewHref, onClose }: ObjectPreviewProps) {
   const isMobile = useIsMobile();
   const overlay = {
     open: object !== undefined,
@@ -28,7 +35,7 @@ export function ObjectPreview({ object, onClose }: ObjectPreviewProps) {
     description: object?.summary,
     hideTitle: true,
   };
-  const content = object && <PreviewContent object={object} />;
+  const content = object && <PreviewContent object={object} getPreviewHref={getPreviewHref} />;
 
   return isMobile ? (
     <BottomSheet {...overlay} initialSnap="full">
@@ -46,7 +53,10 @@ export function ObjectPreview({ object, onClose }: ObjectPreviewProps) {
   );
 }
 
-function PreviewContent({ object }: { object: CatalogObject }) {
+function PreviewContent({
+  object,
+  getPreviewHref,
+}: Pick<ObjectPreviewProps, "getPreviewHref"> & { object: CatalogObject }) {
   const artwork = getEntityArtwork(object.id, object.galaxyId);
   const metrics = object.kind === "anomaly" ? object.metrics : [];
   return (
@@ -79,6 +89,11 @@ function PreviewContent({ object }: { object: CatalogObject }) {
               {formatCoordinates(object.coordinates)}
             </p>
           )}
+          {object.discovery && (
+            <p className="mt-1 type-data-s text-ink-muted">
+              Discovered in cycle {object.discovery.cycle}
+            </p>
+          )}
         </div>
         <p className="text-ink-secondary type-body-m">{object.description ?? object.summary}</p>
         {metrics.length > 0 && (
@@ -101,7 +116,8 @@ function PreviewContent({ object }: { object: CatalogObject }) {
             {getRelatedObjects(object).map((related) => (
               <li key={related.id}>
                 <Link
-                  href={getObjectHref(related)}
+                  href={getPreviewHref(related) ?? getObjectHref(related)}
+                  scroll={hasOwnPage(related)}
                   className="block rounded-full border border-line px-4 py-2 type-label-s transition-colors duration-fast hover:bg-ink/8"
                 >
                   {related.name}

@@ -71,6 +71,9 @@ timelines advance together. Import GSAP from `shared/motion/gsap`, where plugins
 Only scene modules may import `@/shared/three`. Other code takes quality types and contexts from
 `@/shared/three/quality`, which does not pull in three.js.
 
+**Shareable state lives in the URL.** The explorer's focus and the archive's filters go through
+`useAddressSearch` and `changeAddress`, which update at once and keep the back button working.
+
 **Persisted state is validated.** Stores parse `localStorage` with zod and fall back to defaults, so
 old or edited data cannot break the app.
 

@@ -10,14 +10,22 @@ import { formatCoordinates } from "@/shared/lib/format";
 import { ObjectCard } from "@/shared/ui";
 import { useDiscovery } from "../hooks/use-discovery";
 
+interface CatalogCardProps {
+  object: CatalogObject;
+  /** Opens a preview on the current page instead of the object's own link. */
+  previewHref?: string | undefined;
+  className?: string;
+}
+
 /** ObjectCard for a catalogue object, wired to the Explorer's archive. */
-export function CatalogCard({ object, className }: { object: CatalogObject; className?: string }) {
+export function CatalogCard({ object, previewHref, className }: CatalogCardProps) {
   const { isSaved, isFavourite, toggleSaved, toggleFavourite } = useDiscovery(object);
 
   return (
     <div className={cn("relative", className)}>
       <ObjectCard
-        href={getObjectHref(object)}
+        href={previewHref ?? getObjectHref(object)}
+        scroll={previewHref === undefined}
         title={object.name}
         description={object.summary}
         category={kindLabels[object.kind].one}

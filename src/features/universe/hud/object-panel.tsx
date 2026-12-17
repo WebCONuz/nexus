@@ -117,7 +117,9 @@ export function ObjectSummary({ object }: { object: CatalogObject }) {
         <div>
           <p className="type-data-s text-ink-muted uppercase">Discovered</p>
           <p className="mt-1 text-ink-secondary type-body-s">
-            Cycle {planet.discovery.cycle} · {planet.discovery.explorer}
+            {[`Cycle ${planet.discovery.cycle}`, planet.discovery.explorer]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
       )}

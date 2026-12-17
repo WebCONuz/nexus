@@ -11,6 +11,7 @@ export const anomalies: readonly Anomaly[] = [
     description:
       "A silent horizon at the heart of Umbra. Light from three neighbouring systems bends around it, and returning probes report clocks running 0.4 s slow per cycle.",
     status: "restricted",
+    discovery: { cycle: "2293.17" },
     coordinates: { sector: "UM-07", ra: "11h 02m", dec: "+03° 55′" },
     hazard: "IV",
     metrics: [
@@ -28,6 +29,7 @@ export const anomalies: readonly Anomaly[] = [
     classification: "Collision ring",
     summary: "A shockwave ring left by two galaxies passing through.",
     status: "partial",
+    discovery: { cycle: "2293.21" },
     coordinates: { sector: "VL-30", ra: "05h 12m" },
     metrics: [{ label: "Ring width", value: "40,000 ly" }],
     relatedIds: ["veloris", "seraph-9"],
@@ -40,6 +42,7 @@ export const anomalies: readonly Anomaly[] = [
     classification: "Planetary nebula",
     summary: "The exhaled shells of a dying star, nested like glass.",
     status: "explored",
+    discovery: { cycle: "2295.06" },
     coordinates: { sector: "AE-21", ra: "09h 40m" },
     metrics: [],
     relatedIds: ["aetherion-prime", "aetherion"],

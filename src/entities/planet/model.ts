@@ -76,7 +76,6 @@ export const planetSchema = celestialObjectSchema.extend({
   metrics: planetMetricsSchema,
   atmosphere: atmosphereSchema.optional(),
   analysis: planetAnalysisSchema.optional(),
-  discovery: z.object({ cycle: cycleSchema, explorer: z.string().min(1) }).optional(),
   overview: z
     .object({
       title: z.string().min(1),

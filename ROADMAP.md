@@ -34,7 +34,7 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 6. Explore
 
-- [ ] List view, sort by discovery date, filters in the URL, mobile load-more
+- [x] List view, sort by discovery date, filters in the URL, mobile load-more
 
 ## 7. Codex
 

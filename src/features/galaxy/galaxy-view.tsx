@@ -54,7 +54,7 @@ export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
           <Breadcrumb
             items={[
               { label: "NEXUS", href: routes.universe },
-              { label: "Galaxy Directory", href: routes.explore },
+              { label: "Galaxy Directory", href: routes.exploreKind("galaxy") },
               { label: galaxy.name },
             ]}
           />
@@ -107,7 +107,11 @@ export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
             title={systems.length > 0 ? getSystemsTitle(galaxy) : "Nothing charted yet"}
             aside={
               systems.length > 0 && (
-                <ButtonLink href={routes.explore} variant="glass" icon={ArrowRightIcon}>
+                <ButtonLink
+                  href={routes.exploreKind("star-system", galaxy.galaxyId)}
+                  variant="glass"
+                  icon={ArrowRightIcon}
+                >
                   View all systems
                 </ButtonLink>
               )

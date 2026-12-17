@@ -5,6 +5,7 @@ export {
   getObjectHref,
   getObjectsByKind,
   getRelatedObjects,
+  hasOwnPage,
   searchIndex,
   type SearchRecord,
 } from "./selectors";

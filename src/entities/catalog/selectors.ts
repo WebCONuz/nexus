@@ -23,6 +23,10 @@ export const getObjectById = createFinder(catalog);
 export const getObjectsByKind = (kind: ObjectKind) =>
   catalog.filter((object) => object.kind === kind);
 
+/** The others open in the Explore preview. */
+export const hasOwnPage = ({ kind }: CatalogObject) =>
+  kind === "galaxy" || kind === "star-system" || kind === "planet";
+
 /** Where "View details" leads. Objects without a page of their own open the Explore preview. */
 export function getObjectHref(object: CatalogObject): string {
   switch (object.kind) {

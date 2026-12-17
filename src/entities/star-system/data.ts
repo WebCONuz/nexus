@@ -21,6 +21,7 @@ export const starSystems: readonly StarSystem[] = [
     starClass: "G2V",
     summary: "Origin point of the decoded signal route. Home of Aetherion Prime.",
     status: "explored",
+    discovery: { cycle: "2293.02" },
     coordinates: { sector: "AE-04", ra: "21h 14m 08s", dec: "+34° 12′ 51″" },
     planetCount: 7,
     moonCount: 11,
@@ -65,6 +66,7 @@ export const starSystems: readonly StarSystem[] = [
     classification: "Listening array",
     summary: "The instrument that first logged the NX-0001 pulse.",
     status: "explored",
+    discovery: { cycle: "2291.04" },
     coordinates: { sector: "AE-01" },
     onSignalRoute: true,
   }),
@@ -75,6 +77,7 @@ export const starSystems: readonly StarSystem[] = [
     starClass: "K1V",
     summary: "A quiet orange dwarf with five planets and eight moons.",
     status: "explored",
+    discovery: { cycle: "2293.08" },
     coordinates: { sector: "AE-09" },
     planetCount: 5,
     moonCount: 8,
@@ -86,6 +89,7 @@ export const starSystems: readonly StarSystem[] = [
     starClass: "A0V",
     summary: "A bright white star with four planets, only partly surveyed.",
     status: "partial",
+    discovery: { cycle: "2294.02" },
     coordinates: { sector: "AE-07" },
     planetCount: 4,
     moonCount: 1,
@@ -97,6 +101,7 @@ export const starSystems: readonly StarSystem[] = [
     starClass: "M4",
     summary: "Two red dwarfs and three silent planets. No survey has returned.",
     status: "uncharted",
+    discovery: { cycle: "2295.15" },
     coordinates: { sector: "AE-13" },
     planetCount: 3,
     moonCount: 0,
@@ -107,6 +112,7 @@ export const starSystems: readonly StarSystem[] = [
     classification: "Star system",
     summary: "A charted waypoint in the outer arm of Aetherion.",
     status: "explored",
+    discovery: { cycle: "2293.12" },
     coordinates: { sector: "AE-19" },
   }),
   system({
@@ -115,6 +121,7 @@ export const starSystems: readonly StarSystem[] = [
     classification: "Star system",
     summary: "A partly surveyed system beyond the inner arm.",
     status: "partial",
+    discovery: { cycle: "2295.02" },
     coordinates: { sector: "AE-15" },
   }),
   system({
@@ -123,6 +130,7 @@ export const starSystems: readonly StarSystem[] = [
     classification: "Star system",
     summary: "A charted system near the edge of the mapped region.",
     status: "explored",
+    discovery: { cycle: "2294.16" },
     coordinates: { sector: "AE-22" },
   }),
   system({
@@ -131,6 +139,7 @@ export const starSystems: readonly StarSystem[] = [
     classification: "Star system",
     summary: "A system on the survey list, waiting for its second pass.",
     status: "partial",
+    discovery: { cycle: "2296.02" },
   }),
   system({
     id: "corvane",
@@ -145,5 +154,6 @@ export const starSystems: readonly StarSystem[] = [
     classification: "Star system",
     summary: "The last charted stop before the outer dark.",
     status: "explored",
+    discovery: { cycle: "2295.22" },
   }),
 ];

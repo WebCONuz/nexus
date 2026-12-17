@@ -1,141 +1,127 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { catalog, getObjectById, getObjectsByKind } from "@/entities/catalog";
-import {
-  explorationStatusSchema,
-  galaxyIdSchema,
-  kindLabels,
-  objectKindSchema,
-  statusLabels,
-  type ObjectKind,
-} from "@/entities/core";
-import { getGalaxy } from "@/entities/galaxy";
+import { useEffect, useRef } from "react";
+import { getObjectById, hasOwnPage, type CatalogObject } from "@/entities/catalog";
 import { CatalogCard } from "@/features/discoveries";
-import { routes } from "@/shared/config/routes";
-import { SearchIcon } from "@/shared/icons";
-import { Button, Chip, Dropdown, EmptyState, Pagination } from "@/shared/ui";
+import { changeAddress, useAddressSearch, useIsMobile } from "@/shared/hooks";
+import { PlusIcon, SearchIcon } from "@/shared/icons";
+import { Button, EmptyState, Pagination } from "@/shared/ui";
+import { CatalogFilters } from "./components/catalog-filters";
 import { ObjectPreview } from "./components/object-preview";
-import { defaultQuery, PAGE_SIZE, queryCatalog, type ExploreQuery } from "./model/query";
+import { ObjectTable } from "./components/object-table";
+import {
+  defaultQuery,
+  getExploreHref,
+  getVisible,
+  isFiltered,
+  PAGE_SIZE,
+  parseQuery,
+  queryCatalog,
+  type ExploreQuery,
+} from "./model/query";
 
-const kinds: { value: ObjectKind | "all"; label: string; count: number }[] = [
-  { value: "all", label: "All Objects", count: catalog.length },
-  ...objectKindSchema.options.map((kind) => ({
-    value: kind,
-    label: kindLabels[kind].many,
-    count: getObjectsByKind(kind).length,
-  })),
-];
-
-/** TODO(explore): list view, sort by discovery date, filters in the URL, mobile load-more. */
+/** The catalogue. Everything the visitor chose is in the URL, so it can be shared. */
 export function ExploreCatalog() {
-  const router = useRouter();
-  const previewId = useSearchParams().get("object");
-  const [query, setQuery] = useState<ExploreQuery>(defaultQuery);
-  const [page, setPage] = useState(1);
-
-  const update = (patch: Partial<ExploreQuery>) => {
-    setQuery((current) => ({ ...current, ...patch }));
-    setPage(1);
-  };
-  const clear = () => update(defaultQuery);
+  const query = parseQuery(useAddressSearch());
+  const isMobile = useIsMobile();
+  const list = useRef<HTMLDivElement>(null);
+  /** The first object that "Load more" adds. It takes the focus, because the button can go away. */
+  const firstAdded = useRef<number | null>(null);
 
   const results = queryCatalog(query);
-  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  const visible = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { page, pageCount, visible } = getVisible(results, query.page, isMobile);
+
+  /** A new filter starts again from the first page. */
+  const update = (patch: Partial<ExploreQuery>, options?: { replace?: boolean }) =>
+    changeAddress(getExploreHref({ ...query, page: 1, ...patch }), options);
+  const clear = () => update({ ...defaultQuery, sort: query.sort, view: query.view });
+  const getPreviewHref = (object: CatalogObject) =>
+    hasOwnPage(object) ? undefined : getExploreHref({ ...query, object: object.id });
+
+  useEffect(() => {
+    if (firstAdded.current === null) return;
+    list.current
+      ?.querySelectorAll<HTMLElement>("li h3 a, tbody th a")
+      [firstAdded.current]?.focus({ preventScroll: true });
+    firstAdded.current = null;
+  }, [page]);
 
   return (
     <>
-      <div role="group" aria-label="Category" className="scrollbar-none flex gap-2 overflow-x-auto">
-        {kinds.map(({ value, label, count }) => (
-          <Chip
-            key={value}
-            selected={query.kind === value}
-            count={String(count)}
-            onClick={() => update({ kind: value })}
-          >
-            {label}
-          </Chip>
-        ))}
-      </div>
+      <CatalogFilters query={query} onChange={update} />
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <label className="flex h-10.5 min-w-full items-center gap-3 rounded-full border border-line bg-ink/3 px-4 focus-within:border-signal/60 md:min-w-80">
-          <SearchIcon className="shrink-0 text-ink-muted" />
-          <span className="sr-only">Search the catalogue</span>
-          <input
-            type="search"
-            value={query.search}
-            onChange={(event) => update({ search: event.target.value })}
-            placeholder="Search by name, code or coordinates"
-            className="w-full bg-transparent outline-none type-body-s placeholder:text-ink-muted"
-          />
-        </label>
-        <Dropdown<ExploreQuery["galaxyId"]>
-          label="Galaxy"
-          value={query.galaxyId}
-          onValueChange={(galaxyId) => update({ galaxyId })}
-          options={[
-            { value: "all", label: "All" },
-            ...galaxyIdSchema.options.map((id) => ({ value: id, label: getGalaxy(id).name })),
-          ]}
-        />
-        <Dropdown<ExploreQuery["status"]>
-          label="Status"
-          value={query.status}
-          onValueChange={(status) => update({ status })}
-          options={[
-            { value: "all", label: "Any" },
-            ...explorationStatusSchema.options.map((status) => ({
-              value: status,
-              label: statusLabels[status],
-            })),
-          ]}
-        />
-        <Dropdown<ExploreQuery["sort"]>
-          label="Sort"
-          value={query.sort}
-          onValueChange={(sort) => update({ sort })}
-          options={[
-            { value: "featured", label: "Featured" },
-            { value: "name", label: "Name" },
-          ]}
-        />
-      </div>
-
-      <p role="status" className="mt-8 text-ink-secondary type-body-s">
-        Showing {visible.length} of {results.length} objects
-      </p>
-
-      {visible.length > 0 ? (
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((object) => (
-            <li key={object.id}>
-              <CatalogCard object={object} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState
-          icon={SearchIcon}
-          title={query.search ? `No signal for “${query.search}”` : "No objects match"}
-          description="Nothing in the archive matches. Try a coordinate like AE-04, or widen your filters."
-          actions={
-            <Button variant="glass" onClick={clear}>
+      <div ref={list} className="scroll-mt-28">
+        <div className="mt-8 flex min-h-6 items-center gap-4">
+          <p role="status" className="text-ink-secondary type-body-s">
+            Showing {visible.length} of {results.length} objects
+          </p>
+          {isFiltered(query) && results.length > 0 && (
+            <button
+              type="button"
+              onClick={clear}
+              className="rounded-sm text-ink-muted underline-offset-4 transition-colors duration-fast type-body-s hover:text-ink hover:underline"
+            >
               Clear filters
-            </Button>
-          }
-        />
-      )}
+            </button>
+          )}
+        </div>
 
-      {pageCount > 1 && (
-        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} className="mt-12" />
+        {visible.length === 0 ? (
+          <EmptyState
+            icon={SearchIcon}
+            title={query.q ? `No signal for “${query.q}”` : "No objects match"}
+            description="Nothing in the archive matches. Try a coordinate like AE-04, or widen your filters."
+            actions={
+              <Button variant="glass" onClick={clear}>
+                Clear filters
+              </Button>
+            }
+          />
+        ) : query.view === "list" ? (
+          <div className="mt-4">
+            <ObjectTable objects={visible} getPreviewHref={getPreviewHref} />
+          </div>
+        ) : (
+          <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((object) => (
+              <li key={object.id}>
+                <CatalogCard object={object} previewHref={getPreviewHref(object)} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {page < pageCount && isMobile && (
+        <Button
+          variant="glass"
+          icon={PlusIcon}
+          fullWidth
+          className="mt-8"
+          onClick={() => {
+            firstAdded.current = visible.length;
+            update({ page: page + 1 }, { replace: true });
+          }}
+        >
+          Load {Math.min(PAGE_SIZE, results.length - visible.length)} more
+        </Button>
+      )}
+      {pageCount > 1 && !isMobile && (
+        <Pagination
+          page={page}
+          pageCount={pageCount}
+          onPageChange={(next) => {
+            update({ page: next });
+            list.current?.scrollIntoView();
+          }}
+          className="mt-12"
+        />
       )}
 
       <ObjectPreview
-        object={previewId ? getObjectById(previewId) : undefined}
-        onClose={() => router.replace(routes.explore, { scroll: false })}
+        object={query.object ? getObjectById(query.object) : undefined}
+        getPreviewHref={getPreviewHref}
+        onClose={() => update({ page: query.page, object: "" }, { replace: true })}
       />
     </>
   );

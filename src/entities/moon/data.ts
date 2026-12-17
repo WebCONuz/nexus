@@ -11,6 +11,7 @@ export const moons: readonly Moon[] = [
     classification: "Tidally locked moon",
     summary: "Beacon ruins stand on the far side of Aetherion Prime’s moon.",
     status: "explored",
+    discovery: { cycle: "2294.11" },
     coordinates: { sector: "AE-04", ra: "21h 14m" },
   },
 ];
