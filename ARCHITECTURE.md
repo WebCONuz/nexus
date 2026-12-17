@@ -35,6 +35,8 @@ flowchart TD
 | `src/app`             | Routes, root layout, `providers.tsx`. Pages compose features and hold metadata.                         |
 | `src/features/<name>` | `components/`, `hooks/`, `model/` (stores, queries), and a public `index.ts`. Small features stay flat. |
 | `src/entities/<name>` | `model.ts` (zod schema and type), `data.ts` (seed), `selectors.ts` (pure queries), optional `ui/`.      |
+| `src/shared/i18n`     | Interface texts by language, and the language of the build.                                             |
+| `src/shared/content`  | Facts and copy about the universe, by language. Entities validate them with zod.                        |
 | `src/shared/ui`       | Design-system primitives. `/dev/ui` shows every one of them in development.                             |
 | `src/shared/charts`   | Area, bar, donut and treemap charts, with their geometry as pure functions.                             |
 | `src/shared/three`    | 3D building blocks, shaders and data generators.                                                        |
@@ -56,10 +58,26 @@ flowchart TD
 read the settings store. `app/providers.tsx` resolves the settings and passes them down through
 `MotionProvider` and `SceneSettingsContext`.
 
-**Units and language.** Data is metric. `shared/lib/units.ts` converts it at the moment it is shown,
-with `useUnits()` from the settings. `useTranslation()` covers the menus, the profile and the
-settings; a missing translation is a type error. The archive's own texts are in English. A new
-language is one more dictionary in `features/settings/model/messages.ts`.
+**One build per language.** `messages` (interface) and `content` (facts) are plain modules, chosen at
+build time by `NEXT_PUBLIC_LOCALE`. Uzbek is served from `/`, any other language from its own
+`basePath`, such as `/en`. A `[locale]` segment would have put a prefix or a rewrite in front of every
+Uzbek URL, sent all languages to the server bundle, and needed a context in every client component.
+The cost is one deployment per language behind the same domain. To add a language:
+
+1. Add it to `locales` and `localeInfo` in `shared/i18n/config.ts`.
+2. Translate `shared/i18n/messages/uz` and `shared/content/uz*.ts`. TypeScript reports what is missing.
+3. Build with `NEXT_PUBLIC_LOCALE=en` and route `/en` to that build.
+
+**Content is the source of truth for facts.** Where the Figma file and `shared/content` differ, the
+content wins. Every fact names its source; `/manbalar` lists them. `content.test.ts` checks the
+orthography (ʻ U+02BB, ʼ U+02BC, decimal commas), and `seed-data.test.ts` the references.
+
+**Terms explain themselves.** `GlossaryText` marks the first use of each glossary term on a page with
+`Izoh`, a tooltip that opens on hover, focus and tap. The terms are in the content.
+
+**Units.** Distances between the stars are in light years, and `shared/lib/units.ts` converts them to
+parsecs or astronomical units at the moment they are shown, with `useUnits()` from the settings.
+Diameters are always in kilometres and temperatures in °C.
 
 **Sound is synthesised** in `features/sound` with Web Audio. The context is created on the first
 click or key press, and only if the settings ask for sound.
@@ -71,7 +89,9 @@ timelines advance together. Import GSAP from `shared/motion/gsap`, where plugins
 
 1. A feature loads its scene with `next/dynamic` and `ssr: false`, so three.js is not in the first
    load.
-2. A still image ships in the HTML and is the LCP candidate.
+2. A still image ships in the HTML and is the LCP candidate. WebGL is looked for after the first paint
+   and in a worker, because starting the GPU takes up to a second. On phones the landing planet waits
+   for the first gesture.
 3. `SceneCanvas` cross-fades to WebGL when textures are ready. It lowers the resolution when the
    frame rate drops and stops rendering while off-screen.
 4. Without WebGL, or under reduced motion, the still stays.
@@ -85,16 +105,15 @@ Only scene modules may import `@/shared/three`. Other code takes quality types a
 **Persisted state is validated.** Stores parse `localStorage` with zod and fall back to defaults, so
 old or edited data cannot break the app.
 
-**Objects without a page** (moons, anomalies, artifacts) open the Explore preview at
+**Objects without a page** (nebulae, black holes, spacecraft) open the Explore preview at
 `/explore?object=<id>`. `getObjectHref` is the single source for these links.
 
 **Design tokens map to Tailwind v4** through `@theme inline reference` in `globals.css`. Text styles
 are utilities such as `type-h1`, one per Figma style.
 
-**Planet textures are derived.** `npm run assets` turns the photographed discs of Aetherion Prime,
-Thalassa-4 and Seraph-9 into seamless surface, cloud and thermal maps. Cinder Reach and Halcyon are
-painted with noise, because their photographs show too little of the lit side. Halcyon's rings are
-read from its photograph. `npm run assets:stills` then captures each layer from the live scene, so
+**Planet textures are survey maps.** `npm run assets` downloads them and sizes them down. Nobody has
+mapped HD 85512 b, so its maps are unwrapped from the ESO artist's impression. `npm run assets:stills`
+then captures each layer from the live scene, so
 the layer switch also works without WebGL or motion.
 
 ## Adding a feature
