@@ -38,8 +38,8 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 7. Codex
 
-- [ ] Archive search, category filter, sorting, entry pages
-- [ ] Force-directed knowledge graph
+- [x] Archive search, category filter, sorting, entry pages
+- [x] Force-directed knowledge graph
 
 ## 8. Discoveries
 

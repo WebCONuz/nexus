@@ -10,6 +10,7 @@ const pages = [
   { path: "/planet/aetherion-prime", heading: "Aetherion Prime" },
   { path: "/planet/cinder-reach", heading: "Cinder Reach" },
   { path: "/codex", heading: /Knowledge is the key/ },
+  { path: "/codex/the-aether", heading: "The Aether" },
   { path: "/discoveries", heading: "Your corner of the universe." },
   { path: "/profile", heading: "Explorer Vann" },
   { path: "/settings", heading: "Tune your instrument." },
@@ -440,4 +441,56 @@ test("a related object replaces the open preview", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Monolith of Vey" })).toBeVisible();
   await page.goBack();
   await expect(shard).toBeVisible();
+});
+
+test("the Codex filters its entries and opens one", async ({ page }) => {
+  await page.goto("/codex");
+  const section = page.getByRole("region", { name: "Search the archive" });
+  await expect(section.getByRole("article")).toHaveCount(9);
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await section.getByRole("button", { name: /^Historical Events/ }).click();
+    await expect(section.getByRole("article")).toHaveCount(3, { timeout: 1000 });
+  }).toPass();
+  await expect(page).toHaveURL("/codex?category=event");
+  await section.getByRole("searchbox").pressSequentially("quiet");
+  await expect(section.getByRole("article")).toHaveCount(1);
+  await section.getByRole("link", { name: "The Quiet" }).click();
+  await expect(page).toHaveURL("/codex/the-quiet");
+  await expect(page.getByRole("heading", { name: "What did not happen" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue("quiet");
+});
+
+test("the knowledge graph selects, drags and links to its records", async ({ page }) => {
+  await page.goto("/codex/lensing-navigation");
+  await page.getByRole("link", { name: "Show in the graph" }).click();
+  await expect(page).toHaveURL("/codex?node=lensing-navigation#graph-title");
+  const section = page.getByRole("region", { name: /Everything is connected/ });
+  const panel = section.getByRole("region", { name: "Selected node" });
+  await expect(panel.getByRole("heading", { name: "Lensing Navigation" })).toBeVisible();
+  await panel.getByRole("button", { name: "The Hollow Eye" }).click();
+  await expect(panel.getByRole("link", { name: "Open record" })).toHaveAttribute(
+    "href",
+    "/explore?object=the-hollow-eye",
+  );
+
+  // A drag pulls the neighbours along and selects nothing.
+  const cinder = section.locator("[data-node=cinder-reach] button");
+  const umbra = section.locator("[data-node=umbra] button");
+  await umbra.scrollIntoViewIfNeeded();
+  const start = (await umbra.boundingBox())!;
+  const before = (await cinder.boundingBox())!;
+  const graph = (await section.locator("[data-part=graph]").boundingBox())!;
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(graph.x + graph.width / 2, graph.y + graph.height / 2, { steps: 8 });
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  const after = (await cinder.boundingBox())!;
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(20);
+  await expect(panel.getByRole("heading", { name: "The Hollow Eye" })).toBeVisible();
+
+  await section.locator("[data-node=ilos] button").press("Enter");
+  await expect(panel.getByRole("heading", { name: "Ilos" })).toBeVisible();
 });

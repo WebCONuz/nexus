@@ -13,7 +13,7 @@ export const routes = {
   system: (id: string) => `/system/${id}`,
   planet: (id: string) => `/planet/${id}`,
   codex: "/codex",
-  codexEntry: (id: string) => `/codex#${id}`,
+  codexEntry: (id: string) => `/codex/${id}`,
   discoveries: "/discoveries",
   profile: "/profile",
   settings: "/settings",

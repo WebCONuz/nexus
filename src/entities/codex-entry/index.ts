@@ -1,4 +1,5 @@
 export {
+  codexCategorySchema,
   codexEntrySchema,
   knowledgeGraphSchema,
   type CodexCategory,

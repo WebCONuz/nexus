@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { slugSchema } from "@/entities/core";
+import { cycleSchema, slugSchema } from "@/entities/core";
 
 export const codexCategorySchema = z.enum([
   "celestial-body",
@@ -20,6 +20,9 @@ export const codexEntrySchema = z.object({
   sourceCount: z.number().int().positive().optional(),
   views: z.number().int().nonnegative().optional(),
   featured: z.boolean(),
+  addedCycle: cycleSchema,
+  /** The text of the entry page. */
+  sections: z.array(z.object({ title: z.string().min(1), body: z.string().min(1) })).min(1),
 });
 export type CodexEntry = z.infer<typeof codexEntrySchema>;
 
