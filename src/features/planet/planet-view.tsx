@@ -1,6 +1,6 @@
 import { getRelatedObjects } from "@/entities/catalog";
 import type { Planet } from "@/entities/planet";
-import { CatalogCard } from "@/features/discoveries";
+import { CatalogCard, VisitRecorder } from "@/features/discoveries";
 import { HistoryTimeline, SectionHeader } from "@/shared/ui";
 import { PlanetAnalysis } from "./components/planet-analysis";
 import { PlanetHero } from "./components/planet-hero";
@@ -10,6 +10,7 @@ export function PlanetView({ planet }: { planet: Planet }) {
   const related = getRelatedObjects(planet);
   return (
     <>
+      <VisitRecorder id={planet.id} />
       <PlanetHero planet={planet} />
       <div className="page-container space-y-28 py-20">
         <section aria-labelledby="overview-title" className="grid gap-10 lg:grid-cols-2 lg:gap-20">

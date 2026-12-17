@@ -9,6 +9,19 @@ export function formatPercent(value: number): string {
   return `${formatNumber(value)}%`;
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
+
+/** "Just now", "5 min ago", "3 h ago", "2 d ago", and the date after a month. */
+export function formatTimeAgo(time: number, now: number): string {
+  const minutes = Math.floor((now - time) / 60_000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  return days <= 30 ? `${days} d ago` : dateFormat.format(time);
+}
+
 export interface CoordinateParts {
   sector: string;
   ra?: string | undefined;

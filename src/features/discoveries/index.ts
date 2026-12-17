@@ -4,5 +4,6 @@ export { Collection } from "./components/collection";
 export { DiscoveryActions } from "./components/discovery-actions";
 export { ExplorerOverview } from "./components/explorer-overview";
 export { MissionLog } from "./components/mission-log";
+export { VisitRecorder } from "./components/visit-recorder";
 export { useDiscovery } from "./hooks/use-discovery";
 export { useDiscoveriesStore } from "./model/store";

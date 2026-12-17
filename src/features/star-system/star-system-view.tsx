@@ -1,7 +1,7 @@
 import { getMoonsBySystem } from "@/entities/moon";
 import { getPlanetsBySystem } from "@/entities/planet";
 import type { StarSystem } from "@/entities/star-system";
-import { CatalogCard } from "@/features/discoveries";
+import { CatalogCard, VisitRecorder } from "@/features/discoveries";
 import { PlanetIcon } from "@/shared/icons";
 import { EmptyState, HistoryTimeline, SectionHeader } from "@/shared/ui";
 import { SystemHero } from "./components/system-hero";
@@ -11,6 +11,7 @@ export function StarSystemView({ system }: { system: StarSystem }) {
 
   return (
     <>
+      <VisitRecorder id={system.id} />
       <SystemHero system={system} />
       <div className="page-container space-y-28 py-20">
         <section aria-labelledby="objects-title">

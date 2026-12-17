@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getObjectById } from "@/entities/catalog";
 import { getCodexCategoryLabel, getGraphNeighbours, type CodexEntry } from "@/entities/codex-entry";
+import { VisitRecorder } from "@/features/discoveries";
 import { getAsset, getEntityArtwork } from "@/shared/config/assets";
 import { routes } from "@/shared/config/routes";
 import { ArrowRightIcon, SignalIcon } from "@/shared/icons";
@@ -29,6 +30,7 @@ export function CodexEntryView({ entry }: { entry: CodexEntry }) {
 
   return (
     <article>
+      <VisitRecorder id={entry.id} />
       <header className="relative isolate overflow-hidden pt-28 pb-12">
         <div className="absolute inset-y-0 right-0 -z-10 w-full mask-radial-from-10% mask-radial-to-70% md:w-3/4">
           <Image

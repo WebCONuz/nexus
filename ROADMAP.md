@@ -43,8 +43,8 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 8. Discoveries
 
-- [ ] Concentric progress rings per galaxy
-- [ ] Mission log entries from real actions
+- [x] Concentric progress rings per galaxy
+- [x] Mission log entries from real actions
 
 ## 9. Profile and Settings
 

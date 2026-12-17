@@ -494,3 +494,30 @@ test("the knowledge graph selects, drags and links to its records", async ({ pag
   await section.locator("[data-node=ilos] button").press("Enter");
   await expect(panel.getByRole("heading", { name: "Ilos" })).toBeVisible();
 });
+
+test("the mission log records real actions and the rings lead to the galaxies", async ({
+  page,
+}) => {
+  await page.goto("/explore?object=the-hollow-eye");
+  await expect(page.getByRole("dialog", { name: "The Hollow Eye" })).toBeVisible();
+  await page.goto("/planet/seraph-9");
+  await page.getByRole("button", { name: "Favourite Seraph-9" }).first().click();
+  await expect(page.getByRole("status")).toContainText("Seraph-9 added to favourites");
+
+  await page.goto("/discoveries");
+  const log = page.getByRole("region", { name: "Chronological activity" });
+  await expect(log.getByRole("link")).toHaveText([
+    "Added to favourites — Seraph-9",
+    "Planet visited — Seraph-9",
+    "Anomaly visited — The Hollow Eye",
+  ]);
+  await expect(log.getByRole("listitem")).toHaveCount(6);
+  await log.getByRole("button", { name: "Show all 7 entries" }).click();
+  await expect(log.getByRole("listitem")).toHaveCount(7);
+
+  await page
+    .getByRole("list", { name: "Exploration progress by galaxy" })
+    .getByRole("link", { name: /Veloris/ })
+    .click();
+  await expect(page).toHaveURL("/galaxy/veloris");
+});

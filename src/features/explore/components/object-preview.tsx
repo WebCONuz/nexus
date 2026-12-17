@@ -10,7 +10,7 @@ import {
 } from "@/entities/catalog";
 import { GalaxyDot, kindLabels, statusLabels } from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
-import { DiscoveryActions } from "@/features/discoveries";
+import { DiscoveryActions, VisitRecorder } from "@/features/discoveries";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useIsMobile } from "@/shared/hooks";
 import { formatCoordinates } from "@/shared/lib/format";
@@ -61,6 +61,7 @@ function PreviewContent({
   const metrics = object.kind === "anomaly" ? object.metrics : [];
   return (
     <div className="min-h-0 md:grid md:grid-cols-[5fr_6fr] md:grid-rows-[minmax(0,1fr)]">
+      <VisitRecorder id={object.id} />
       <div className="relative h-60 bg-scene max-md:-mx-6 md:h-auto md:min-h-120">
         <Image
           src={artwork.src}

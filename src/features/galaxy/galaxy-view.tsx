@@ -1,7 +1,7 @@
 import { statusLabels } from "@/entities/core";
 import type { Galaxy } from "@/entities/galaxy";
 import { getStarSystemsByGalaxy } from "@/entities/star-system";
-import { DiscoveryActions } from "@/features/discoveries";
+import { DiscoveryActions, VisitRecorder } from "@/features/discoveries";
 import { routes } from "@/shared/config/routes";
 import { ArrowRightIcon, GalaxyIcon } from "@/shared/icons";
 import { formatNumber, formatPercent } from "@/shared/lib/format";
@@ -44,6 +44,7 @@ export function GalaxyView({ galaxy }: { galaxy: Galaxy }) {
   const surveyed = systems.filter(({ starClass }) => starClass);
   return (
     <>
+      <VisitRecorder id={galaxy.id} />
       <section className="relative isolate flex min-h-200 items-end overflow-hidden bg-scene pt-28 pb-16 md:min-h-180">
         <div className="absolute inset-0 -z-10">
           <GalaxyVisual galaxyId={galaxy.galaxyId} />

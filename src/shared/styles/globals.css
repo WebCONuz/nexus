@@ -76,6 +76,7 @@
   --animate-fill: fill 6s linear both;
   --animate-scan: scan 0.9s var(--ease-out) both;
   --animate-flow: flow 1.2s linear infinite;
+  --animate-orbit: orbit 1.4s var(--ease-in-out) backwards;
 }
 
 /*
@@ -115,6 +116,14 @@
 @keyframes scan {
   30% {
     background: rgb(92 214 208 / 0.22);
+  }
+}
+
+/* A progress ring and its marker, both from the top of the ring. */
+@keyframes orbit {
+  from {
+    rotate: 0deg;
+    stroke-dasharray: 0 100;
   }
 }
 
