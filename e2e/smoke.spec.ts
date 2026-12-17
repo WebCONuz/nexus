@@ -350,7 +350,8 @@ test("a star system opens its worlds from the orbits", async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
   await page.goto("/system/lyra-vane");
-  await expect(page.locator("[data-part=orbits] canvas")).toBeVisible();
+  // Ten browsers drawing 3D on one CPU can keep the scene waiting.
+  await expect(page.locator("[data-part=orbits] canvas")).toBeVisible({ timeout: 15_000 });
   const planets = page.getByRole("list", { name: "Planets of Lyra-Vane" });
   const whole = planets.getByRole("button", { name: "Whole system" });
   await expect(whole).toHaveAttribute("aria-pressed", "true");
@@ -596,4 +597,39 @@ test("the profile can be edited and shared as a picture", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PNG" }).click();
   expect((await download).suggestedFilename()).toBe("nexus-explorer.png");
+});
+
+test("notifications are raised by actions and remember what was read", async ({ page }) => {
+  await page.goto("/codex");
+  const trigger = page.getByRole("banner").getByRole("button", { name: /^Notifications/ });
+  await expect(trigger).toHaveAccessibleName("Notifications, 3 new");
+  await page.goto("/explore?object=the-hollow-eye");
+  await expect(page.getByRole("dialog", { name: "The Hollow Eye" })).toBeVisible();
+  await page.goto("/discoveries");
+  await expect(trigger).toHaveAccessibleName("Notifications, 4 new");
+
+  const panel = page.getByRole("dialog", { name: "Notifications" });
+  await trigger.click();
+  await expect(panel.getByRole("link").first()).toContainText("You entered a restricted zone");
+  await panel.getByRole("link", { name: /New signal in Unknown/ }).click();
+  await expect(page).toHaveURL("/explore?object=the-vey-shard");
+  await expect(panel).toBeHidden();
+  await page.goto("/discoveries");
+  await expect(trigger).toHaveAccessibleName("Notifications, 3 new");
+
+  await trigger.click();
+  await panel.getByRole("button", { name: "Mark all as read" }).click();
+  await page.reload();
+  await expect(trigger).toHaveAccessibleName("Notifications");
+});
+
+test("shared links carry a picture and the page's own title", async ({ page, request }) => {
+  await page.goto("/planet/seraph-9");
+  const read = (property: string) =>
+    page.locator(`meta[property="${property}"]`).getAttribute("content");
+  expect(await read("og:title")).toContain("Seraph-9");
+  expect([await read("og:image:width"), await read("og:image:height")]).toEqual(["1200", "630"]);
+  const { pathname, search } = new URL((await read("og:image")) ?? "");
+  const picture = await request.get(pathname + search);
+  expect(picture.headers()["content-type"]).toBe("image/jpeg");
 });

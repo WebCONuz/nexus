@@ -20,6 +20,7 @@
     "e2e": "playwright test",
     "assets": "tsx scripts/fetch-assets.ts",
     "assets:stills": "tsx scripts/capture-stills.ts",
+    "assets:og": "tsx scripts/capture-og.ts",
     "prepare": "husky"
   },
   "dependencies": {

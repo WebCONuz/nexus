@@ -8,6 +8,7 @@ export {
 export { explorer, signalTimeline } from "./data";
 export {
   avatarKeys,
+  isProfileEdited,
   profileSchema,
   useProfileStore,
   type AvatarKey,

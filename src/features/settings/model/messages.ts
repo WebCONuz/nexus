@@ -19,6 +19,9 @@ const uzbek = {
   Saved: "Saqlangan",
   Profile: "Profil",
   "Search the universe": "Koinotdan qidirish",
+  Notifications: "Bildirishnomalar",
+  new: "yangi",
+  "Mark all as read": "Hammasini oʻqilgan deb belgilash",
 
   // Settings
   Settings: "Sozlamalar",

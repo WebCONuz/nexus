@@ -23,6 +23,11 @@ export const defaultProfile: Profile = {
   avatar: "neptune",
 };
 
+export const isProfileEdited = ({ name, motto, avatar }: Profile) =>
+  name !== defaultProfile.name ||
+  motto !== defaultProfile.motto ||
+  avatar !== defaultProfile.avatar;
+
 interface ProfileStore extends Profile {
   update: (profile: Profile) => void;
 }

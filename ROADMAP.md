@@ -54,5 +54,5 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## Across features
 
-- [ ] Notifications: read state and entries raised by the stores
-- [ ] Real Open Graph image
+- [x] Notifications: read state and entries raised by the stores
+- [x] Real Open Graph image
