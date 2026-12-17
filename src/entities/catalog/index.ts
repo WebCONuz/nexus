@@ -1,11 +1,12 @@
 export type { CatalogObject } from "./model";
+export { normaliseSearch, searchCatalog } from "./search";
 export {
   catalog,
   getObjectById,
   getObjectHref,
-  getObjectsByKind,
   getRelatedObjects,
   hasOwnPage,
+  listedObjects,
   searchIndex,
   type SearchRecord,
 } from "./selectors";

@@ -39,7 +39,7 @@ export function Treemap({ label, shares }: TreemapProps) {
               // Tiles keep their place when the data changes, so they glide to the new size.
               key={index}
               data-part="tile"
-              className="absolute p-0.5 transition-[left,top,width,height] duration-slow ease-in-out"
+              className="@container absolute p-0.5 transition-[left,top,width,height] duration-slow ease-in-out"
               style={{
                 left: `${tile.x}%`,
                 top: `${tile.y}%`,
@@ -50,13 +50,13 @@ export function Treemap({ label, shares }: TreemapProps) {
             >
               <div
                 className={cn(
-                  "@container flex size-full flex-col justify-between rounded-[10px] p-2.5 transition-opacity duration-base",
+                  "flex size-full flex-col justify-between rounded-[10px] p-2.5 transition-opacity duration-base",
                   dimmed(name) && "opacity-45",
                 )}
                 style={{ background: colour }}
               >
-                <span className="type-data-m">{formatPercent(value)}</span>
-                <span className="hidden truncate type-body-s @min-[80px]:block">{name}</span>
+                <span className="hidden type-data-m @min-[38px]:block">{formatPercent(value)}</span>
+                <span className="hidden truncate type-body-s @min-[104px]:block">{name}</span>
               </div>
             </div>
           );

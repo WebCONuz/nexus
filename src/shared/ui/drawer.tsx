@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
+import { messages } from "@/shared/i18n";
 import { CloseIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { transitions } from "@/shared/motion/presets";
@@ -51,7 +52,7 @@ export function Drawer({
                 <Dialog.Close asChild>
                   <IconButton
                     icon={CloseIcon}
-                    label="Close"
+                    label={messages.common.close}
                     size="sm"
                     className="absolute top-6 right-6 z-10"
                   />

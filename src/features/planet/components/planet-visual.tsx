@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { PlanetStill } from "./planet-still";
 
 /**
- * A live planet in a square box: the one from PlanetLayers, or Aetherion Prime without it.
+ * A live planet in a square box: the one from PlanetLayers, or HD 85512 b without it.
  * three.js loads after the still has painted.
  */
 export const PlanetVisual = dynamic(() => import("../scene/planet-scene"), {

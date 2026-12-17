@@ -6,12 +6,12 @@ import {
 } from "@/entities/star-system";
 import { degrees } from "@/shared/lib/angle";
 import type { Focus, Layer } from "./focus";
-import { getSystemPosition, regions, type Point } from "./layout";
+import { getSystemPosition, HOME_GALAXY, regions, type Point } from "./layout";
 
 export const FIELD_OF_VIEW = 50;
 const HALF_TANGENT = Math.tan(degrees(FIELD_OF_VIEW / 2));
 
-/** Slightly behind Aetherion, which puts all four galaxies in the frame. */
+/** Slightly behind the Milky Way, which puts all four galaxies in the frame. */
 const WIDE = { target: [0.5, 0, -9] as Point, radius: 26 };
 const SITE_RADIUS = 1.6;
 /** The object panel with its margins, in px. Phones have a sheet instead. */
@@ -41,9 +41,9 @@ export const projectedRadius = (radius: number, distance: number, height: number
 
 const add = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
-/** The other layers span all galaxies, so the camera steps back. */
+/** The galaxies only fit when the camera steps back. */
 const isWide = (focus: Focus, layer: Layer) =>
-  focus.level === "region" && focus.object.id === "aetherion" && layer !== "systems";
+  focus.level === "region" && focus.object.id === HOME_GALAXY && layer === "galaxies";
 
 /** The point the camera looks at. Worlds move, so it depends on the time. */
 export function getTarget(focus: Focus, layer: Layer, seconds: number): Point {
@@ -122,15 +122,4 @@ export function getPanelShift(open: boolean, { width, height }: Frame): { x: num
   if (!open) return { x: 0, y: width < 768 ? height * 0.04 : 0 };
   if (width < 768) return { x: 0, y: height * 0.2 };
   return { x: Math.min(190, Math.max(20, (1440 - width) * 0.35)), y: 0 };
-}
-
-const STEPS = [1, 2, 5];
-
-/** A round number of light-years that fits in `maxWidth` px, like the bar on a paper map. */
-export function getScaleBar(lightYearsPerPixel: number, maxWidth: number) {
-  const limit = lightYearsPerPixel * maxWidth;
-  const magnitude = 10 ** Math.floor(Math.log10(limit));
-  const step = STEPS.findLast((candidate) => candidate * magnitude <= limit) ?? 1;
-  const lightYears = step * magnitude;
-  return { lightYears, width: lightYears / lightYearsPerPixel };
 }

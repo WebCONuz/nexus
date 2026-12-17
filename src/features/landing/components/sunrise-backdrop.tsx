@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { getAsset } from "@/shared/config/assets";
 import { useReducedMotion } from "@/shared/motion";
 import { gsap, useGSAP } from "@/shared/motion/gsap";
 import { StarBackdrop } from "./star-backdrop";
 
 /**
- * Horizon of Thalassa-4. Scrolling lifts the planet into view, then the star breaks over its limb.
+ * Horizon of the Earth. Scrolling lifts the planet into view, then the star breaks over its limb.
  * The markup is the finished sunrise.
  */
 export function SunriseBackdrop() {
@@ -59,7 +59,7 @@ export function SunriseBackdrop() {
           {/* The globe fills 79% of the photograph. */}
           <div className="absolute -inset-[13.5%]">
             <Image
-              src={getEntityArtwork("thalassa-4").src}
+              src={getAsset("earth").src}
               alt=""
               fill
               sizes="(max-width: 767px) 1280px, 2048px"

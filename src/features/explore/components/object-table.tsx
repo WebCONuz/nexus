@@ -3,14 +3,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getObjectHref, type CatalogObject } from "@/entities/catalog";
-import { GalaxyDot, kindLabels, KindIcon, statusLabels } from "@/entities/core";
+import {
+  formatLocation,
+  GalaxyDot,
+  getArtwork,
+  kindLabels,
+  KindIcon,
+  statusLabels,
+  statusTones,
+} from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
 import { useDiscovery } from "@/features/discoveries";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { useUnits } from "@/features/settings";
+import { messages } from "@/shared/i18n";
 import { BookmarkIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { formatCoordinates } from "@/shared/lib/format";
 import { IconButton, StatusTag } from "@/shared/ui";
+
+const texts = messages.explore.table;
 
 interface ObjectTableProps {
   objects: readonly CatalogObject[];
@@ -22,27 +32,24 @@ interface ObjectTableProps {
 export function ObjectTable({ objects, getPreviewHref }: ObjectTableProps) {
   return (
     <table className="w-full border-collapse text-left">
-      <caption className="sr-only">Catalogue objects</caption>
+      <caption className="sr-only">{texts.caption}</caption>
       <thead className="type-data-s text-ink-muted uppercase max-md:sr-only">
         <tr className="border-b border-line [&>th]:px-3 [&>th]:py-3 [&>th]:font-normal">
-          <th scope="col">Object</th>
+          <th scope="col">{texts.object}</th>
           <th scope="col" className="max-lg:hidden">
-            Type
+            {texts.type}
           </th>
           <th scope="col" className="max-md:hidden">
-            Galaxy
+            {texts.galaxy}
           </th>
           <th scope="col" className="max-xl:hidden">
-            Coordinates
+            {texts.location}
           </th>
           <th scope="col" className="max-md:hidden">
-            Discovered
-          </th>
-          <th scope="col" className="max-md:hidden">
-            Status
+            {texts.status}
           </th>
           <th scope="col">
-            <span className="sr-only">Save</span>
+            <span className="sr-only">{texts.save}</span>
           </th>
         </tr>
       </thead>
@@ -62,7 +69,8 @@ interface ObjectRowProps {
 
 function ObjectRow({ object, previewHref }: ObjectRowProps) {
   const { isSaved, toggleSaved } = useDiscovery(object);
-  const artwork = getEntityArtwork(object.id, object.galaxyId);
+  const artwork = getArtwork(object);
+  const units = useUnits();
   return (
     // The link in the first cell covers the whole row.
     <tr className="relative border-b border-line-subtle transition-colors duration-fast hover:bg-ink/4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-signal [&>td]:px-3 max-md:[&>td]:px-1.5">
@@ -99,25 +107,28 @@ function ObjectRow({ object, previewHref }: ObjectRowProps) {
       </td>
       <td className="max-md:hidden">
         <span className="flex items-center gap-2 whitespace-nowrap text-ink-secondary type-body-s">
-          <GalaxyDot galaxyId={object.galaxyId} />
-          {getGalaxy(object.galaxyId).name}
+          {object.galaxyId ? (
+            <>
+              <GalaxyDot galaxyId={object.galaxyId} />
+              {getGalaxy(object.galaxyId).name}
+            </>
+          ) : (
+            "—"
+          )}
         </span>
       </td>
       <td className="type-data-s whitespace-nowrap text-ink-secondary max-xl:hidden">
-        {object.coordinates ? formatCoordinates(object.coordinates, { compact: true }) : "—"}
-      </td>
-      <td className="type-data-s whitespace-nowrap text-ink-secondary max-md:hidden">
-        {object.discovery ? `Cycle ${object.discovery.cycle}` : "—"}
+        {formatLocation(object, units)}
       </td>
       <td className="whitespace-nowrap max-md:hidden">
-        <StatusTag tone={object.status}>{statusLabels[object.status]}</StatusTag>
+        <StatusTag tone={statusTones[object.status]}>{statusLabels[object.status]}</StatusTag>
       </td>
       <td>
         <IconButton
           variant="ghost"
           size="sm"
           icon={BookmarkIcon}
-          label={`Add ${object.name} to Discoveries`}
+          label={messages.common.addDiscovery(object.name)}
           active={isSaved}
           onClick={toggleSaved}
           iconClassName={cn(isSaved && "fill-current")}

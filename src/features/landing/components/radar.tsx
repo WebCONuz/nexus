@@ -1,7 +1,25 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/shared/lib/cn";
-import { GlowDot } from "@/shared/ui";
-import { radarContacts } from "../model/mission";
+import { GlowDot, type StatusTone } from "@/shared/ui";
+
+interface Contact {
+  /** Clockwise from north, in degrees. */
+  bearing: number;
+  /** Distance from the centre, 0–1. */
+  range: number;
+  tone: StatusTone;
+}
+
+/** A picture of the search, not positions of planets. */
+const contacts: readonly Contact[] = [
+  { bearing: 27, range: 0.62, tone: "new-signal" },
+  { bearing: 66, range: 0.68, tone: "new-signal" },
+  { bearing: 128, range: 0.6, tone: "partial" },
+  { bearing: 204, range: 0.54, tone: "neutral" },
+  { bearing: 236, range: 0.86, tone: "neutral" },
+  { bearing: 258, range: 0.7, tone: "neutral" },
+  { bearing: 306, range: 0.58, tone: "info" },
+];
 
 /** Seconds per sweep. Matches --animate-sweep and --animate-contact. */
 const SWEEP = 6;
@@ -29,7 +47,7 @@ export function Radar({ className }: { className?: string }) {
         <div className="size-full animate-sweep rounded-full bg-[conic-gradient(from_0deg,transparent_290deg,--alpha(var(--accent-signal)/45%)_359deg,transparent_360deg)]" />
       </div>
 
-      {radarContacts.map(({ bearing, range, tone }) => {
+      {contacts.map(({ bearing, range, tone }) => {
         const angle = (bearing / 180) * Math.PI;
         const style: CSSProperties = {
           left: `${50 + Math.sin(angle) * range * 50}%`,

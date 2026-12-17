@@ -2,13 +2,15 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { getSkyObjectById } from "@/entities/deep-sky";
 import { getPlanetById } from "@/entities/planet";
+import { messages } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { formatNumber } from "@/shared/lib/format";
-import { formatLength, formatTemperature } from "@/shared/lib/units";
+import { formatDistance, formatTemperature, parseLightYears } from "@/shared/lib/units";
 import { useReducedMotion } from "@/shared/motion";
 import { GlassPanel } from "@/shared/ui";
-import { useHudStyle, useTranslation } from "../model/selectors";
+import { useHudStyle } from "../model/selectors";
 import { useSettingsStore } from "../model/store";
 import { PREVIEW_PLANET, PreviewStill } from "./preview-still";
 
@@ -17,9 +19,12 @@ const PreviewScene = dynamic(() => import("../scene/preview-scene"), {
   loading: () => <PreviewStill />,
 });
 
+const texts = messages.settings.preview;
+/** Far enough that every unit gives a readable number. */
+const GALACTIC_CENTRE = parseLightYears(getSkyObjectById("sagittarius-a")?.location ?? "") ?? 0;
+
 /** A small piece of the universe that shows every visible setting at once. */
 export function LivePreview() {
-  const { t } = useTranslation();
   const reduced = useReducedMotion();
   const hudStyle = useHudStyle();
   const { labelMode, starCount, units } = useSettingsStore();
@@ -27,16 +32,18 @@ export function LivePreview() {
   const planet = getPlanetById(PREVIEW_PLANET);
   if (!planet) return null;
 
-  const { diameterKm, temperatureC } = planet.metrics;
   const labelled = labelMode === "always" || (labelMode === "hover" && hovered);
   const readings = [
-    { label: t("Diameter"), value: diameterKm && formatLength(diameterKm, units) },
-    { label: t("Temperature"), value: temperatureC && formatTemperature(temperatureC.mean, units) },
-    { label: t("Stars"), value: formatNumber(starCount) },
+    {
+      label: texts.distance,
+      value: formatDistance(GALACTIC_CENTRE, units, { short: true }),
+    },
+    { label: texts.temperature, value: formatTemperature(planet.meanTempC) },
+    { label: texts.stars, value: formatNumber(starCount) },
   ];
 
   return (
-    <section aria-label={t("Live preview")}>
+    <section aria-label={texts.name}>
       <div
         data-part="preview"
         style={hudStyle}
@@ -60,7 +67,7 @@ export function LivePreview() {
           )}
         >
           {planet.name}
-          <span className="block text-ink-secondary">{planet.coordinates?.sector}</span>
+          <span className="block text-ink-secondary">{planet.classification}</span>
         </p>
         <GlassPanel className="pointer-events-none absolute! inset-x-3 bottom-3 rounded-lg p-4">
           <dl className="grid grid-cols-3 gap-3">
@@ -73,13 +80,7 @@ export function LivePreview() {
           </dl>
         </GlassPanel>
       </div>
-      <p className="mt-3 text-ink-muted type-body-s">
-        {t(
-          reduced
-            ? "Motion is reduced, so the preview is a still image."
-            : "Drag the planet to try the camera.",
-        )}
-      </p>
+      <p className="mt-3 text-ink-muted type-body-s">{reduced ? texts.still : texts.drag}</p>
     </section>
   );
 }

@@ -1,12 +1,19 @@
 "use client";
 
 import { getObjectHref, type CatalogObject } from "@/entities/catalog";
-import { GalaxyDot, kindLabels, KindIcon, statusLabels } from "@/entities/core";
-import { getGalaxy } from "@/entities/galaxy";
-import { getEntityArtwork } from "@/shared/config/assets";
+import {
+  formatLocation,
+  GalaxyDot,
+  getArtwork,
+  kindLabels,
+  KindIcon,
+  statusLabels,
+  statusTones,
+} from "@/entities/core";
+import { useUnits } from "@/features/settings";
+import { messages } from "@/shared/i18n";
 import { BookmarkIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { formatCoordinates } from "@/shared/lib/format";
 import { ObjectCard } from "@/shared/ui";
 import { useDiscovery } from "../hooks/use-discovery";
 
@@ -17,9 +24,10 @@ interface CatalogCardProps {
   className?: string;
 }
 
-/** ObjectCard for a catalogue object, wired to the Explorer's archive. */
+/** ObjectCard for a catalogue object, wired to the visitor's collection. */
 export function CatalogCard({ object, previewHref, className }: CatalogCardProps) {
   const { isSaved, isFavourite, toggleSaved, toggleFavourite } = useDiscovery(object);
+  const units = useUnits();
 
   return (
     <div className={cn("relative", className)}>
@@ -30,18 +38,18 @@ export function CatalogCard({ object, previewHref, className }: CatalogCardProps
         description={object.summary}
         category={kindLabels[object.kind].one}
         categoryIcon={<KindIcon kind={object.kind} size={12} />}
-        classification={`${getGalaxy(object.galaxyId).name} · ${object.classification}`}
-        marker={<GalaxyDot galaxyId={object.galaxyId} />}
-        coordinates={object.coordinates && formatCoordinates(object.coordinates, { compact: true })}
-        status={{ tone: object.status, label: statusLabels[object.status] }}
-        artwork={getEntityArtwork(object.id, object.galaxyId)}
+        classification={object.classification}
+        marker={object.galaxyId && <GalaxyDot galaxyId={object.galaxyId} />}
+        location={formatLocation(object, units)}
+        status={{ tone: statusTones[object.status], label: statusLabels[object.status] }}
+        artwork={getArtwork(object)}
         selected={isSaved}
         favourite={{ active: isFavourite, onToggle: toggleFavourite }}
       />
       <button
         type="button"
         aria-pressed={isSaved}
-        aria-label={`Add ${object.name} to Discoveries`}
+        aria-label={messages.common.addDiscovery(object.name)}
         onClick={toggleSaved}
         className={cn(
           "glass absolute top-3.75 right-14 flex size-9 items-center justify-center rounded-full",

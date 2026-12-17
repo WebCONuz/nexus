@@ -1,30 +1,48 @@
 import { z } from "zod";
-import { celestialObjectSchema } from "@/entities/core";
+import {
+  celestialObjectSchema,
+  factSchema,
+  galaxyIdSchema,
+  historyEventSchema,
+  slugSchema,
+} from "@/entities/core";
+
+/** What a place on the map is. Decides its colour. */
+export const placeCategorySchema = z.enum([
+  "black-hole",
+  "star-system",
+  "star-cluster",
+  "star",
+  "nebula",
+  "galaxy",
+]);
+export type PlaceCategory = z.infer<typeof placeCategorySchema>;
 
 export const galaxySchema = celestialObjectSchema.extend({
   kind: z.literal("galaxy"),
-  code: z.string().min(1),
-  /** Share of the galaxy charted, 0–100. */
-  exploredPercent: z.number().min(0).max(100),
-  /** The Explorer's own progress, 0–100. */
-  explorerProgress: z.number().min(0).max(100),
-  clearance: z.enum(["I", "II", "III"]).optional(),
-  /** Missing when the galaxy is uncharted. */
-  systemCount: z.number().int().positive().optional(),
-  /** Systems by survey state. Adds up to `systemCount`. */
-  chart: z
-    .object({
-      explored: z.number().int().nonnegative(),
-      partial: z.number().int().nonnegative(),
-      uncharted: z.number().int().nonnegative(),
-    })
-    .optional(),
-  planetCount: z.number().int().positive().optional(),
-  artifactCount: z.number().int().nonnegative().optional(),
-  habitableZoneCount: z.number().int().nonnegative().optional(),
-  anomalyCount: z.number().int().nonnegative().optional(),
-  history: z.array(
-    z.object({ date: z.string().min(1), title: z.string().min(1), description: z.string().min(1) }),
+  galaxyId: galaxyIdSchema,
+  /** Catalogue code, such as "M31". */
+  code: z.string().min(1).optional(),
+  /** How far the galaxy has been studied, as its card says. */
+  survey: z.string().min(1),
+  /** Label of the link into the galaxy. */
+  invitation: z.string().min(1),
+  /** Distance, size, stars and centre. */
+  facts: z.array(factSchema),
+  tags: z.array(z.string().min(1)),
+  /** Figures of the region panel and the galaxy page. */
+  stats: z.array(factSchema),
+  /** Objects on its map. `id` leads to a record where there is one. */
+  places: z.array(
+    z.object({
+      id: slugSchema,
+      name: z.string().min(1),
+      note: z.string().min(1),
+      kind: z.string().min(1),
+      category: placeCategorySchema,
+    }),
   ),
+  history: z.array(historyEventSchema.extend({ image: z.string().min(1) })),
 });
 export type Galaxy = z.infer<typeof galaxySchema>;
+export type GalaxyPlace = Galaxy["places"][number];

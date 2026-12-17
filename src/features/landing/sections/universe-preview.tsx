@@ -1,7 +1,10 @@
+import { content } from "@/shared/content";
 import { RevealSection } from "@/shared/motion";
-import { SectionHeader } from "@/shared/ui";
+import { Multiline, SectionHeader } from "@/shared/ui";
 import { StarBackdrop } from "../components/star-backdrop";
 import { UniverseMap } from "../components/universe-map";
+
+const { overline, title, lead } = content.landing.universe;
 
 export function UniversePreview() {
   return (
@@ -17,18 +20,13 @@ export function UniversePreview() {
           id="universe-title"
           size="h1"
           index="02"
-          overline="The universe"
+          overline={overline}
           title={
-            <span data-reveal="lines" className="block max-w-175">
-              Four galaxies. One connected structure.
+            <span data-reveal="lines" className="block">
+              <Multiline>{title}</Multiline>
             </span>
           }
-          aside={
-            <p className="text-ink-secondary type-body-m">
-              Every galaxy is a live 3D scene with its own light, density and history — connected by
-              the paths the signal took.
-            </p>
-          }
+          aside={<p className="text-ink-secondary type-body-m">{lead}</p>}
         />
       </div>
       <UniverseMap />

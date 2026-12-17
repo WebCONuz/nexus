@@ -6,7 +6,7 @@ import type { GalaxyId } from "@/entities/core";
 import { GalaxyStill } from "./galaxy-still";
 
 /** The loading state of a dynamic import gets no props, so it reads the galaxy from here. */
-const LoadingGalaxy = createContext<GalaxyId>("aetherion");
+const LoadingGalaxy = createContext<GalaxyId>("somon-yoli");
 
 function LoadingStill() {
   return <GalaxyStill galaxyId={useContext(LoadingGalaxy)} />;

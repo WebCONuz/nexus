@@ -1,7 +1,7 @@
-import { getAnomalyMetrics } from "@/entities/anomaly";
 import type { CatalogObject } from "@/entities/catalog";
+import { messages } from "@/shared/i18n";
 import { formatNumber } from "@/shared/lib/format";
-import { toLength, toTemperature, type UnitSystem } from "@/shared/lib/units";
+import { convertDistances, type DistanceUnit } from "@/shared/lib/units";
 
 export interface Reading {
   label: string;
@@ -9,49 +9,44 @@ export interface Reading {
   unit?: string;
 }
 
-const reading = (label: string, value: number | string | undefined, unit?: string): Reading[] =>
-  value === undefined
-    ? []
-    : [{ label, value: typeof value === "number" ? formatNumber(value) : value, unit }];
+const { readings: labels, teaser } = messages.universe;
 
-/** Up to four figures for the object panel. Unknown ones are left out. */
-export function getReadings(object: CatalogObject, units: UnitSystem): Reading[] {
+/** Up to four figures for the object panel. */
+export function getReadings(object: CatalogObject, unit: DistanceUnit): Reading[] {
   switch (object.kind) {
-    case "planet": {
-      const { temperatureC, diameterKm, gravityG, rotationHours } = object.metrics;
-      const mean = temperatureC && toTemperature(temperatureC.mean, units);
-      const diameter = diameterKm === undefined ? undefined : toLength(diameterKm, units);
+    case "planet":
       return [
-        ...reading("Temperature", mean?.value, mean && `${mean.unit} mean`),
-        ...reading("Diameter", diameter?.value, diameter?.unit),
-        ...reading("Gravity", gravityG, "g"),
-        ...reading("Day length", rotationHours, "h"),
+        {
+          label: labels.temperature,
+          value: formatNumber(object.meanTempC),
+          unit: labels.temperatureUnit,
+        },
+        { label: labels.diameter, value: formatNumber(object.diameterKm), unit: "km" },
+        {
+          label: labels.gravity,
+          value: formatNumber(object.gravityMs2),
+          unit: labels.gravityUnit,
+        },
+        { label: labels.day, value: formatNumber(object.dayHours), unit: labels.hours },
       ];
-    }
     case "star-system":
       return [
-        ...reading("Star class", object.starClass),
-        ...reading("Planets", object.planetCount),
-        ...reading("Moons", object.moonCount),
-        ...reading("Age", object.ageGyr, "Gyr"),
+        { label: labels.star, value: object.spectral.split(" · ")[0] ?? object.spectral },
+        { label: labels.planets, value: formatNumber(object.planetCount) },
+        { label: labels.habitable, value: formatNumber(object.habitableCount) },
       ];
-    case "anomaly":
-      return getAnomalyMetrics(object, units);
-    default:
+    case "galaxy":
       return [];
+    default:
+      return object.metrics.map(({ label, value }) => ({
+        label,
+        value: convertDistances(value, unit),
+      }));
   }
 }
 
-/** "G2V star · 7 planets · 11 moons" */
-export function getTeaser(object: CatalogObject): string {
-  if (object.kind !== "star-system" || object.planetCount === undefined) {
-    return object.classification;
-  }
-  return [
-    object.starClass && `${object.starClass} star`,
-    `${object.planetCount} planets`,
-    `${object.moonCount ?? 0} moons`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
+/** "G2V · 8 ta sayyora" */
+export const getTeaser = (object: CatalogObject): string =>
+  object.kind === "star-system"
+    ? teaser(object.spectral.split(" · ")[0] ?? "", object.planetCount)
+    : object.classification;

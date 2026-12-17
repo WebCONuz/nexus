@@ -1,11 +1,13 @@
 import Image from "next/image";
+import { getArtwork } from "@/entities/core";
 import { galaxies } from "@/entities/galaxy";
 import { getWorldOffset, getWorlds } from "@/entities/star-system";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { useUnits } from "@/features/settings";
 import { cn } from "@/shared/lib/cn";
+import { convertDistances } from "@/shared/lib/units";
 import { MarkerTag } from "../hud/marker-tag";
 import type { Focus, Layer } from "../model/focus";
-import { regions, type Point } from "../model/layout";
+import { HOME_GALAXY, regions, type Point } from "../model/layout";
 import { getMarkers } from "../model/markers";
 
 interface UniverseStillProps {
@@ -17,11 +19,12 @@ interface UniverseStillProps {
 
 /** The map without a camera, for reduced motion and missing WebGL. Same objects, same clicks. */
 export function UniverseStill({ focus, layer, labelled, onSelect }: UniverseStillProps) {
+  const unit = useUnits();
   if (focus.level === "system") return <SystemStill system={focus.system} onSelect={onSelect} />;
   if (focus.level !== "region") return <ObjectStill focus={focus} />;
 
-  // The systems layer frames Aetherion. The others need all four galaxies.
-  const close = layer === "systems";
+  // The galaxies need the whole picture. The other layers frame the Milky Way.
+  const close = layer !== "galaxies";
   const place = ([x, , z]: Point) =>
     close
       ? { left: `${50 + x * 4.1}%`, top: `${50 + z * 3}%` }
@@ -29,8 +32,9 @@ export function UniverseStill({ focus, layer, labelled, onSelect }: UniverseStil
   return (
     <div className="absolute inset-0 overflow-hidden">
       {galaxies
-        .filter(({ id }) => !close || id === "aetherion")
-        .map(({ id, galaxyId }) => {
+        .filter(({ id }) => !close || id === HOME_GALAXY)
+        .map((galaxy) => {
+          const { id, galaxyId } = galaxy;
           const { position, radius } = regions[galaxyId];
           const width = radius * (close ? 9 : 4.6);
           return (
@@ -40,7 +44,7 @@ export function UniverseStill({ focus, layer, labelled, onSelect }: UniverseStil
               className="absolute -translate-1/2 mask-radial-from-20% mask-radial-to-70%"
             >
               <Image
-                src={getEntityArtwork(id).src}
+                src={getArtwork(galaxy).src}
                 alt=""
                 fill
                 sizes="90vw"
@@ -49,9 +53,14 @@ export function UniverseStill({ focus, layer, labelled, onSelect }: UniverseStil
             </div>
           );
         })}
-      {getMarkers(layer).map(({ object, position }) => (
-        <div key={object.id} style={place(position)} className="absolute -translate-1/2">
-          <MarkerTag object={object} labelled={labelled} onSelect={onSelect} />
+      {getMarkers(layer).map((marker) => (
+        <div key={marker.id} style={place(marker.position)} className="absolute -translate-1/2">
+          <MarkerTag
+            marker={marker}
+            note={convertDistances(marker.note, unit)}
+            labelled={labelled}
+            onSelect={onSelect}
+          />
         </div>
       ))}
     </div>
@@ -59,7 +68,7 @@ export function UniverseStill({ focus, layer, labelled, onSelect }: UniverseStil
 }
 
 function ObjectStill({ focus }: { focus: Focus }) {
-  const artwork = getEntityArtwork(focus.object.id, focus.object.galaxyId);
+  const artwork = getArtwork(focus.object);
   return (
     <div className="absolute top-[30%] left-1/2 aspect-square w-[min(80vw,62vh)] -translate-1/2 overflow-hidden mask-radial-from-60% mask-radial-to-100% mask-radial-closest-side md:top-1/2 max-xl:md:left-[36%]">
       <Image
@@ -84,7 +93,7 @@ function SystemStill({
   const worlds = getWorlds(system);
   return (
     <svg
-      viewBox="-3.4 -2 6.8 4"
+      viewBox="-3.5 -2 7 4"
       aria-hidden
       className="absolute inset-0 size-full max-md:h-1/2 md:w-[calc(100%-400px)]"
     >

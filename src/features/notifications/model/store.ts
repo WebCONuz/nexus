@@ -42,8 +42,9 @@ export const useNotificationsStore = create<NotificationsStore>()(
     }),
     {
       name: "nexus.notifications",
-      version: 1,
+      version: 2,
       storage: browserStorage<PersistedNotifications>(),
+      migrate: () => ({ raised: [], readIds: [] }),
       partialize: ({ raised, readIds }) => ({ raised, readIds }),
       merge: (persisted, current) => {
         const parsed = persistedSchema.safeParse(persisted);

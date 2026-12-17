@@ -1,5 +1,6 @@
 "use client";
 
+import { messages } from "@/shared/i18n";
 import {
   FullscreenIcon,
   GridIcon,
@@ -10,14 +11,10 @@ import {
 } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { GlassPanel, IconButton, SegmentedControl } from "@/shared/ui";
-import type { Layer } from "../model/focus";
+import { layers, type Layer } from "../model/focus";
 
-const layerOptions: readonly { value: Layer; label: string }[] = [
-  { value: "galaxies", label: "Galaxies" },
-  { value: "systems", label: "Systems" },
-  { value: "anomalies", label: "Anomalies" },
-  { value: "artifacts", label: "Artifacts" },
-];
+const texts = messages.universe;
+const layerOptions = layers.map((value) => ({ value, label: texts.layers[value] }));
 
 export interface MapControls {
   /** False for the still map, which has no camera. */
@@ -47,7 +44,7 @@ export function LayerSelector({
 }: Pick<MapControls, "layer" | "onLayerChange"> & { className?: string }) {
   return (
     <SegmentedControl<Layer>
-      label="Map layer"
+      label={texts.layers.label}
       options={layerOptions}
       value={layer}
       onValueChange={onLayerChange}
@@ -62,7 +59,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
     <GlassPanel
       radius="full"
       role="group"
-      aria-label="Map controls"
+      aria-label={texts.controls.label}
       className="flex w-fit items-center gap-1.5 p-1.5"
     >
       <div className="flex gap-0.5">
@@ -70,7 +67,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
           variant="ghost"
           size="sm"
           icon={ZoomInIcon}
-          label="Zoom in"
+          label={texts.controls.zoomIn}
           disabled={!live}
           onClick={() => onZoom(1)}
         />
@@ -78,7 +75,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
           variant="ghost"
           size="sm"
           icon={ZoomOutIcon}
-          label="Zoom out"
+          label={texts.controls.zoomOut}
           disabled={!live}
           onClick={() => onZoom(-1)}
         />
@@ -86,7 +83,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
           variant="ghost"
           size="sm"
           icon={ResetIcon}
-          label="Reset camera"
+          label={texts.controls.reset}
           disabled={!live}
           onClick={onReset}
         />
@@ -97,7 +94,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
           variant="ghost"
           size="sm"
           icon={TagIcon}
-          label="Labels"
+          label={texts.controls.labels}
           active={labelled}
           onClick={onToggleLabels}
         />
@@ -105,7 +102,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
           variant="ghost"
           size="sm"
           icon={GridIcon}
-          label="Galactic grid"
+          label={texts.controls.grid}
           disabled={!live}
           active={gridShown}
           onClick={onToggleGrid}
@@ -114,7 +111,7 @@ export function BottomControls({ compact, ...controls }: MapControls & { compact
           variant="ghost"
           size="sm"
           icon={FullscreenIcon}
-          label="Full screen"
+          label={texts.controls.fullscreen}
           onClick={toggleFullscreen}
         />
       </div>

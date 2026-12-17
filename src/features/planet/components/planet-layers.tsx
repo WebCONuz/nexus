@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
-import type { PlanetLayer } from "../model/looks";
+import { LANDING_PLANET, type PlanetLayer } from "../model/looks";
 import { createTurn, type Turn } from "../model/turn";
 
 interface PlanetLayersValue {
@@ -12,9 +12,9 @@ interface PlanetLayersValue {
   turn?: Turn;
 }
 
-/** Outside a provider this is the landing page's planet: Aetherion Prime, untouched. */
+/** Outside a provider this is the planet of the landing page, untouched. */
 const PlanetLayersContext = createContext<PlanetLayersValue>({
-  planetId: "aetherion-prime",
+  planetId: LANDING_PLANET,
   layer: "surface",
   setLayer: () => undefined,
 });

@@ -1,39 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { galaxies } from "@/entities/galaxy";
-import { getStarSystemsByGalaxy } from "@/entities/star-system";
-import { CHART, describePlace, getChartNodes, getChartRoutes } from "./chart";
+import { galaxies, getGalaxy } from "@/entities/galaxy";
+import { CHART, getChartNodes } from "./chart";
 import { centreOn, homeView, panBy, toChart, ZOOM, zoomAround, zoomBy } from "./chart-view";
 
 describe("galaxy charts", () => {
-  it.each(galaxies.map(({ galaxyId }) => galaxyId))("%s shows only its own objects", (id) => {
-    const nodes = getChartNodes(id);
-    expect(nodes.length).toBeGreaterThan(0);
-    expect(nodes.every(({ object }) => object.galaxyId === id)).toBe(true);
-    expect(() => getChartRoutes(id)).not.toThrow();
-  });
+  const nodes = getChartNodes(getGalaxy("somon-yoli"));
 
-  it("places every charted system", () => {
-    const placed = getChartNodes("aetherion").map(({ object }) => object.id);
-    expect(placed.sort()).toEqual(
-      getStarSystemsByGalaxy("aetherion")
-        .map(({ id }) => id)
-        .sort(),
-    );
-  });
-
-  it("reads the recorded coordinates at the place of an object", () => {
-    for (const { galaxyId } of galaxies) {
-      for (const { object, x, y } of getChartNodes(galaxyId)) {
-        const { sector, ra, dec } = object.coordinates ?? {};
-        if (!sector || !ra || sector === "??") continue;
-        const place = describePlace(galaxyId, { x, y });
-        expect(place).toContain(sector);
-        expect(place).toContain(ra.split(" ").slice(0, 2).join(" "));
-        if (dec) expect(place).toContain(dec.split("′")[0]);
-      }
+  it("keeps every place inside the chart", () => {
+    for (const { x, y } of galaxies.flatMap(getChartNodes)) {
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(CHART.width);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(CHART.height);
     }
-    expect(describePlace("aetherion", { x: 870, y: 300 })).toBe("AE-13 · 22h 41m · +29° 08′");
-    expect(describePlace("unknown", { x: 0, y: 0 })).toBe("?? · Unresolved");
+  });
+
+  it("has Sagittarius A* in the centre and the Sun far from it", () => {
+    const find = (id: string) => nodes.find(({ place }) => place.id === id);
+    expect(find("sagittarius-a")).toMatchObject({ x: 600, y: 320 });
+    expect(find("quyosh-tizimi")?.y).toBeGreaterThan(450);
+  });
+
+  it("opens the places with a record and only names the others", () => {
+    const known = nodes.filter(({ object }) => object).map(({ place }) => place.id);
+    expect(known).toEqual([
+      "sagittarius-a",
+      "quyosh-tizimi",
+      "proksima-sentavr",
+      "orion-tumanligi",
+    ]);
   });
 });
 
@@ -64,6 +59,5 @@ describe("chart view", () => {
     expect(zoomBy(homeView, 0.1).zoom).toBe(ZOOM.min);
     expect(zoomBy(homeView, 100).zoom).toBe(ZOOM.max);
     expect(centreOn(homeView, { x: 450, y: 140 })).toEqual({ x: 450, y: 140, zoom: 1 });
-    expect(CHART.width).toBe(1200);
   });
 });

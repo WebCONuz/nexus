@@ -1,6 +1,9 @@
+import { content } from "@/shared/content";
 import { RevealSection } from "@/shared/motion";
-import { SectionHeader } from "@/shared/ui";
+import { Multiline, SectionHeader } from "@/shared/ui";
 import { DiscoveryGrid } from "../components/discovery-grid";
+
+const { overline, title } = content.landing.featured;
 
 export function FeaturedDiscoveries() {
   return (
@@ -10,10 +13,10 @@ export function FeaturedDiscoveries() {
           id="featured-title"
           size="h1"
           index="03"
-          overline="Featured discoveries"
+          overline={overline}
           title={
-            <span data-reveal="lines" className="block max-w-160">
-              Recently charted by Explorers.
+            <span data-reveal="lines" className="block">
+              <Multiline>{title}</Multiline>
             </span>
           }
         />

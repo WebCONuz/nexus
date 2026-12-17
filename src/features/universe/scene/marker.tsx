@@ -2,26 +2,27 @@
 
 import { Html } from "@react-three/drei";
 import { useState } from "react";
-import type { CatalogObject } from "@/entities/catalog";
-import type { Settings } from "@/features/settings";
+import { useUnits, type Settings } from "@/features/settings";
+import { convertDistances } from "@/shared/lib/units";
 import { MarkerTag } from "../hud/marker-tag";
-import type { Point } from "../model/layout";
+import type { MapMarker } from "../model/markers";
 
 interface MarkerProps {
-  object: CatalogObject;
-  position: Point;
+  marker: MapMarker;
   selected?: boolean;
   labelMode: Settings["labelMode"];
   onSelect: (id: string) => void;
 }
 
 /** A marker in the scene. It stays the same size at any distance. */
-export function Marker({ object, position, selected, labelMode, onSelect }: MarkerProps) {
+export function Marker({ marker, selected, labelMode, onSelect }: MarkerProps) {
   const [hovered, setHovered] = useState(false);
+  const unit = useUnits();
   return (
-    <Html position={[...position]} center zIndexRange={[4, 0]} wrapperClass="select-none">
+    <Html position={[...marker.position]} center zIndexRange={[4, 0]} wrapperClass="select-none">
       <MarkerTag
-        object={object}
+        marker={marker}
+        note={convertDistances(marker.note, unit)}
         selected={selected}
         labelled={labelMode === "always"}
         hovered={hovered && labelMode !== "off"}

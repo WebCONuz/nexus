@@ -27,19 +27,22 @@ interface OrbitCameraProps {
   system: StarSystem;
   world: World | undefined;
   clock: OrbitClock;
+  /** On narrow screens a swipe changes the range, so the overview cannot be turned. */
+  ranged: boolean;
+  inner: boolean;
 }
 
 /**
  * Drag to orbit, flights between the system and its worlds, and a lock that carries the camera
  * along with a moving world. The page keeps the wheel.
  */
-export function OrbitCamera({ system, world, clock }: OrbitCameraProps) {
+export function OrbitCamera({ system, world, clock, ranged, inner }: OrbitCameraProps) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const { dragSpeed } = useSceneSettings();
   const flight = useRef<Flight | null>(null);
   const locked = useRef(new Vector3());
-  /** The world of the last flight, or null before the first pose. */
-  const shown = useRef<{ world: World | undefined } | null>(null);
+  /** The goal of the last flight, or null before the first pose. */
+  const shown = useRef<{ world: World | undefined; inner: boolean } | null>(null);
   const get = useThree((state) => state.get);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
@@ -49,11 +52,11 @@ export function OrbitCamera({ system, world, clock }: OrbitCameraProps) {
     if (!orbit) return;
     const { camera } = get();
     const pose = new Spherical().setFromVector3(scratch.subVectors(camera.position, orbit.target));
-    const goal = getCameraPose(system, world, { width, height }, clock.now());
+    const goal = getCameraPose(system, world, { width, height }, clock.now(), inner);
     const first = shown.current === null;
     // Only a new selection is a flight. The first pose and a new window size are cuts.
-    const cut = first || shown.current?.world === world;
-    shown.current = { world };
+    const cut = first || (shown.current?.world === world && shown.current?.inner === inner);
+    shown.current = { world, inner };
 
     const progress = { value: cut ? 1 : 0 };
     orbit.enabled = false;
@@ -80,7 +83,7 @@ export function OrbitCamera({ system, world, clock }: OrbitCameraProps) {
     return () => {
       tween.kill();
     };
-  }, [system, world, clock, width, height, get]);
+  }, [system, world, clock, width, height, inner, get]);
 
   useEffect(() => {
     // OrbitControls claims every touch. Leave vertical swipes to the page.
@@ -133,6 +136,7 @@ export function OrbitCamera({ system, world, clock }: OrbitCameraProps) {
       enableDamping
       dampingFactor={0.06}
       rotateSpeed={0.5 * dragSpeed}
+      enableRotate={!ranged || world !== undefined}
       enablePan={false}
       enableZoom={false}
       minPolarAngle={POLAR_RANGE.min}

@@ -8,15 +8,15 @@ import { Scrubber, useScrub } from "./scrubber";
 export interface Bar {
   label: string;
   value: number;
-  /** Names an event. The bar takes the accent colour. */
-  event?: string | undefined;
+  /** Takes the accent colour. */
+  accent?: boolean;
 }
 
 export interface BarChartProps extends Omit<PlotProps, "children"> {
   /** Names the chart and its table. */
   label: string;
   bars: readonly Bar[];
-  /** What a bar label is, such as "Cycle". */
+  /** What a bar label is, such as "Yil". */
   dimension: string;
   measure: string;
   format: (value: number) => string;
@@ -44,7 +44,6 @@ export function BarChart({
 
   const slot = 100 / bars.length;
   const centre = (index + 0.5) * slot;
-  const describe = ({ event, value }: Bar) => [event, format(value)].filter(Boolean).join(" · ");
 
   return (
     <div className="relative">
@@ -60,7 +59,7 @@ export function BarChart({
                 data-part="bar"
                 className={cn(
                   "w-full max-w-4 origin-bottom rounded-t-xs transition-[height,background-color] duration-slow ease-in-out",
-                  bar.event ? "bg-signal" : position === index ? "bg-indigo" : "bg-indigo/55",
+                  bar.accent ? "bg-signal" : position === index ? "bg-indigo" : "bg-indigo/55",
                 )}
                 style={{ height: `${toPercent(bar.value, domain)}%` }}
               />
@@ -78,8 +77,8 @@ export function BarChart({
         </div>
         <Callout
           title={selected.label}
-          value={describe(selected)}
-          accent={Boolean(selected.event)}
+          value={format(selected.value)}
+          accent={Boolean(selected.accent)}
           className="mb-2.5"
           style={{
             left: `${centre}%`,
@@ -89,10 +88,10 @@ export function BarChart({
           }}
         />
         <Scrubber
-          label={`${label} by ${dimension.toLowerCase()}`}
+          label={`${label}. ${dimension}`}
           count={bars.length}
           index={index}
-          valueText={`${selected.label}, ${describe(selected)}`}
+          valueText={`${selected.label}, ${format(selected.value)}`}
           onPick={pick}
           onReset={reset}
           inset={slot / 2}
@@ -101,7 +100,7 @@ export function BarChart({
       <ChartTable
         caption={`${label}. ${threshold.label}: ${format(threshold.value)}`}
         columns={[dimension, measure]}
-        rows={bars.map((bar) => [bar.label, describe(bar)])}
+        rows={bars.map((bar) => [bar.label, format(bar.value)])}
       />
     </div>
   );

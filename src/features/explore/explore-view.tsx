@@ -1,16 +1,12 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { getAsset } from "@/shared/config/assets";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { ObjectCardSkeleton, StatCard } from "@/shared/ui";
 import { ExploreCatalog } from "./explore-catalog";
 
-/** Archive-wide totals from the design. The seeded catalogue is a sample of it. */
-const archiveStats = [
-  { label: "Total celestial objects", value: "12,480", note: "+214 this cycle" },
-  { label: "Explored", value: "8,302", note: "66.5% of catalog" },
-  { label: "Uncharted", value: "3,961", note: "Concentrated in Umbra" },
-  { label: "Recent discoveries", value: "47", note: "Last 7 cycles" },
-];
+const { overline, title, lead, stats } = content.exploreHeader;
 
 export function ExploreView() {
   return (
@@ -27,18 +23,22 @@ export function ExploreView() {
       </div>
       <div className="page-container">
         <header>
-          <p className="type-overline text-ink-secondary">Discovery Center · Galactic Archive</p>
-          <h1 className="mt-4 type-h1">Explore the Unknown</h1>
-          <p className="mt-3 text-ink-secondary type-body-l">
-            Discover galaxies, celestial bodies, anomalies, and ancient artifacts.
-          </p>
+          <p className="type-overline text-ink-secondary">{overline}</p>
+          <h1 className="mt-4 type-h1">{title}</h1>
+          <p className="mt-3 text-ink-secondary type-body-l">{lead}</p>
         </header>
         <section
-          aria-label="Archive statistics"
+          aria-label={messages.explore.stats}
           className="mt-12 mb-14 grid grid-cols-2 gap-4 lg:grid-cols-4"
         >
-          {archiveStats.map((stat) => (
-            <StatCard key={stat.label} {...stat} className="bg-surface/80" />
+          {stats.map(([label, value, note]) => (
+            <StatCard
+              key={label}
+              label={label}
+              value={value}
+              note={note}
+              className="bg-surface/80"
+            />
           ))}
         </section>
         <Suspense fallback={<CatalogSkeleton />}>
@@ -53,7 +53,7 @@ function CatalogSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading the catalogue"
+      aria-label={messages.explore.loading}
       className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       {Array.from({ length: 4 }, (_, index) => (

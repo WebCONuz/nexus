@@ -1,41 +1,38 @@
-import Image from "next/image";
-import type { Galaxy } from "@/entities/galaxy";
-import { getEntityArtwork } from "@/shared/config/assets";
-import { routes } from "@/shared/config/routes";
-import { ArrowRightIcon } from "@/shared/icons";
-import { formatNumber, formatPercent } from "@/shared/lib/format";
-import { ButtonLink, ProgressBar, StatusPill } from "@/shared/ui";
-import { MarkerSymbol } from "./marker-tag";
+"use client";
 
-export const getChartedText = ({ systemCount, exploredPercent, chart }: Galaxy) =>
-  systemCount
-    ? `${formatNumber(chart?.explored ?? Math.round((systemCount * exploredPercent) / 100))} of ${formatNumber(systemCount)} systems charted`
-    : `${formatPercent(exploredPercent)} charted`;
+import Image from "next/image";
+import { getArtwork, statusTones } from "@/entities/core";
+import { PlaceSymbol, type Galaxy, type GalaxyPlace } from "@/entities/galaxy";
+import { useUnits } from "@/features/settings";
+import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
+import { ArrowRightIcon } from "@/shared/icons";
+import { convertDistances } from "@/shared/lib/units";
+import { ButtonLink, StatusPill } from "@/shared/ui";
+
+const { hud } = content.ui;
+
+/** One entry for each kind of place, in the order of the map. */
+const getLegend = (places: readonly GalaxyPlace[]) =>
+  places.filter(
+    ({ category }, index) => places.findIndex((place) => place.category === category) === index,
+  );
 
 /** The galaxy the camera is in. On phones it is the content of a sheet. */
 export function RegionPanel({ galaxy }: { galaxy: Galaxy }) {
-  const artwork = getEntityArtwork(galaxy.id);
-  const stats = [
-    { label: "Systems", value: galaxy.systemCount },
-    { label: "Planets", value: galaxy.planetCount },
-    { label: "Artifacts", value: galaxy.artifactCount },
-  ].filter((stat) => stat.value !== undefined);
-  const legend = galaxy.chart && [
-    { label: "Explored", status: "explored" as const, count: galaxy.chart.explored },
-    { label: "Partially explored", status: "partial" as const, count: galaxy.chart.partial },
-    { label: "Uncharted", status: "uncharted" as const, count: galaxy.chart.uncharted },
-    { label: "Signal route", status: "new-signal" as const, count: 2 },
-  ];
+  const unit = useUnits();
+  const legend = getLegend(galaxy.places);
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <p className="type-overline text-ink-muted">Current region</p>
-        <StatusPill tone={galaxy.status}>{formatPercent(galaxy.exploredPercent)}</StatusPill>
+      <div className="flex items-center justify-between gap-3">
+        <p className="type-overline text-ink-muted">{hud.region}</p>
+        <StatusPill tone={statusTones[galaxy.status]}>{galaxy.survey}</StatusPill>
       </div>
       <div className="mt-4 flex items-center gap-3">
         <Image
-          src={artwork.src}
+          src={getArtwork(galaxy).src}
           alt=""
           width={44}
           height={44}
@@ -46,29 +43,24 @@ export function RegionPanel({ galaxy }: { galaxy: Galaxy }) {
           <p className="type-data-s text-ink-muted">{galaxy.classification}</p>
         </div>
       </div>
-      <ProgressBar value={galaxy.exploredPercent} label="Region charted" className="mt-4" />
-      <p className="mt-2 type-data-s text-ink-secondary">{getChartedText(galaxy)}</p>
 
-      {stats.length > 0 && (
-        <dl className="mt-4 grid grid-cols-3">
-          {stats.map(({ label, value }) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-ink-muted type-body-s">{label}</dt>
-              <dd className="type-data-m">{formatNumber(value ?? 0)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <dl className="mt-4 space-y-2">
+        {galaxy.stats.map(({ label, value }) => (
+          <div key={label} className="flex justify-between gap-4">
+            <dt className="type-data-s text-ink-muted">{label}</dt>
+            <dd className="text-right type-data-s">{convertDistances(value, unit)}</dd>
+          </div>
+        ))}
+      </dl>
 
-      {legend ? (
+      {legend.length > 0 ? (
         <div className="mt-4 border-t border-line-subtle pt-4">
-          <p className="type-data-s text-ink-muted uppercase">Legend</p>
-          <ul className="mt-3 space-y-3">
-            {legend.map(({ label, status, count }) => (
-              <li key={label} className="flex items-center gap-2.5 type-body-s">
-                <MarkerSymbol status={status} className="size-3.5 [&>span:first-child]:size-1" />
-                <span className="grow text-ink-secondary">{label}</span>
-                <span className="type-data-s text-ink-muted">{formatNumber(count)}</span>
+          <p className="type-data-s text-ink-muted">{hud.legend}</p>
+          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
+            {legend.map(({ category, kind }) => (
+              <li key={category} className="flex items-center gap-2 type-body-s">
+                <PlaceSymbol category={category} className="size-3.5 [&>span:first-child]:size-1" />
+                <span className="text-ink-secondary first-letter:uppercase">{kind}</span>
               </li>
             ))}
           </ul>
@@ -84,7 +76,7 @@ export function RegionPanel({ galaxy }: { galaxy: Galaxy }) {
         fullWidth
         className="mt-5"
       >
-        Galaxy details
+        {messages.universe.galaxyDetails}
       </ButtonLink>
     </div>
   );

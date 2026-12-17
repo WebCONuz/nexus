@@ -1,35 +1,41 @@
-import type { Achievement } from "@/entities/explorer";
+"use client";
+
+import type { AchievementId } from "@/entities/explorer";
 import {
   AnomalyIcon,
   ArtifactIcon,
   CodexIcon,
   GridIcon,
   OrbitIcon,
+  PlanetIcon,
   SignalIcon,
   StarIcon,
   type Icon,
 } from "@/shared/icons";
 import { AchievementBadge } from "@/shared/ui";
+import { useAchievements } from "../hooks/use-journey";
 
-const icons: Record<string, Icon> = {
-  "first-contact": OrbitIcon,
-  "star-walker": StarIcon,
-  "artifact-hunter": ArtifactIcon,
-  "signal-reader": SignalIcon,
-  "deep-explorer": AnomalyIcon,
-  archivist: CodexIcon,
-  cartographer: GridIcon,
+const icons: Record<AchievementId, Icon> = {
+  "birinchi-qadam": OrbitIcon,
+  "yulduz-sayyohi": StarIcon,
+  "sayyoralar-ovchisi": PlanetIcon,
+  "signal-tinglovchi": SignalIcon,
+  "gorizont-ortida": AnomalyIcon,
+  "ulugbek-izdoshi": CodexIcon,
+  yulduzlararo: ArtifactIcon,
+  kartograf: GridIcon,
 };
 
-export function AchievementGrid({ achievements }: { achievements: readonly Achievement[] }) {
+/** Every achievement, with what the visitor has done for it on this device. */
+export function AchievementGrid() {
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
-      {achievements.map(({ id, name, requirement, unlocked, progress }) => (
+      {useAchievements().map(({ id, name, requirement, unlocked, progress }) => (
         <li key={id}>
           <AchievementBadge
             name={name}
             requirement={requirement}
-            icon={icons[id] ?? StarIcon}
+            icon={icons[id]}
             unlocked={unlocked}
             progress={progress}
             className="h-full"

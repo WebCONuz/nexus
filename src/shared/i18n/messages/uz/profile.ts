@@ -1,0 +1,37 @@
+export const profile = {
+  name: "Profil",
+  lead: "Darajangiz, yutuqlaringiz va soʻnggi harakatlaringiz.",
+  edit: "Profilni tahrirlash",
+  share: "Kartani ulashish",
+  statistics: "Statistika",
+  articles: "Maqolalar",
+  achievements: {
+    overline: "YUTUQLAR",
+    title: (opened: number, total: number) => `Ochilgan: ${opened} / ${total}`,
+  },
+  activity: { overline: "FAOLIYAT", title: "Soʻnggi harakatlar" },
+  preferences: { overline: "AFZALLIKLAR", title: "Tezkor sozlamalar" },
+  editor: {
+    name: "Ism",
+    nameHint: "2 tadan 24 tagacha belgi.",
+    motto: "Shior",
+    mottoHint: "Ixtiyoriy, 80 tagacha belgi.",
+    portrait: "Rasm",
+    cancel: "Bekor qilish",
+    save: "Saqlash",
+    updated: "Profil yangilandi",
+  },
+  card: {
+    text: "Tadqiqotchi kartangiz yuborishga tayyor.",
+    download: "PNG yuklab olish",
+    share: "Ulashish",
+    failed: "Kartani ulashib boʻlmadi",
+    tagline: "KOINOT ATLASI",
+    figures: {
+      saved: "SAQLANGAN",
+      galaxies: "GALAKTIKALAR",
+      planets: "SAYYORALAR",
+      articles: "MAQOLALAR",
+    },
+  },
+};

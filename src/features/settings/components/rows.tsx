@@ -8,19 +8,16 @@ import {
   type SegmentedOption,
   type SliderProps,
 } from "@/shared/ui";
-import type { Message } from "../model/messages";
-import { useTranslation } from "../model/selectors";
 import { useSettingsStore, type Settings } from "../model/store";
 
 interface SectionProps {
   id: string;
-  title: Message;
-  intro: Message;
+  title: string;
+  intro: string;
   children: ReactNode;
 }
 
 export function Section({ id, title, intro, children }: SectionProps) {
-  const { t } = useTranslation();
   return (
     <section
       id={id}
@@ -28,33 +25,33 @@ export function Section({ id, title, intro, children }: SectionProps) {
       className="scroll-mt-28 rounded-xl border border-line-subtle bg-surface p-6 md:p-8"
     >
       <h2 id={`${id}-title`} className="type-h4">
-        {t(title)}
+        {title}
       </h2>
-      <p className="mt-1 text-ink-secondary type-body-s">{t(intro)}</p>
+      <p className="mt-1 text-ink-secondary type-body-s">{intro}</p>
       <div className="mt-4 divide-y divide-line-subtle">{children}</div>
     </section>
   );
 }
 
 interface RowProps {
-  title: Message;
-  hint?: Message | undefined;
+  title: string;
+  hint?: string | undefined;
 }
 
-function Row({
+/** A name, an optional explanation and a control. */
+export function Row({
   title,
   hint,
   labelId,
   children,
 }: RowProps & { labelId?: string; children: ReactNode }) {
-  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-5">
       <div className="max-w-90 min-w-40 flex-1">
         <p id={labelId} className="type-label-m">
-          {t(title)}
+          {title}
         </p>
-        {hint && <p className="mt-1 text-ink-muted type-body-s">{t(hint)}</p>}
+        {hint && <p className="mt-1 text-ink-muted type-body-s">{hint}</p>}
       </div>
       {children}
     </div>
@@ -71,13 +68,12 @@ export function ChoiceRow<Key extends SettingOf<string>>({
   options,
   ...row
 }: RowProps & { setting: Key; options: readonly SegmentedOption<Settings[Key]>[] }) {
-  const { t } = useTranslation();
   const value = useSettingsStore((state) => state[setting]);
   const update = useSettingsStore((state) => state.update);
   return (
     <Row {...row}>
       <SegmentedControl<Settings[Key]>
-        label={t(row.title)}
+        label={row.title}
         options={options}
         value={value}
         onValueChange={(next) => update({ [setting]: next })}
@@ -96,14 +92,13 @@ export function SliderRow({
   format: (value: number) => string;
   range?: Pick<SliderProps, "min" | "max" | "step">;
 }) {
-  const { t } = useTranslation();
   const value = useSettingsStore((state) => state[setting]);
   const update = useSettingsStore((state) => state.update);
   return (
     <Row {...row}>
       <div className="flex w-full items-center gap-4 sm:w-70">
         <Slider
-          label={t(row.title)}
+          label={row.title}
           {...range}
           value={value}
           valueText={format(value)}

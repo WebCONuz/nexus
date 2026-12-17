@@ -1,192 +1,87 @@
-import type { Planet } from "./model";
+import { readAliases, readFacts, readStatus } from "@/entities/core";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
+import { formatCompact } from "@/shared/lib/format";
+import type { Planet, PlanetDetail } from "./model";
 
-export const planets: readonly Planet[] = [
-  {
-    kind: "planet",
-    id: "aetherion-prime",
-    name: "Aetherion Prime",
-    galaxyId: "aetherion",
-    systemId: "lyra-vane",
-    designation: "Lyra-Vane III",
-    planetClass: "Class II",
-    classification: "Cloud-ocean super-terran",
-    summary: "Storm-veiled ocean world above the first Aether archive.",
-    description:
-      "Aetherion Prime is a super-terran world wrapped in a single planetary ocean, its sky locked beneath bands of slow, bright storms. Beneath the tides lie the archive-cities of the Aether — flooded, intact, and still transmitting.",
-    status: "explored",
-    habitable: true,
-    hasRings: false,
-    coordinates: { sector: "AE-04", ra: "21h 14m 08s", dec: "+34° 12′ 51″" },
-    distance: "4.82 ly from Gate",
-    metrics: {
-      diameterKm: 18140,
-      massEarths: 2.9,
-      gravityG: 1.31,
-      temperatureC: { mean: -12, poles: -58, equator: 21 },
-      rotationHours: 31.4,
-      orbitalPeriodDays: 412,
-      orbitAu: 1.02,
-    },
-    atmosphere: {
-      pressureBar: 1.8,
-      gases: [
-        { name: "Nitrogen", formula: "N₂", percent: 58, molarMass: 28.01 },
-        { name: "Oxygen", formula: "O₂", percent: 24, molarMass: 32 },
-        { name: "Water vapour", formula: "H₂O", percent: 11, molarMass: 18.02 },
-        { name: "Argon + trace", formula: "Ar", percent: 7, molarMass: 39.95 },
-      ],
-    },
-    analysis: {
-      temperature: {
-        surface: [
-          -58, -56, -52, -47, -40, -25, -7, 8, 22, 21.4, 17, 4, -9, -25, -40, -50, -55, -57.5, -58,
-        ],
-        upper: [
-          -71, -70, -68, -64, -59, -55, -53, -54, -56, -57, -56, -54, -52, -54, -58, -63, -67, -70,
-          -72,
-        ],
-      },
-      coverage: {
-        surface: [
-          { name: "Open ocean", percent: 71 },
-          { name: "Ice shelves", percent: 13 },
-          { name: "Archipelagos", percent: 9 },
-          { name: "Tidal flats", percent: 7 },
-        ],
-        subOcean: [
-          { name: "Abyssal plains", percent: 52 },
-          { name: "Ridge systems", percent: 24 },
-          { name: "Trenches", percent: 15 },
-          { name: "Archive fields", percent: 9 },
-        ],
-      },
-      energy: {
-        lastCycle: "2296.11",
-        threshold: 2.7,
-        // prettier-ignore
-        readings: [
-          0.8, 1.1, 1.4, 1.2, 0.9, 1.3, 1.6, 1.2, 1.0, 1.5, 1.3, 0.9,
-          1.2, 1.7, 1.4, 1.1, 1.5, 1.9, 1.3, 1.0, 1.6, 1.4, 1.2, 1.8,
-          1.3, 1.0, 1.7, 2.1, 1.5, 1.2, 1.6, 1.4, 1.1, 1.9, 2.2, 1.6,
-          1.2, 1.8, 1.5, 1.3, 2.0, 2.8, 1.9, 1.4, 1.1, 1.7, 2.1, 1.5,
-          1.3, 1.9, 1.6, 1.2, 2.2, 1.8, 1.4, 1.0, 1.9, 2.3, 1.7, 1.3,
-          1.6, 2.1, 1.8, 1.2, 2.4, 2.0, 1.5, 1.1, 2.2, 1.9, 2.5, 1.6,
-          1.0, 2.4, 2.0, 2.3, 1.9, 1.1, 2.3, 2.8, 1.5, 1.0, 2.4, 2.0,
-          2.3, 1.8, 1.1, 2.3, 2.0, 1.5, 2.6, 2.8, 3.4, 1.1, 2.4, 1.9,
-        ],
-        events: [{ cycle: "2296.08", title: "Beacon surge" }],
-      },
-    },
-    discovery: { cycle: "2294.07", explorer: "Explorer Okafor" },
-    overview: {
-      title: "An ocean that remembers.",
-      facts: [
-        {
-          title: "Living beacon",
-          description: "Its archive answers the NX-0001 pulse with a 41-second echo.",
-        },
-        {
-          title: "Tidal memory",
-          description: "Ocean currents repeat the same pattern every 412 days.",
-        },
-        {
-          title: "Flooded archives",
-          description: "Thirty-one Aether structures mapped below 2 km depth.",
-        },
-      ],
-    },
-    relatedIds: ["thalassa-4", "ilos", "halo-of-sirel", "lyra-vane"],
-    history: [
-      {
-        cycle: "2293.02",
-        title: "Point source detected",
-        description: "Signal route ends at a G2 star.",
-      },
-      {
-        cycle: "2294.07",
-        title: "First direct image",
-        description: "Ocean world confirmed in habitable zone.",
-      },
-      {
-        cycle: "2295.03",
-        title: "Atmosphere sampled",
-        description: "N₂/O₂ ratio within assisted-breathing range.",
-      },
-    ],
+const { planets: texts, catalog, earth } = content;
+
+/** Africa and Antarctica, in the order of the callouts. */
+const calloutPlaces = [
+  { latitude: 8, longitude: 20 },
+  { latitude: -76, longitude: 45 },
+] as const;
+
+const earthDetail: PlanetDetail = {
+  tags: [...earth.chips],
+  subtitle: earth.subtitle,
+  facts: readFacts(earth.meta),
+  callouts: readFacts(earth.callouts).map((fact, index) => ({
+    ...fact,
+    ...(calloutPlaces[index] ?? calloutPlaces[0]),
+  })),
+  overview: {
+    title: earth.overview.title,
+    facts: earth.overview.facts.map(([title, description]) => ({ title, description })),
   },
-  {
-    kind: "planet",
-    id: "thalassa-4",
-    name: "Thalassa-4",
-    galaxyId: "aetherion",
-    systemId: "lyra-vane",
-    designation: "Lyra-Vane IV",
-    classification: "Ice giant",
-    summary: "Deep cobalt storms, supersonic winds and a frozen core.",
-    status: "explored",
-    discovery: { cycle: "2294.08" },
-    habitable: false,
-    hasRings: false,
-    coordinates: { sector: "AE-04", ra: "21h 15m" },
-    metrics: { diameterKm: 18420, temperatureC: { mean: -48 } },
-    atmosphere: {
-      gases: [
-        { name: "Nitrogen", formula: "N₂" },
-        { name: "Methane", formula: "CH₄" },
-        { name: "Water vapour", formula: "H₂O" },
-      ],
-    },
-    relatedIds: ["aetherion-prime", "halcyon", "lyra-vane"],
-    history: [],
+  metrics: earth.metrics.map((metric) => ({ ...metric })),
+  atmosphere: {
+    pressureBar: earth.atmosphere.pressureBar,
+    gases: earth.atmosphere.parts.map(([name, formula, percent]) => ({ name, formula, percent })),
   },
-  {
-    kind: "planet",
-    id: "cinder-reach",
-    name: "Cinder Reach",
-    galaxyId: "umbra",
-    classification: "Volcanic iron world",
-    summary: "Molten fissures glow through iron-vapour skies.",
-    status: "restricted",
-    discovery: { cycle: "2295.19" },
-    habitable: false,
-    hasRings: false,
-    coordinates: { sector: "UM-02", ra: "10h 44m" },
-    metrics: {},
-    relatedIds: ["the-hollow-eye", "umbra"],
-    history: [],
+  coverage: earth.surface.map(([name, percent]) => ({ name, percent })),
+  temperature: earth.temperatureByLatitude,
+  carbonDioxide: {
+    ...earth.co2,
+    series: earth.co2.series.map(([year, value]) => ({ year, value })),
   },
-  {
+  neighbours: earth.neighbours.map(([role, name, note, image], index) => ({
+    role,
+    name,
+    note,
+    image,
+    id: (["quyosh-tizimi", "mars", "oy", "hubble-teleskopi"] as const)[index] ?? "",
+  })),
+};
+
+const relations: Readonly<Record<string, string[]>> = {
+  merkuriy: ["venera", "quyosh-tizimi"],
+  venera: ["yer", "merkuriy", "quyosh-tizimi"],
+  yer: ["oy", "mars", "venera", "quyosh-tizimi"],
+  mars: ["yer", "yupiter", "quyosh-tizimi"],
+  yupiter: ["saturn", "voyager-1", "quyosh-tizimi"],
+  saturn: ["yupiter", "uran", "voyager-1", "quyosh-tizimi"],
+  uran: ["neptun", "saturn", "quyosh-tizimi"],
+  neptun: ["uran", "voyager-1", "quyosh-tizimi"],
+};
+
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const planets: readonly Planet[] = texts.map(({ name, image, type, ...figures }) => {
+  const { id, didYouKnow, distanceFromSunMlnKm } = figures;
+  const record = catalog.find((entry) => entry.id === id);
+  const isEarth = id === "yer";
+  return {
+    ...figures,
     kind: "planet",
-    id: "seraph-9",
-    name: "Seraph-9",
-    galaxyId: "veloris",
-    classification: "Cloud-veiled world",
-    summary: "Sulphuric cloud decks swirl in slow violet bands.",
-    status: "partial",
-    discovery: { cycle: "2296.04" },
-    habitable: false,
-    hasRings: false,
-    coordinates: { sector: "VL-12", ra: "04h 38m" },
-    metrics: {},
-    relatedIds: ["wheel-of-oran", "veloris"],
-    history: [],
-  },
-  {
-    kind: "planet",
-    id: "halcyon",
-    name: "Halcyon",
-    galaxyId: "aetherion",
-    systemId: "lyra-vane",
-    designation: "Lyra-Vane VI",
-    classification: "Ringed giant",
-    summary: "A ringed giant that backlights the outer orbits of Lyra-Vane.",
-    status: "explored",
-    discovery: { cycle: "2294.09" },
-    habitable: false,
-    hasRings: true,
-    coordinates: { sector: "AE-04" },
-    metrics: {},
-    relatedIds: ["thalassa-4", "lyra-vane"],
-    history: [],
-  },
-];
+    name,
+    image,
+    aliases: readAliases(id),
+    galaxyId: "somon-yoli",
+    systemId: "quyosh-tizimi",
+    classification: type,
+    summary: record?.text ?? capitalise(didYouKnow),
+    description: isEarth ? earth.overview.text : capitalise(didYouKnow),
+    // Probes have reached every planet of the Solar System.
+    status: readStatus(record?.status ?? messages.statuses.visited),
+    location:
+      record?.location ??
+      messages.objects.fromSun(`${formatCompact(distanceFromSunMlnKm * 1e6)} km`),
+    sunDistanceKm: distanceFromSunMlnKm * 1e6,
+    relatedIds: relations[id] ?? [],
+    detail: isEarth ? earthDetail : undefined,
+    history: isEarth
+      ? earth.history.map(({ year, title, text }) => ({ date: year, title, description: text }))
+      : [],
+  };
+});

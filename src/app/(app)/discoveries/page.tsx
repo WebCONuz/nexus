@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import { explorer, ExplorerName, getUnlockedAchievements } from "@/entities/explorer";
 import { AchievementGrid, Collection, ExplorerOverview, MissionLog } from "@/features/discoveries";
+import { messages } from "@/shared/i18n";
 import { SectionHeader } from "@/shared/ui";
 
-export const metadata: Metadata = {
-  title: "Discoveries",
-  description: "Your saved objects, mission log and achievements.",
-};
+const texts = messages.discoveries;
+
+export const metadata: Metadata = { title: texts.name, description: texts.lead };
 
 export default function DiscoveriesPage() {
   return (
     <div className="page-container space-y-24 pt-32 pb-20">
       <header>
-        <p className="type-overline text-ink-secondary">
-          My Discoveries · <ExplorerName />
-        </p>
-        <h1 className="mt-4 type-h1">Your corner of the universe.</h1>
+        <p className="type-overline text-ink-secondary">{texts.overline}</p>
+        <h1 className="mt-4 type-h1">{texts.name}</h1>
+        <p className="mt-4 max-w-160 text-ink-secondary type-body-m">{texts.lead}</p>
       </header>
       <ExplorerOverview />
       <Collection />
@@ -24,8 +22,8 @@ export default function DiscoveriesPage() {
           <SectionHeader
             id="mission-log-title"
             index="02"
-            overline="Mission log"
-            title="Chronological activity"
+            overline={texts.log.overline}
+            title={texts.log.title}
           />
           <div className="mt-8">
             <MissionLog />
@@ -35,11 +33,11 @@ export default function DiscoveriesPage() {
           <SectionHeader
             id="achievements-title"
             index="03"
-            overline="Achievements"
-            title={`${getUnlockedAchievements().length} of ${explorer.achievementTotal} unlocked`}
+            overline={texts.achievements.overline}
+            title={texts.achievements.title}
           />
           <div className="mt-8">
-            <AchievementGrid achievements={explorer.achievements.slice(0, 5)} />
+            <AchievementGrid />
           </div>
         </section>
       </div>

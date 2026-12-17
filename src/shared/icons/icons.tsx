@@ -119,3 +119,8 @@ export const ClockIcon = createIcon("ClockIcon", [
 export const ListIcon = createIcon("ListIcon", [
   "M7.99 6H19.99M7.99 12H19.99M7.99 18H19.99M4.01 6H4.01M4.01 12H4.01M4.01 18H4.01",
 ]);
+
+export const NebulaIcon = createIcon("NebulaIcon", [
+  "M7 17C4.8 17 3 15.3 3 13.2C3 11.3 4.4 9.8 6.3 9.5C6.9 7 9.1 5.2 11.8 5.2C14.6 5.2 16.9 7.2 17.4 9.9C19.4 10 21 11.6 21 13.5C21 15.4 19.4 17 17.4 17H7Z",
+  "M9 20H9.01M14 20H14.01M12 11V14M10.5 12.5H13.5",
+]);

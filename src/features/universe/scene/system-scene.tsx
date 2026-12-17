@@ -4,7 +4,9 @@ import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef, useState } from "react";
 import type { Group } from "three";
+import { getMoonsByPlanet } from "@/entities/deep-sky";
 import {
+  getMoonCount,
   getMoonOffset,
   getStarColour,
   getWorldOffset,
@@ -15,12 +17,18 @@ import {
   type World,
   type WorldLook,
 } from "@/entities/star-system";
+import { getPlanetLook } from "@/entities/planet";
 import { planetTextures } from "@/shared/config/assets";
+import { messages } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
+import { formatLength } from "@/shared/lib/units";
+import { formatNumber } from "@/shared/lib/format";
 import { OrbitPath, PaintedWorld, PlanetSphere, Star } from "@/shared/three";
 import type { Focus } from "../model/focus";
 import { getSystemPosition, type Point } from "../model/layout";
 import { Reticle } from "./reticle";
+
+const texts = messages.universe;
 
 interface SystemSceneProps {
   system: StarSystem;
@@ -51,7 +59,11 @@ export function SystemScene({ system, active, ...shared }: SystemSceneProps) {
 
   return (
     <group ref={group} position={[...star]} scale={0.0001}>
-      <Star radius={STAR_RADIUS} colour={getStarColour(system)} />
+      <Star
+        radius={STAR_RADIUS}
+        colour={getStarColour(system)}
+        texture={system.id === "quyosh-tizimi" ? planetTextures.quyosh.albedo : undefined}
+      />
       <pointLight intensity={3.2} decay={0} />
       <ambientLight intensity={0.05} />
       {worlds.map((world) => (
@@ -66,7 +78,6 @@ export function SystemScene({ system, active, ...shared }: SystemSceneProps) {
             {...shared}
             world={world}
             star={star}
-            systemName={system.name}
             labelled={active && shared.labelled}
             selected={world.index === selected}
           />
@@ -90,7 +101,6 @@ const CLICK_TOLERANCE = 6;
 interface MovingWorldProps {
   world: World;
   star: Point;
-  systemName: string;
   focus: Focus;
   labelled: boolean;
   selected: boolean;
@@ -101,7 +111,6 @@ interface MovingWorldProps {
 function MovingWorld({
   world,
   star,
-  systemName,
   focus,
   labelled,
   selected,
@@ -109,17 +118,18 @@ function MovingWorld({
   onSelect,
 }: MovingWorldProps) {
   const body = useRef<Group>(null);
-  const moon = useRef<Group>(null);
+  const moons = useRef<Group>(null);
   const [hovered, setHovered] = useState(false);
   const { planetId, look } = world;
-  // The only world with survey textures and a charted moon.
-  const isPrime = planetId === "aetherion-prime";
   const planet = selected && focus.object.kind === "planet" ? focus.object : undefined;
-  const onMoon = selected && !planet;
+  /** The moon with a record of its own is the first one. */
+  const [charted] = planetId ? getMoonsByPlanet(planetId) : [];
 
   useFrame(({ clock }) => {
     body.current?.position.set(...getWorldOffset(world, clock.elapsedTime));
-    moon.current?.position.set(...getMoonOffset(clock.elapsedTime));
+    moons.current?.children.forEach((moon, order) =>
+      moon.position.set(...getMoonOffset(clock.elapsedTime, order)),
+    );
   });
 
   const painted = (
@@ -136,15 +146,12 @@ function MovingWorld({
         onPointerOver={() => setHovered(planetId !== undefined)}
         onPointerOut={() => setHovered(false)}
       >
-        {isPrime ? (
+        {planetId ? (
           <Suspense fallback={painted}>
-            <PlanetSphere
-              textures={planetTextures["aetherion-prime"]}
-              atmosphere={{ colour: "--nx-aetherion-300", intensity: 0.6 }}
-              lightPosition={star}
+            <TexturedWorld
+              planetId={planetId}
+              star={star}
               radius={look.radius}
-              // Axial tilt of 18°, as on the planet page.
-              rotation={[0.12, Math.PI, -0.314]}
               rotationSpeed={rotationSpeed}
             />
           </Suspense>
@@ -153,29 +160,57 @@ function MovingWorld({
         )}
       </group>
 
-      {isPrime && (
-        <group ref={moon}>
-          <PaintedWorld look={moonLook} seed={9} star={star} rotationSpeed={0} />
-          {planet && labelled && <WorldLabel name="Ilos · Moon" id="ilos" onSelect={onSelect} />}
-          {onMoon && <Reticle radius={MOON_RADIUS} tag="Locked · Ilos" />}
-        </group>
-      )}
+      <group ref={moons}>
+        {Array.from({ length: getMoonCount(world) }, (_, order) => (
+          <group key={order}>
+            <PaintedWorld look={moonLook} seed={9 + order} star={star} rotationSpeed={0} />
+            {charted && order === 0 && planet && labelled && (
+              <WorldLabel name={charted.name} id={charted.id} onSelect={onSelect} />
+            )}
+            {charted && order === 0 && focus.object.id === charted.id && (
+              <Reticle radius={MOON_RADIUS} tag={texts.locked(charted.name)} />
+            )}
+          </group>
+        ))}
+      </group>
       {world.name && !selected && (labelled || hovered) && (
         <WorldLabel name={world.name} id={planetId} highlighted={hovered} onSelect={onSelect} />
       )}
       {planet && (
         <Reticle
           radius={look.radius * (look.rings ? 1.7 : 1)}
-          tag={`Locked · ${[systemName, world.numeral].filter(Boolean).join(" ")}`}
+          tag={texts.locked(planet.name)}
           readout={[
-            planet.metrics.orbitAu && `Orbit ${planet.metrics.orbitAu} AU`,
-            planet.metrics.orbitalPeriodDays && `Period ${planet.metrics.orbitalPeriodDays} d`,
-          ]
-            .filter(Boolean)
-            .join("   ")}
+            texts.orbit(formatLength(planet.distanceFromSunMlnKm * 1e6)),
+            texts.period(formatNumber(planet.yearDays)),
+          ].join("   ")}
         />
       )}
     </group>
+  );
+}
+
+interface TexturedWorldProps {
+  planetId: string;
+  star: Point;
+  radius: number;
+  rotationSpeed: number;
+}
+
+/** The same sphere as on the planet's own page. */
+function TexturedWorld({ planetId, star, radius, rotationSpeed }: TexturedWorldProps) {
+  const { textures, atmosphere, rotation, cloudiness, relief } = getPlanetLook(planetId);
+  return (
+    <PlanetSphere
+      textures={textures}
+      cloudiness={cloudiness}
+      relief={relief}
+      atmosphere={atmosphere}
+      lightPosition={star}
+      radius={radius}
+      rotation={[...rotation]}
+      rotationSpeed={rotationSpeed}
+    />
   );
 }
 

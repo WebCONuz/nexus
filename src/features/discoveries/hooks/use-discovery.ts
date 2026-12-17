@@ -2,9 +2,12 @@
 
 import type { CatalogObject } from "@/entities/catalog";
 import { routes } from "@/shared/config/routes";
+import { messages } from "@/shared/i18n";
 import { BookmarkIcon, HeartIcon } from "@/shared/icons";
 import { toast } from "@/shared/ui";
 import { useDiscoveriesStore } from "../model/store";
+
+const texts = messages.discoveries;
 
 /** Saved and favourite state of one object, with actions that confirm through a toast. */
 export function useDiscovery({ id, name }: Pick<CatalogObject, "id" | "name">) {
@@ -19,15 +22,15 @@ export function useDiscovery({ id, name }: Pick<CatalogObject, "id" | "name">) {
     toggleSaved: () => {
       const added = toggleSaved(id);
       toast({
-        title: added ? `${name} added to Discoveries` : `${name} removed from Discoveries`,
+        title: added ? texts.toasts.added(name) : texts.toasts.removed(name),
         icon: BookmarkIcon,
-        action: added ? { label: "View", href: routes.discoveries } : undefined,
+        action: added ? { label: texts.view, href: routes.discoveries } : undefined,
       });
     },
     toggleFavourite: () => {
       const added = toggleFavourite(id);
       toast({
-        title: added ? `${name} added to favourites` : `${name} removed from favourites`,
+        title: added ? texts.toasts.favourite(name) : texts.toasts.unfavourite(name),
         icon: HeartIcon,
       });
     },

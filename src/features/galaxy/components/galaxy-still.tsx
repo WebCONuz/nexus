@@ -1,12 +1,13 @@
 import Image from "next/image";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { getArtwork, type GalaxyId } from "@/entities/core";
+import { getGalaxy } from "@/entities/galaxy";
 
 /** The photographed galaxy behind the hero. Also what ships in the HTML and the LCP candidate. */
-export function GalaxyStill({ galaxyId }: { galaxyId: string }) {
+export function GalaxyStill({ galaxyId }: { galaxyId: GalaxyId }) {
   return (
     <div className="absolute inset-y-0 right-0 w-full mask-radial-from-20% mask-radial-to-75% md:w-4/5">
       <Image
-        src={getEntityArtwork(galaxyId).src}
+        src={getArtwork(getGalaxy(galaxyId)).src}
         alt=""
         fill
         preload

@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { getObjectById, hasOwnPage, type CatalogObject } from "@/entities/catalog";
 import { CatalogCard } from "@/features/discoveries";
 import { changeAddress, useAddressSearch, useIsMobile } from "@/shared/hooks";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { PlusIcon, SearchIcon } from "@/shared/icons";
 import { Button, EmptyState, Pagination } from "@/shared/ui";
 import { CatalogFilters } from "./components/catalog-filters";
@@ -19,6 +21,8 @@ import {
   queryCatalog,
   type ExploreQuery,
 } from "./model/query";
+
+const texts = messages.explore;
 
 /** The catalogue. Everything the visitor chose is in the URL, so it can be shared. */
 export function ExploreCatalog() {
@@ -53,7 +57,7 @@ export function ExploreCatalog() {
       <div ref={list} className="scroll-mt-28">
         <div className="mt-8 flex min-h-6 items-center gap-4">
           <p role="status" className="text-ink-secondary type-body-s">
-            Showing {visible.length} of {results.length} objects
+            {texts.count(visible.length, results.length)}
           </p>
           {isFiltered(query) && results.length > 0 && (
             <button
@@ -61,7 +65,7 @@ export function ExploreCatalog() {
               onClick={clear}
               className="rounded-sm text-ink-muted underline-offset-4 transition-colors duration-fast type-body-s hover:text-ink hover:underline"
             >
-              Clear filters
+              {texts.clear}
             </button>
           )}
         </div>
@@ -69,11 +73,11 @@ export function ExploreCatalog() {
         {visible.length === 0 ? (
           <EmptyState
             icon={SearchIcon}
-            title={query.q ? `No signal for “${query.q}”` : "No objects match"}
-            description="Nothing in the archive matches. Try a coordinate like AE-04, or widen your filters."
+            title={query.q ? texts.empty.title(query.q) : texts.empty.titleFilters}
+            description={query.q ? content.exploreHeader.empty.text : texts.empty.textFilters}
             actions={
               <Button variant="glass" onClick={clear}>
-                Clear filters
+                {content.exploreHeader.empty.cta}
               </Button>
             }
           />
@@ -103,7 +107,7 @@ export function ExploreCatalog() {
             update({ page: page + 1 }, { replace: true });
           }}
         >
-          Load {Math.min(PAGE_SIZE, results.length - visible.length)} more
+          {texts.loadMore(Math.min(PAGE_SIZE, results.length - visible.length))}
         </Button>
       )}
       {pageCount > 1 && !isMobile && (

@@ -1,18 +1,11 @@
 import Image from "next/image";
-import { statusLabels } from "@/entities/core";
-import { galaxies, type Galaxy } from "@/entities/galaxy";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { getArtwork, statusTones } from "@/entities/core";
+import { galaxies } from "@/entities/galaxy";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { GlowDot } from "@/shared/ui";
 import type { MapGalaxyId } from "../model/galaxy-map";
-
-function describe(galaxy: Galaxy): string {
-  const status = statusLabels[galaxy.status];
-  if (galaxy.clearance) return `${status} · clearance ${galaxy.clearance}`;
-  if (galaxy.status === "uncharted") return `${status} · ${galaxy.exploredPercent}% telemetry`;
-  return `${status} · ${galaxy.exploredPercent}%`;
-}
 
 interface GalaxySwitcherProps {
   selected: MapGalaxyId;
@@ -21,7 +14,10 @@ interface GalaxySwitcherProps {
 
 export function GalaxySwitcher({ selected, onSelect }: GalaxySwitcherProps) {
   return (
-    <ul aria-label="Galaxies" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+    <ul
+      aria-label={messages.landing.map.switcher}
+      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1"
+    >
       {galaxies.map((galaxy) => {
         const active = galaxy.galaxyId === selected;
         return (
@@ -38,7 +34,7 @@ export function GalaxySwitcher({ selected, onSelect }: GalaxySwitcherProps) {
               )}
             >
               <Image
-                src={getEntityArtwork(galaxy.id).src}
+                src={getArtwork(galaxy).src}
                 alt=""
                 width={104}
                 height={104}
@@ -47,8 +43,8 @@ export function GalaxySwitcher({ selected, onSelect }: GalaxySwitcherProps) {
               <span className="min-w-0 flex-1">
                 <span className="block type-data-s text-ink uppercase">{galaxy.name}</span>
                 <span className="mt-1 flex items-center gap-2 text-ink-secondary type-body-s">
-                  <GlowDot tone={galaxy.status} />
-                  {describe(galaxy)}
+                  <GlowDot tone={statusTones[galaxy.status]} />
+                  {galaxy.survey}
                 </span>
               </span>
               <ArrowRightIcon

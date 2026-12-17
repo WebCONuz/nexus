@@ -6,8 +6,6 @@ import type { Transition } from "motion/react";
  */
 export const durations = { fast: 0.15, base: 0.25, slow: 0.45, camera: 1.4 } as const;
 export const stagger = 0.08;
-/** The NX-0001 pulse. */
-export const signalPeriod = 41;
 
 type Bezier = [number, number, number, number];
 export const easings = {

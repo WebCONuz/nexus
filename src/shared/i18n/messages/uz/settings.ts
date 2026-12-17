@@ -1,0 +1,66 @@
+export const settings = {
+  name: "Sozlamalar",
+  lead: "Til, birliklar, grafika sifati, harakat, tovush va kamera sozlamalari.",
+  title: "Asbobingizni sozlang.",
+  saved: "Oʻzgarishlar darhol qoʻllanadi va shu qurilmada saqlanadi.",
+  restored: "Sozlamalar standart holatga qaytarildi",
+  all: "Barcha sozlamalar",
+  quick: "Tezkor sozlamalar",
+  intros: {
+    general: "Til va masofa birliklari.",
+    display: "3D sahnalar sifati.",
+    animation: "Kamera va interfeys qanchalik harakatlanadi.",
+    sound: "Fon ohangi va interfeys tovushlari.",
+    camera: "Sayyora, tizim va koinotni sudrab aylantirish.",
+    hud: "Obyekt nomlari va koinot ustidagi panellar.",
+  },
+  language: { title: "Til", hint: "Hozircha sayt faqat oʻzbek tilida." },
+  units: {
+    title: "Masofa birligi",
+    hint: "Yulduz va galaktikalargacha boʻlgan masofalar shu birlikda koʻrsatiladi.",
+  },
+  labelMode: {
+    title: "Obyekt nomlari",
+    hint: "Koinotda obyekt nomi qachon koʻrinadi.",
+    options: { off: "Yoʻq", hover: "Ustiga borganda", always: "Doim" },
+  },
+  hudOpacity: { title: "Panellar zichligi", hint: "Koinot ustidagi panellar qanchalik zich." },
+  renderQuality: {
+    title: "Tasvir sifati",
+    hint: "Yuqori darajalarda detal, aniqlik va yorugʻlik jilosi ortadi.",
+    options: { low: "Past", medium: "Oʻrta", high: "Yuqori", ultra: "Ultra" },
+  },
+  starCount: { title: "Yulduzlar soni", hint: "Fonda chiziladigan yulduzlar soni." },
+  dragSpeed: { title: "Sudrash tezligi", hint: "Bir xil harakatda koʻrinish qanchalik buriladi." },
+  invertDrag: { title: "Teskari sudrash", hint: "Obyektni emas, kamerani harakatlantiradi." },
+  motionLevel: {
+    title: "Harakat darajasi",
+    hint: "Kinematik parvozlar, parallaks va mayda effektlar.",
+    options: { minimal: "Minimal", balanced: "Oʻrtacha", cinematic: "Kino" },
+  },
+  followSystemMotion: {
+    title: "Tizim sozlamasiga ergashish",
+    hint: "Qurilmada animatsiya kamaytirilgan boʻlsa, sayt ham shunga amal qiladi.",
+  },
+  reduceMotion: {
+    title: "Harakatni kamaytirish",
+    hint: "Kamera parvozlari oʻrniga silliq almashinuv, avtomatik aylanish toʻxtaydi.",
+  },
+  masterVolume: { title: "Umumiy balandlik" },
+  ambientSound: {
+    title: "Fon ohangi",
+    hint: "Qaysi galaktikada ekaningizga qarab oʻzgaradigan past ohang.",
+  },
+  interfaceSounds: {
+    title: "Interfeys tovushlari",
+    hint: "Tanlash va saqlashda yengil chertki.",
+  },
+  preview: {
+    name: "Jonli koʻrinish",
+    drag: "Kamerani sinash uchun sayyorani sudrang.",
+    still: "Harakat kamaytirilgan, shuning uchun koʻrinish harakatsiz.",
+    distance: "Sgr A*gacha",
+    temperature: "Harorat",
+    stars: "Yulduzlar",
+  },
+};

@@ -3,10 +3,10 @@ import type { GalaxyId } from "@/entities/core";
 
 /** Root of the drone in hertz. The less is known about a galaxy, the lower it sounds. */
 const galaxyTones: Record<GalaxyId, number> = {
-  aetherion: 65.41,
-  veloris: 58.27,
-  umbra: 43.65,
-  unknown: 38.89,
+  "somon-yoli": 65.41,
+  andromeda: 58.27,
+  "messier-87": 43.65,
+  "uzoq-koinot": 38.89,
 };
 export const HOME_TONE = 55;
 
@@ -14,5 +14,5 @@ export const HOME_TONE = 55;
 export function getTone(pathname: string, params: URLSearchParams): number {
   const id = params.get("focus") ?? params.get("object") ?? pathname.split("/")[2];
   const object = id ? getObjectById(id) : undefined;
-  return object ? galaxyTones[object.galaxyId] : HOME_TONE;
+  return object?.galaxyId ? galaxyTones[object.galaxyId] : HOME_TONE;
 }

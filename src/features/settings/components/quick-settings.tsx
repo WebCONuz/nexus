@@ -1,28 +1,32 @@
 "use client";
 
 import { routes } from "@/shared/config/routes";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon } from "@/shared/icons";
 import { ButtonLink } from "@/shared/ui";
-import { useTranslation } from "../model/selectors";
+import { getOptions } from "../model/options";
 import { ChoiceRow, ToggleRow } from "./rows";
-import { languageOptions, useOptions } from "./use-options";
+
+const texts = messages.settings;
 
 /** The settings most likely to change between two visits. */
 export function QuickSettings() {
-  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-line-subtle bg-surface px-6 pb-6">
       <div className="divide-y divide-line-subtle">
-        <ChoiceRow setting="language" options={languageOptions} title="Language" />
-        <ChoiceRow setting="units" options={useOptions("units")} title="Units" />
+        <ChoiceRow setting="units" options={getOptions("units")} title={texts.units.title} />
         <ChoiceRow
           setting="renderQuality"
-          options={useOptions("renderQuality")}
-          title="Render quality"
+          options={getOptions("renderQuality")}
+          title={texts.renderQuality.title}
         />
-        <ChoiceRow setting="motionLevel" options={useOptions("motionLevel")} title="Motion level" />
-        <ToggleRow setting="ambientSound" title="Ambient soundscape" />
-        <ToggleRow setting="interfaceSounds" title="Interface sounds" />
+        <ChoiceRow
+          setting="motionLevel"
+          options={getOptions("motionLevel")}
+          title={texts.motionLevel.title}
+        />
+        <ToggleRow setting="ambientSound" title={texts.ambientSound.title} />
+        <ToggleRow setting="interfaceSounds" title={texts.interfaceSounds.title} />
       </div>
       <ButtonLink
         href={routes.settings}
@@ -32,7 +36,7 @@ export function QuickSettings() {
         fullWidth
         className="mt-3"
       >
-        {t("All settings")}
+        {texts.all}
       </ButtonLink>
     </div>
   );

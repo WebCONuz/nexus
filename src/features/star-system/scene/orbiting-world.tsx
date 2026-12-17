@@ -4,9 +4,9 @@ import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useRef, useState } from "react";
 import type { Group } from "three";
-import { getMoonsByPlanet } from "@/entities/moon";
 import { getPlanetLook } from "@/entities/planet";
 import {
+  getMoonCount,
   getMoonOffset,
   getWorldOffset,
   MOON_RADIUS,
@@ -50,13 +50,15 @@ export function OrbitingWorld({
   onSelect,
 }: OrbitingWorldProps) {
   const body = useRef<Group>(null);
-  const moon = useRef<Group>(null);
+  const moons = useRef<Group>(null);
   const [hovered, setHovered] = useState(false);
   const { index, name, planetId, look } = world;
 
   useFrame(() => {
     body.current?.position.set(...getWorldOffset(world, clock.now()));
-    moon.current?.position.set(...getMoonOffset(clock.now()));
+    moons.current?.children.forEach((moon, order) =>
+      moon.position.set(...getMoonOffset(clock.now(), order)),
+    );
   });
 
   const painted = (
@@ -66,16 +68,18 @@ export function OrbitingWorld({
     <group ref={body} scale={WORLD_SCALE}>
       {planetId ? (
         <Suspense fallback={painted}>
-          <SurveyedWorld planetId={planetId} radius={look.radius} rotationSpeed={rotationSpeed} />
+          <TexturedWorld planetId={planetId} radius={look.radius} rotationSpeed={rotationSpeed} />
         </Suspense>
       ) : (
         painted
       )}
-      {planetId && getMoonsByPlanet(planetId).length > 0 && (
-        <group ref={moon}>
-          <PaintedWorld look={moonLook} seed={9} star={STAR} rotationSpeed={0} />
-        </group>
-      )}
+      <group ref={moons}>
+        {Array.from({ length: getMoonCount(world) }, (_, order) => (
+          <group key={order}>
+            <PaintedWorld look={moonLook} seed={9 + order} star={STAR} rotationSpeed={0} />
+          </group>
+        ))}
+      </group>
       {name && (
         // Invisible target, so small worlds can be clicked too.
         <mesh
@@ -118,19 +122,20 @@ export function OrbitingWorld({
   );
 }
 
-interface SurveyedWorldProps {
+interface TexturedWorldProps {
   planetId: string;
   radius: number;
   rotationSpeed: number;
 }
 
 /** The same sphere as on the planet's own page. */
-function SurveyedWorld({ planetId, radius, rotationSpeed }: SurveyedWorldProps) {
-  const { textures, atmosphere, rotation, cloudiness } = getPlanetLook(planetId);
+function TexturedWorld({ planetId, radius, rotationSpeed }: TexturedWorldProps) {
+  const { textures, atmosphere, rotation, cloudiness, relief } = getPlanetLook(planetId);
   return (
     <PlanetSphere
       textures={textures}
       cloudiness={cloudiness}
+      relief={relief}
       atmosphere={atmosphere}
       lightPosition={STAR}
       radius={radius}

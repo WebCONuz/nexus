@@ -1,26 +1,51 @@
-import { anomalies } from "@/entities/anomaly";
-import { artifacts } from "@/entities/artifact";
-import type { CatalogObject } from "@/entities/catalog";
-import { galaxies } from "@/entities/galaxy";
+import { getObjectById } from "@/entities/catalog";
+import { galaxies, getGalaxy, type PlaceCategory } from "@/entities/galaxy";
 import { starSystems } from "@/entities/star-system";
 import type { Layer } from "./focus";
-import { getMarkerPosition, getSitePosition, regions, type Point } from "./layout";
+import { getSitePosition, HOME_GALAXY, regions, type Point } from "./layout";
 
 export interface MapMarker {
-  object: CatalogObject;
+  id: string;
+  name: string;
+  /** Distance, or what kind of object it is. */
+  note: string;
+  category: PlaceCategory;
   position: Point;
+  /** False when the map can only name the object: there is no record to open. */
+  known: boolean;
 }
 
-const place = (object: CatalogObject): MapMarker => ({
-  object,
-  position: getSitePosition(object.id) ?? regions[object.galaxyId].position,
-});
+const getPosition = (id: string): Point => {
+  const position = getSitePosition(id);
+  if (!position) throw new Error(`No place on the map for "${id}"`);
+  return position;
+};
 
 const markers: Record<Layer, readonly MapMarker[]> = {
-  galaxies: galaxies.map(place),
-  systems: starSystems.map((object) => ({ object, position: getMarkerPosition(object.id) })),
-  anomalies: anomalies.map(place),
-  artifacts: artifacts.map(place),
+  galaxies: galaxies.map(({ id, galaxyId, name, survey }) => ({
+    id,
+    name,
+    note: survey,
+    category: "galaxy",
+    position: regions[galaxyId].position,
+    known: true,
+  })),
+  places: getGalaxy(HOME_GALAXY).places.map(({ id, name, note, category }) => ({
+    id,
+    name,
+    note,
+    category,
+    position: getPosition(id),
+    known: getObjectById(id) !== undefined,
+  })),
+  systems: starSystems.map(({ id, name, tag }) => ({
+    id,
+    name,
+    note: tag,
+    category: "star-system",
+    position: getPosition(id),
+    known: true,
+  })),
 };
 
 export const getMarkers = (layer: Layer) => markers[layer];

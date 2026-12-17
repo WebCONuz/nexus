@@ -82,20 +82,20 @@ export function Gallery() {
 
   const card = {
     href: "#",
-    title: "Aetherion Prime",
-    description: "Storm-veiled ocean world above the first Aether archive.",
-    category: "Planet",
+    title: "Yer",
+    description: "Quyoshdan uchinchi sayyora va hayot borligi maʼlum boʻlgan yagona joy.",
+    category: "Sayyora",
     categoryIcon: <PlanetIcon size={12} />,
-    classification: "Aetherion · Cloud-ocean super-terran",
-    coordinates: "AE-04 · 21h 14m",
-    status: { tone: "explored", label: "Explored" },
+    classification: "Somon yoʻli · Quyosh tizimi",
+    coordinates: "1 a.b.",
+    status: { tone: "explored", label: "Oʻrganilgan" },
     artwork: getAsset("hero2"),
     favourite: { active: favourite, onToggle: () => setFavourite(!favourite) },
   } as const;
   const overlayProps = (name: NonNullable<typeof overlay>) => ({
     open: overlay === name,
     onOpenChange: (open: boolean) => setOverlay(open ? name : null),
-    title: "Aetherion Prime",
+    title: "Yer",
   });
 
   return (
@@ -106,7 +106,7 @@ export function Gallery() {
         <div className="w-full space-y-4">
           {typeStyles.map((style) => (
             <p key={style} className={style}>
-              {style.replace("type-", "")} — Beyond the Known Universe
+              {style.replace("type-", "")} — Oʻrganilgan koinot: 4 ʻOumuamua, maʼlumot
             </p>
           ))}
         </div>
@@ -155,7 +155,7 @@ export function Gallery() {
             {tone}
           </StatusTag>
         ))}
-        <MetaPill tone="explored" label="System status" value="Signal NX-0001 · Locked" />
+        <MetaPill tone="explored" label="System status" value="Voyager 1 · 1 yorugʻlik kuni" />
       </Group>
 
       <Group title="Controls">
@@ -185,7 +185,7 @@ export function Gallery() {
           valueText={`${volume}%`}
           className="w-60"
         />
-        <Tooltip title="Hollowmere" detail="Uncharted · 0 surveys">
+        <Tooltip title="Triton" detail="Voyager 2 · 1989">
           <Button variant="glass" size="sm">
             Hover for tooltip
           </Button>
@@ -227,15 +227,15 @@ export function Gallery() {
           variant="glass"
           onClick={() =>
             toast({
-              title: "Aetherion Prime added to Discoveries",
-              description: "Mission Log updated",
+              title: "Yer kashfiyotlarimga qoʻshildi",
+              description: "Jurnalga yozildi",
               action: { label: "View", href: "/discoveries" },
             })
           }
         >
           Toast
         </Button>
-        <Modal {...overlayProps("modal")} description="Cloud-ocean super-terran.">
+        <Modal {...overlayProps("modal")} description="Toshli sayyora.">
           <p className="p-6 type-body-m">Modal content</p>
         </Modal>
         <Drawer {...overlayProps("drawer")} footer={<Button fullWidth>Explore details</Button>}>
@@ -262,32 +262,32 @@ export function Gallery() {
       <Group title="Data">
         <MetricCard
           label="Diameter"
-          value="18,140"
+          value="12 756"
           unit="km"
           progress={62}
-          note="1.42 × Earth-reference"
+          note="= 1 Yer diametri"
           className="w-72"
         />
-        <StatCard label="Visited galaxies" value="3 / 4" note="Unknown pending" className="w-60" />
-        <ProgressRing value={71} label="Aetherion charted">
+        <StatCard label="Visited galaxies" value="3 / 4" note="1 tasi qoldi" className="w-60" />
+        <ProgressRing value={71} label="Somon yoʻli">
           <span className="type-data-m">71%</span>
         </ProgressRing>
-        <ProgressBar value={34} label="Veloris charted" className="w-60" />
+        <ProgressBar value={34} label="Andromeda" className="w-60" />
         <AchievementBadge
-          name="Star Walker"
-          requirement="Chart 50 star systems"
+          name="Yulduz sayyohi"
+          requirement="50 ta obyekt sahifasini ochish"
           icon={StarIcon}
           unlocked
         />
-        <AchievementBadge name="Deep Explorer" icon={StarIcon} unlocked={false} progress={42} />
+        <AchievementBadge name="Chuqur koinot" icon={StarIcon} unlocked={false} progress={42} />
       </Group>
 
       <Group title="Navigation and layout">
         <Breadcrumb
           items={[
             { label: "NEXUS", href: "/universe" },
-            { label: "Aetherion", href: "/galaxy/aetherion" },
-            { label: "Lyra-Vane" },
+            { label: "Somon yoʻli", href: "/galaxy/somon-yoli" },
+            { label: "Quyosh tizimi" },
           ]}
         />
         <Pagination page={page} pageCount={992} onPageChange={setPage} />
@@ -298,14 +298,18 @@ export function Gallery() {
         <SectionHeader
           index="01"
           overline="Section header"
-          title="Charted routes of Aetherion"
+          title="Somon yoʻli xaritasi"
           className="w-full"
         />
         <HistoryTimeline
           className="w-full"
           events={[
-            { date: "Cycle 2291.04", title: "Detection", description: "A repeating pulse." },
-            { date: "Cycle 2296.11", title: "The Initiative", description: "The programme opens." },
+            {
+              date: "1964",
+              title: "Relikt nurlanish",
+              description: "Penzias va Uilson uni tasodifan topdi.",
+            },
+            { date: "1977", title: "Voyager 1", description: "Kosmik apparat yoʻlga chiqdi." },
           ]}
         />
         <EmptyState

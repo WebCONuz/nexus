@@ -6,7 +6,7 @@ import { persist } from "zustand/middleware";
 import { slugSchema } from "@/entities/core";
 import { browserStorage } from "@/shared/lib/storage";
 
-/** `visited`: opened the page or the preview of an object, or a Codex entry. */
+/** `visited`: opened the page or the preview of an object, or an article. */
 const actionSchema = z.enum(["visited", "saved", "favourited"]);
 export type LogAction = z.infer<typeof actionSchema>;
 
@@ -19,16 +19,12 @@ const persistedSchema = z.object({
   favouriteIds: z.array(slugSchema),
   /** Newest first, with each action on an object at most once. */
   log: logSchema,
+  /** Every opened page counts, also of an object that was opened before. */
+  viewCount: z.number().int().nonnegative(),
+  /** Whether the visitor has reached the end of the First Signal on the landing page. */
+  signalRead: z.boolean(),
 });
-type PersistedDiscoveries = z.infer<typeof persistedSchema>;
-
-/** Archives from before the log get one from their saved objects. */
-const storedSchema = persistedSchema
-  .extend({ log: logSchema.optional() })
-  .transform(({ log, ...rest }): PersistedDiscoveries => ({
-    ...rest,
-    log: log ?? rest.saved.map(({ id, savedAt }) => ({ action: "saved", id, at: savedAt })),
-  }));
+export type PersistedDiscoveries = z.infer<typeof persistedSchema>;
 
 /** Undoing an action takes it out again, so the log never claims what is no longer true. */
 function updateLog(log: ActionLog, action: LogAction, id: string, added: boolean): ActionLog {
@@ -40,16 +36,23 @@ interface DiscoveriesStore extends PersistedDiscoveries {
   /** Returns whether the object is saved afterwards. */
   toggleSaved: (id: string) => boolean;
   toggleFavourite: (id: string) => boolean;
-  /** Only the first visit counts. */
+  /** Only the first visit gets into the log. */
   recordVisit: (id: string) => void;
+  markSignalRead: () => void;
 }
+
+export const emptyArchive: PersistedDiscoveries = {
+  saved: [],
+  favouriteIds: [],
+  log: [],
+  viewCount: 0,
+  signalRead: false,
+};
 
 export const useDiscoveriesStore = create<DiscoveriesStore>()(
   persist(
     (set, get) => ({
-      saved: [],
-      favouriteIds: [],
-      log: [],
+      ...emptyArchive,
       toggleSaved: (id) => {
         const { saved, log } = get();
         const remaining = saved.filter((entry) => entry.id !== id);
@@ -72,18 +75,32 @@ export const useDiscoveriesStore = create<DiscoveriesStore>()(
         return added;
       },
       recordVisit: (id) => {
-        const { log } = get();
-        if (log.some((entry) => entry.action === "visited" && entry.id === id)) return;
-        set({ log: updateLog(log, "visited", id, true) });
+        const { log, viewCount } = get();
+        const known = log.some((entry) => entry.action === "visited" && entry.id === id);
+        set({
+          viewCount: viewCount + 1,
+          log: known ? log : updateLog(log, "visited", id, true),
+        });
+      },
+      markSignalRead: () => {
+        if (!get().signalRead) set({ signalRead: true });
       },
     }),
     {
       name: "nexus.discoveries",
-      version: 1,
+      // Version 1 held objects of the first edition. They are gone, so it is not migrated.
+      version: 2,
       storage: browserStorage<PersistedDiscoveries>(),
-      partialize: ({ saved, favouriteIds, log }) => ({ saved, favouriteIds, log }),
+      partialize: ({ saved, favouriteIds, log, viewCount, signalRead }) => ({
+        saved,
+        favouriteIds,
+        log,
+        viewCount,
+        signalRead,
+      }),
+      migrate: () => emptyArchive,
       merge: (persisted, current) => {
-        const parsed = storedSchema.safeParse(persisted);
+        const parsed = persistedSchema.safeParse(persisted);
         return parsed.success ? { ...current, ...parsed.data } : current;
       },
     },

@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { getGalaxy } from "@/entities/galaxy";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import {
   FullscreenIcon,
   GridIcon,
@@ -16,14 +18,23 @@ import {
 import { transitions, useReducedMotion } from "@/shared/motion";
 import { useWebGLSupport } from "@/shared/three/use-webgl-support";
 import { GlassPanel, IconButton } from "@/shared/ui";
-import { overview, ZOOM_RANGE, zoomBy, type MapGalaxyId, type MapView } from "../model/galaxy-map";
+import {
+  HOME_GALAXY,
+  overview,
+  ZOOM_RANGE,
+  zoomBy,
+  type MapGalaxyId,
+  type MapView,
+} from "../model/galaxy-map";
 import { GalaxyMapStill } from "./galaxy-map-still";
 import { GalaxyPanel } from "./galaxy-panel";
 import { GalaxySwitcher } from "./galaxy-switcher";
 
+const texts = messages.landing.map;
+
 const GalaxyMapScene = dynamic(() => import("../scene/galaxy-map-scene"), {
   ssr: false,
-  loading: () => <GalaxyMapStill selected="aetherion" />,
+  loading: () => <GalaxyMapStill selected={HOME_GALAXY} />,
 });
 
 /** The live map with its controls, the selected galaxy and the switcher. */
@@ -35,7 +46,7 @@ export function UniverseMap() {
   const reduced = useReducedMotion();
   const live = webgl && !reduced;
 
-  const [selected, setSelected] = useState<MapGalaxyId>("aetherion");
+  const [selected, setSelected] = useState<MapGalaxyId>(HOME_GALAXY);
   const [view, setView] = useState<MapView>(overview);
   const [showRoutes, setShowRoutes] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
@@ -78,14 +89,14 @@ export function UniverseMap() {
             <GlassPanel
               radius="full"
               role="group"
-              aria-label="Map controls"
+              aria-label={texts.controls}
               className="absolute! top-1/2 right-[max(1rem,calc(50%-680px))] z-10 flex -translate-y-1/2 flex-col gap-1 p-1.5 max-md:hidden"
             >
               <IconButton
                 variant="ghost"
                 size="sm"
                 icon={PlusIcon}
-                label="Zoom in"
+                label={texts.zoomIn}
                 disabled={view.zoom === ZOOM_RANGE.max}
                 onClick={() => setView(zoomBy(view, 1))}
               />
@@ -93,7 +104,7 @@ export function UniverseMap() {
                 variant="ghost"
                 size="sm"
                 icon={ZoomOutIcon}
-                label="Zoom out"
+                label={texts.zoomOut}
                 disabled={view.zoom === ZOOM_RANGE.min}
                 onClick={() => setView(zoomBy(view, -1))}
               />
@@ -101,14 +112,14 @@ export function UniverseMap() {
                 variant="ghost"
                 size="sm"
                 icon={ResetIcon}
-                label="Show all galaxies"
+                label={texts.reset}
                 onClick={() => setView({ ...overview, resetAngle: true })}
               />
               <IconButton
                 variant="ghost"
                 size="sm"
                 icon={LayersIcon}
-                label="Signal paths"
+                label={texts.routes}
                 active={showRoutes}
                 onClick={() => setShowRoutes(!showRoutes)}
               />
@@ -116,7 +127,7 @@ export function UniverseMap() {
                 variant="ghost"
                 size="sm"
                 icon={GridIcon}
-                label="Galactic plane"
+                label={texts.grid}
                 active={showGrid}
                 onClick={() => setShowGrid(!showGrid)}
               />
@@ -124,16 +135,14 @@ export function UniverseMap() {
                 variant="ghost"
                 size="sm"
                 icon={FullscreenIcon}
-                label="Full screen"
+                label={texts.fullscreen}
                 onClick={toggleFullscreen}
               />
             </GlassPanel>
             <p className="pointer-events-none absolute inset-x-0 bottom-2 page-container flex items-center gap-2.5 type-data-s text-ink-muted uppercase">
               <OrbitIcon className="size-4" />
-              <span className="max-md:hidden">
-                Drag to orbit · Scroll to travel · Click to focus
-              </span>
-              <span className="md:hidden">Swipe to orbit · Tap to focus</span>
+              <span className="max-md:hidden">{content.landing.universe.hint}</span>
+              <span className="md:hidden">{texts.touchHint}</span>
             </p>
           </>
         )}

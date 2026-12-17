@@ -1,6 +1,7 @@
 export { starSystemSchema, type StarSystem } from "./model";
 export { starSystems } from "./data";
 export {
+  getMoonCount,
   getMoonOffset,
   getStarColour,
   getSystemRadius,
@@ -12,4 +13,4 @@ export {
   type WorldLook,
 } from "./worlds";
 export { WorldSwatch } from "./ui/world-swatch";
-export { getStarSystemById, getStarSystemsByGalaxy } from "./selectors";
+export { chartedSystems, getStarSystemById } from "./selectors";

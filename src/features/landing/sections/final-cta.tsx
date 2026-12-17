@@ -1,9 +1,12 @@
 import { HyperspaceLink } from "@/features/hyperspace";
 import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
 import { CodexIcon } from "@/shared/icons";
 import { RevealSection } from "@/shared/motion";
-import { ButtonLink } from "@/shared/ui";
+import { ButtonLink, Multiline } from "@/shared/ui";
 import { SunriseBackdrop } from "../components/sunrise-backdrop";
+
+const { overline, title, lead, ctaPrimary, ctaSecondary } = content.landing.finalCta;
 
 export function FinalCta() {
   return (
@@ -16,24 +19,22 @@ export function FinalCta() {
         <p className="flex items-center justify-center gap-4 type-overline text-ink-secondary">
           <span className="text-signal">05</span>
           <span aria-hidden className="h-px w-12 bg-signal/60" />
-          Your mission
+          {overline}
         </p>
         <h2
           id="cta-title"
           data-reveal="lines"
-          className="mt-6 type-display-l lg:text-[100px] lg:leading-none"
+          className="mt-6 type-display-l lg:text-[88px] lg:leading-none"
         >
-          Your journey
-          <br />
-          begins here.
+          <Multiline>{title}</Multiline>
         </h2>
-        <p data-reveal className="mt-6 text-ink-secondary type-body-l">
-          Receive your Explorer credentials and step through the gateway.
+        <p data-reveal className="mx-auto mt-6 max-w-160 text-ink-secondary type-body-l">
+          {lead}
         </p>
         <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
-          <HyperspaceLink href={routes.universe}>Enter NEXUS</HyperspaceLink>
-          <ButtonLink href={routes.codex} variant="glass" icon={CodexIcon}>
-            Read the Codex
+          <HyperspaceLink href={routes.universe}>{ctaPrimary}</HyperspaceLink>
+          <ButtonLink href={routes.encyclopedia} variant="glass" icon={CodexIcon}>
+            {ctaSecondary}
           </ButtonLink>
         </div>
       </div>

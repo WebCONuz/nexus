@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
+import { messages } from "@/shared/i18n";
 import { CloseIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { transitions } from "@/shared/motion/presets";
@@ -68,7 +69,12 @@ export function Modal({
                     <Dialog.Title className="type-h4">{title}</Dialog.Title>
                     {!hideTitle && (
                       <Dialog.Close asChild>
-                        <IconButton icon={CloseIcon} label="Close" variant="ghost" size="sm" />
+                        <IconButton
+                          icon={CloseIcon}
+                          label={messages.common.close}
+                          variant="ghost"
+                          size="sm"
+                        />
                       </Dialog.Close>
                     )}
                   </div>
@@ -85,7 +91,7 @@ export function Modal({
                     <Dialog.Close asChild>
                       <IconButton
                         icon={CloseIcon}
-                        label="Close"
+                        label={messages.common.close}
                         size="sm"
                         className="absolute top-5 right-5 z-10"
                       />

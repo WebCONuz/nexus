@@ -2,35 +2,40 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { explorer, ExplorerAvatar, useProfileStore } from "@/entities/explorer";
 import {
-  explorer,
-  ExplorerAvatar,
-  getUnlockedAchievements,
-  useProfileStore,
-} from "@/entities/explorer";
-import { AchievementGrid, MissionLog } from "@/features/discoveries";
-import { QuickSettings, useTranslation } from "@/features/settings";
+  AchievementGrid,
+  MissionLog,
+  useAchievements,
+  useJourneyStats,
+} from "@/features/discoveries";
+import { QuickSettings } from "@/features/settings";
 import { getAsset } from "@/shared/config/assets";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon, UserIcon } from "@/shared/icons";
 import { Button, SectionHeader, StatCard } from "@/shared/ui";
 import { ProfileEditor } from "./components/profile-editor";
 import { ShareDialog } from "./components/share-dialog";
 
+const texts = messages.profile;
+const { stats: labels } = messages.discoveries;
+
 export function ProfileView() {
-  const { t, language } = useTranslation();
   const name = useProfileStore((state) => state.name);
   const motto = useProfileStore((state) => state.motto);
   const [dialog, setDialog] = useState<"edit" | "share">();
-  const { id, rank, joinedCycle, stats, achievements, achievementTotal } = explorer;
+  const achievements = useAchievements();
+  const stats = useJourneyStats();
+  const opened = achievements.filter(({ unlocked }) => unlocked).length;
   const onOpenChange = (open: boolean) => {
     if (!open) setDialog(undefined);
   };
 
   return (
-    <div lang={language}>
+    <div>
       <div className="relative h-65 md:h-100">
         <Image
-          src={getAsset("milky").src}
+          src={getAsset("milkyband").src}
           alt=""
           fill
           preload
@@ -50,13 +55,11 @@ export function ProfileView() {
             {motto && (
               <p className="mt-2 wrap-break-word text-ink-secondary type-body-m">{motto}</p>
             )}
-            <p className="mt-2 type-data-s text-ink-secondary uppercase">
-              {t("Rank")} {rank.numeral} · {rank.title} · {id} · {t("Joined cycle")} {joinedCycle}
-            </p>
+            <p className="mt-2 type-data-s text-ink-secondary uppercase">{explorer.rank}</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <Button size="sm" icon={UserIcon} onClick={() => setDialog("edit")}>
-              {t("Edit profile")}
+              {texts.edit}
             </Button>
             <Button
               size="sm"
@@ -64,27 +67,27 @@ export function ProfileView() {
               icon={ArrowRightIcon}
               onClick={() => setDialog("share")}
             >
-              {t("Share card")}
+              {texts.share}
             </Button>
           </div>
         </header>
 
-        <section aria-label={t("Statistics")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label={t("Total discoveries")} value={String(stats.discoveries)} />
-          <StatCard label={t("Exploration time")} value={`${stats.explorationHours} h`} />
-          <StatCard label={t("Visited galaxies")} value={`${stats.visitedGalaxies} / 4`} />
-          <StatCard label={t("Completed missions")} value={String(stats.completedMissions)} />
+        <section aria-label={texts.statistics} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard label={labels.saved} value={String(stats.saved)} />
+          <StatCard label={labels.galaxies} value={`${stats.galaxies} / ${stats.galaxyCount}`} />
+          <StatCard label={labels.planets} value={`${stats.planets} / ${stats.planetCount}`} />
+          <StatCard label={texts.articles} value={String(stats.articles)} />
         </section>
 
         <section aria-labelledby="achievements-title">
           <SectionHeader
             id="achievements-title"
             index="01"
-            overline={t("Achievements")}
-            title={`${t("Collection")} · ${getUnlockedAchievements().length} / ${achievementTotal}`}
+            overline={texts.achievements.overline}
+            title={texts.achievements.title(opened, achievements.length)}
           />
-          <div lang="en" className="mt-10">
-            <AchievementGrid achievements={achievements} />
+          <div className="mt-10">
+            <AchievementGrid />
           </div>
         </section>
 
@@ -93,10 +96,10 @@ export function ProfileView() {
             <SectionHeader
               id="activity-title"
               index="02"
-              overline={t("Activity")}
-              title={t("Recent activity")}
+              overline={texts.activity.overline}
+              title={texts.activity.title}
             />
-            <div lang="en" className="mt-10">
+            <div className="mt-10">
               <MissionLog />
             </div>
           </section>
@@ -104,8 +107,8 @@ export function ProfileView() {
             <SectionHeader
               id="quick-settings-title"
               index="03"
-              overline={t("Preferences")}
-              title={t("Quick settings")}
+              overline={texts.preferences.overline}
+              title={texts.preferences.title}
             />
             <div className="mt-10">
               <QuickSettings />

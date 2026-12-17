@@ -1,16 +1,13 @@
-"use client";
-
+import { messages } from "@/shared/i18n";
 import { LivePreview } from "./components/live-preview";
 import { SettingsForm } from "./components/settings-form";
-import { useTranslation } from "./model/selectors";
 
 export function SettingsView() {
-  const { t, language } = useTranslation();
   return (
-    <div lang={language} className="page-container pt-32 pb-20">
+    <div className="page-container pt-32 pb-20">
       <header>
-        <p className="type-overline text-ink-secondary">{t("Settings")}</p>
-        <h1 className="mt-4 type-h1">{t("Tune your instrument.")}</h1>
+        <p className="type-overline text-ink-secondary">{messages.settings.name}</p>
+        <h1 className="mt-4 type-h1">{messages.settings.title}</h1>
       </header>
       <div className="mt-12 grid gap-8 *:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="lg:order-last">

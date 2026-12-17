@@ -7,7 +7,7 @@ import { getDragSpeed, useResolvedReducedMotion, useSettingsStore } from "@/feat
 import { SoundSystem } from "@/features/sound";
 import { MotionProvider } from "@/shared/motion";
 import { SceneSettingsContext } from "@/shared/three/quality";
-import { Toaster, TooltipProvider } from "@/shared/ui";
+import { GlossaryScope, Toaster, TooltipProvider } from "@/shared/ui";
 
 /**
  * Connects the settings store to the motion and 3D layers. `shared` must not import features, so
@@ -28,7 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <MotionProvider reduced={reduced} level={motionLevel}>
       <SceneSettingsContext value={sceneSettings}>
         <TooltipProvider delayDuration={200}>
-          {children}
+          <GlossaryScope>{children}</GlossaryScope>
           <CommandPalette />
           <Toaster />
           <SoundSystem />

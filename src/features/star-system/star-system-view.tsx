@@ -1,13 +1,18 @@
-import { getMoonsBySystem } from "@/entities/moon";
+import { getMoonsByPlanet } from "@/entities/deep-sky";
 import { getPlanetsBySystem } from "@/entities/planet";
 import type { StarSystem } from "@/entities/star-system";
 import { CatalogCard, VisitRecorder } from "@/features/discoveries";
-import { PlanetIcon } from "@/shared/icons";
-import { EmptyState, HistoryTimeline, SectionHeader } from "@/shared/ui";
+import { messages } from "@/shared/i18n";
+import { HistoryTimeline, SectionHeader } from "@/shared/ui";
 import { SystemHero } from "./components/system-hero";
 
+const texts = messages.starSystem;
+
 export function StarSystemView({ system }: { system: StarSystem }) {
-  const objects = [...getPlanetsBySystem(system.id), ...getMoonsBySystem(system.id)];
+  const objects = getPlanetsBySystem(system.id).flatMap((planet) => [
+    planet,
+    ...getMoonsByPlanet(planet.id),
+  ]);
 
   return (
     <>
@@ -18,41 +23,26 @@ export function StarSystemView({ system }: { system: StarSystem }) {
           <SectionHeader
             id="objects-title"
             index="01"
-            overline="System objects"
-            title={objects.length > 0 ? `Worlds of ${system.name}` : "No published surveys"}
+            overline={texts.objects.overline}
+            title={texts.objects.title(system.name)}
           />
-          {objects.length > 0 ? (
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {objects.map((object) => (
-                <li key={object.id}>
-                  <CatalogCard object={object} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              icon={PlanetIcon}
-              title="Nothing in the catalogue"
-              description={`Planet records for ${system.name} will appear here after the next survey pass.`}
-            />
-          )}
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {objects.map((object) => (
+              <li key={object.id}>
+                <CatalogCard object={object} />
+              </li>
+            ))}
+          </ul>
         </section>
         {system.timeline.length > 0 && (
           <section aria-labelledby="timeline-title">
             <SectionHeader
               id="timeline-title"
               index="02"
-              overline="Discovery timeline"
-              title={`How ${system.name} was charted`}
+              overline={texts.timeline.overline}
+              title={texts.timeline.title}
             />
-            <HistoryTimeline
-              className="mt-10"
-              events={system.timeline.map(({ cycle, title, description }) => ({
-                date: `Cycle ${cycle}`,
-                title,
-                description,
-              }))}
-            />
+            <HistoryTimeline className="mt-10" events={system.timeline} />
           </section>
         )}
       </div>

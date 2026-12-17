@@ -1,0 +1,35 @@
+export const galaxy = {
+  facts: {
+    distance: "MASOFA",
+    diameter: "DIAMETR",
+    stars: "YULDUZLAR",
+    centre: "MARKAZ",
+  },
+  directory: "Galaktikalar",
+  openInUniverse: "Koinotda koʻrsatish",
+  statistics: "Raqamlarda",
+  map: {
+    overline: "GALAKTIKA XARITASI",
+    title: (name: string) => `${name} xaritasi`,
+    label: (name: string) =>
+      `${name} xaritasi. Yoʻnalish tugmalari xaritani siljitadi, plyus va minus masshtabni oʻzgartiradi.`,
+    objects: (name: string) => `${name} xaritasidagi obyektlar`,
+    legend: "Belgilar",
+    controls: "Xarita boshqaruvi",
+    zoomIn: "Yaqinlashtirish",
+    zoomOut: "Uzoqlashtirish",
+    reset: "Xaritani qaytarish",
+    zoom: "MASSHTAB",
+    selected: "Tanlangan obyekt",
+    open: "Batafsil",
+  },
+  systems: {
+    overline: "SAYYORALI YULDUZLAR",
+    title: "Atrofida sayyoralar aylanadigan yulduzlar",
+    planets: "sayyora",
+    habitable: "yashash mumkin zonada",
+    all: "Katalogni ochish",
+  },
+  history: { overline: "GALAKTIKA TARIXI", title: "13,6 mlrd yil — toʻrt davrda" },
+  related: { overline: "BOGʻLIQ OBYEKTLAR", title: "Sayohatni davom ettiring" },
+};

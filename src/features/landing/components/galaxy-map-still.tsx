@@ -1,6 +1,6 @@
 import Image from "next/image";
+import { getArtwork } from "@/entities/core";
 import { galaxies } from "@/entities/galaxy";
-import { getEntityArtwork } from "@/shared/config/assets";
 import { cn } from "@/shared/lib/cn";
 import { mapGalaxies, type MapGalaxyId } from "../model/galaxy-map";
 import { GalaxyLabel } from "./galaxy-label";
@@ -25,7 +25,7 @@ export function GalaxyMapStill({ selected }: { selected: MapGalaxyId }) {
               )}
             >
               <Image
-                src={getEntityArtwork(galaxy.id).src}
+                src={getArtwork(galaxy).src}
                 alt=""
                 fill
                 sizes="45vw"

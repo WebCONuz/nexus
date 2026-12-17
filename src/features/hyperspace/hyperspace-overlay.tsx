@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { messages } from "@/shared/i18n";
 import { gsap } from "@/shared/motion/gsap";
 import { useHyperspaceStore } from "./store";
 import { WarpField } from "./warp-field";
@@ -84,13 +85,13 @@ function Jump({ destination }: { destination: string }) {
   return (
     <div ref={overlay} data-part="hyperspace" className="fixed inset-0 z-100 bg-scene opacity-0">
       <p role="status" className="sr-only">
-        Entering NEXUS
+        {messages.shell.jump}
       </p>
       <canvas ref={canvas} aria-hidden className="size-full" />
       <div
         ref={flash}
         aria-hidden
-        className="absolute inset-0 bg-radial from-[var(--nx-aetherion-300)] via-aetherion/70 via-40% to-scene/0 to-75% opacity-0"
+        className="absolute inset-0 bg-radial from-[var(--nx-aetherion-300)] via-azure/70 via-40% to-scene/0 to-75% opacity-0"
       />
     </div>
   );

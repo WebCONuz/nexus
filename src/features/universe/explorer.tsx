@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useHudStyle, useSettingsStore } from "@/features/settings";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { formatLocation, getArtwork } from "@/entities/core";
+import { useHudStyle, useSettingsStore, useUnits } from "@/features/settings";
+import { content } from "@/shared/content";
 import { useHotkey, useIsMobile } from "@/shared/hooks";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon, OrbitIcon } from "@/shared/icons";
-import { formatCoordinates } from "@/shared/lib/format";
 import { useReducedMotion } from "@/shared/motion";
 import { useWebGLSupport } from "@/shared/three/use-webgl-support";
-import { BottomSheet, GlassPanel, MetaPill, ProgressBar } from "@/shared/ui";
+import { BottomSheet, GlassPanel, MetaPill } from "@/shared/ui";
 import { BottomControls, LayerSelector, type MapControls } from "./hud/bottom-controls";
 import { LeftNavigation } from "./hud/left-navigation";
 import { Minimap } from "./hud/minimap";
@@ -17,14 +18,16 @@ import { MobileControls } from "./hud/mobile-controls";
 import { listIds, lists, ObjectList } from "./hud/object-list";
 import { ObjectActions, ObjectPanel, ObjectSummary } from "./hud/object-panel";
 import { PlanetSelector } from "./hud/planet-selector";
-import { getChartedText, RegionPanel } from "./hud/region-panel";
-import { ScaleBar } from "./hud/scale-bar";
+import { RegionPanel } from "./hud/region-panel";
 import { getLayer, getParent, isHome, resolveFocus, type Layer } from "./model/focus";
 import { useRecentStore } from "./model/recent-store";
 import { navigateToFocus, useFocusId } from "./model/use-focus-id";
 import type { CameraHandle } from "./scene/camera-rig";
 import { UniverseCanvas } from "./scene/universe-canvas";
 import { UniverseStill } from "./scene/universe-still";
+
+const texts = messages.universe;
+const { hud } = content.ui;
 
 export function ExplorerFromUrl() {
   return <Explorer focusId={useFocusId()} />;
@@ -84,7 +87,7 @@ export function Explorer({ focusId }: { focusId: string | null }) {
   const region = focus.level === "region" ? focus.object : undefined;
   const object = focus.level === "region" ? undefined : focus.object;
   const system = focus.level === "system" || focus.level === "world" ? focus.system : undefined;
-  const { coordinates } = focus.object;
+  const location = formatLocation(focus.object, useUnits());
 
   return (
     <div style={hudStyle} className="relative isolate h-dvh overflow-hidden bg-scene hud">
@@ -109,7 +112,7 @@ export function Explorer({ focusId }: { focusId: string | null }) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {home ? "Universe overview" : `Focused on ${focus.object.name}`}
+        {home ? texts.atOverview : texts.focusedOn(focus.object.name)}
       </p>
 
       {/* Top left: where the camera is, and the way back. */}
@@ -122,25 +125,23 @@ export function Explorer({ focusId }: { focusId: string | null }) {
             className="glass relative flex h-9 items-center gap-2 rounded-full px-3.5 type-label-s"
           >
             <ArrowRightIcon size={14} className="rotate-180" />
-            <span className="sr-only">Back to </span>
+            <span className="sr-only">{texts.backTo} </span>
             {parent.label}
             <kbd className="type-data-s text-ink-muted max-md:hidden">ESC</kbd>
           </button>
         )}
-        {coordinates && (
-          <MetaPill
-            tone="new-signal"
-            label={home ? "Region" : focus.object.name}
-            value={formatCoordinates(coordinates)}
-            className={object && "max-md:hidden"}
-          />
-        )}
+        <MetaPill
+          tone="new-signal"
+          label={focus.object.name}
+          value={location}
+          className={object && "max-md:hidden"}
+        />
       </div>
 
       <div className="absolute top-37.5 left-6 max-md:hidden">
         <LeftNavigation
           collapsed={object !== undefined}
-          atOverview={home && layer === "systems"}
+          atOverview={home && layer === "places"}
           currentId={focus.object.id}
           onSelect={select}
         />
@@ -176,9 +177,9 @@ export function Explorer({ focusId }: { focusId: string | null }) {
 
       {region && live && (
         <>
-          <div className="pointer-events-none absolute bottom-6 left-6 space-y-3 max-xl:hidden">
-            <p className="type-data-s text-ink-muted">DRAG orbit · SCROLL zoom · SHIFT+DRAG pan</p>
-            <ScaleBar />
+          <div className="pointer-events-none absolute bottom-6 left-6 max-w-[calc(50vw-310px)] space-y-3 max-xl:hidden">
+            <p className="type-data-s text-ink-muted">{hud.controls}</p>
+            <p className="type-data-s text-ink-muted">{hud.schematicNote}</p>
           </div>
           {/* Short windows keep the space for the region panel. */}
           <div className="absolute right-6 bottom-6 max-xl:hidden [@media(max-height:779px)]:hidden">
@@ -194,9 +195,10 @@ export function Explorer({ focusId }: { focusId: string | null }) {
           {live && (
             <p className="flex items-center justify-center gap-2 type-data-s text-ink-muted">
               <OrbitIcon size={14} />
-              Drag to orbit · pinch to zoom · tap to focus
+              {texts.touchHint}
             </p>
           )}
+          <p className="text-center type-data-s text-ink-muted">{hud.schematicNote}</p>
           <LayerSelector {...controls} className="mx-auto flex w-fit bg-canvas/60" />
           <button
             type="button"
@@ -205,7 +207,7 @@ export function Explorer({ focusId }: { focusId: string | null }) {
           >
             <span className="flex items-center gap-3">
               <Image
-                src={getEntityArtwork(region.id).src}
+                src={getArtwork(region).src}
                 alt=""
                 width={44}
                 height={44}
@@ -213,14 +215,11 @@ export function Explorer({ focusId }: { focusId: string | null }) {
               />
               <span className="grow">
                 <span className="type-label-l block">{region.name}</span>
-                <span className="block type-data-s text-ink-muted">{getChartedText(region)}</span>
+                <span className="block type-data-s text-ink-muted">{region.classification}</span>
               </span>
               <span className="flex size-8.5 items-center justify-center rounded-full bg-ink text-ink-inverse">
                 <ArrowRightIcon size={14} className="-rotate-90" />
               </span>
-            </span>
-            <span className="mt-3.5 block">
-              <ProgressBar value={region.exploredPercent} label="Region charted" />
             </span>
           </button>
         </div>
@@ -239,7 +238,7 @@ export function Explorer({ focusId }: { focusId: string | null }) {
           <BottomSheet
             open={sheet === "lists"}
             onOpenChange={(open) => setSheet(open ? "lists" : null)}
-            title="Find an object"
+            title={texts.findObject}
             initialSnap="full"
           >
             <div className="space-y-6">

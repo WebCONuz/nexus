@@ -7,7 +7,7 @@ describe("profile store", () => {
   beforeEach(() => useProfileStore.getState().update(defaultProfile));
 
   it("trims a name and turns down an empty or a long one", () => {
-    expect(profileSchema.parse({ ...defaultProfile, name: "  Oran  " }).name).toBe("Oran");
+    expect(profileSchema.parse({ ...defaultProfile, name: "  Aziza  " }).name).toBe("Aziza");
     expect(profileSchema.safeParse({ ...defaultProfile, name: "   " }).success).toBe(false);
     expect(profileSchema.safeParse({ ...defaultProfile, name: "x".repeat(25) }).success).toBe(
       false,
@@ -15,7 +15,7 @@ describe("profile store", () => {
   });
 
   it("restores a stored profile and ignores a broken one", async () => {
-    const state = { name: "Oran", motto: "", avatar: "venus" };
+    const state = { name: "Nodira", motto: "", avatar: "mars" };
     localStorage.setItem(KEY, JSON.stringify({ version: 1, state }));
     await useProfileStore.persist.rehydrate();
     expect(useProfileStore.getState()).toMatchObject(state);

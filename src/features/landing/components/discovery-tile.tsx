@@ -4,21 +4,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type PointerEvent } from "react";
 import { getObjectHref, type CatalogObject } from "@/entities/catalog";
-import { GalaxyDot, kindLabels, KindIcon, statusLabels } from "@/entities/core";
-import { getGalaxy } from "@/entities/galaxy";
+import {
+  formatLocation,
+  GalaxyDot,
+  getArtwork,
+  kindLabels,
+  KindIcon,
+  statusLabels,
+  statusTones,
+} from "@/entities/core";
 import { useDiscovery } from "@/features/discoveries";
 import { useUnits } from "@/features/settings";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon, HeartIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { formatCoordinates } from "@/shared/lib/format";
+import { convertDistances } from "@/shared/lib/units";
 import { useReducedMotion } from "@/shared/motion";
 import { IconButton, StatusPill } from "@/shared/ui";
 import { getTileMetrics, type TileSize } from "../model/featured";
 import { TileEffectCanvas } from "./tile-effect-canvas";
 
 /** Renders of a whole globe. Small tiles show them off-centre, with the limb in the frame. */
-const globes = new Set(["seraph-9", "thalassa-4"]);
+const globes = new Set(["neptun", "saturn"]);
 
 const imageSizes: Record<TileSize, string> = {
   feature: "(max-width: 1023px) 100vw, 800px",
@@ -31,12 +38,11 @@ export function DiscoveryTile({ object, size }: { object: CatalogObject; size: T
   const [hovered, setHovered] = useState(false);
   const reduced = useReducedMotion();
   const { isFavourite, toggleFavourite } = useDiscovery(object);
-  const artwork = getEntityArtwork(object.id, object.galaxyId);
+  const artwork = getArtwork(object);
   const feature = size === "feature";
   const units = useUnits();
-  const metrics = feature ? getTileMetrics(object, units) : [];
-  const description =
-    "description" in object && object.description ? object.description : object.summary;
+  const metrics = feature ? getTileMetrics(object) : [];
+  const description = object.description ?? object.summary;
 
   const track = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -78,7 +84,7 @@ export function DiscoveryTile({ object, size }: { object: CatalogObject; size: T
             fill
             sizes={imageSizes[size]}
             style={{ objectPosition: artwork.position }}
-            className="object-cover"
+            className={artwork.fit === "contain" ? "bg-black object-contain" : "object-cover"}
           />
         </div>
         {!reduced && <TileEffectCanvas objectId={object.id} active={hovered} />}
@@ -96,7 +102,7 @@ export function DiscoveryTile({ object, size }: { object: CatalogObject; size: T
         </span>
         <IconButton
           icon={HeartIcon}
-          label={`Favourite ${object.name}`}
+          label={messages.common.addFavourite(object.name)}
           size="sm"
           aria-pressed={isFavourite}
           onClick={toggleFavourite}
@@ -108,10 +114,8 @@ export function DiscoveryTile({ object, size }: { object: CatalogObject; size: T
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="flex items-center gap-2 type-data-s text-ink-secondary uppercase">
-            <GalaxyDot galaxyId={object.galaxyId} />
-            <span className="truncate">
-              {getGalaxy(object.galaxyId).name} · {object.classification}
-            </span>
+            {object.galaxyId && <GalaxyDot galaxyId={object.galaxyId} />}
+            <span className="truncate">{object.classification}</span>
           </p>
           <h3 className={cn("mt-2", feature ? "type-h2" : "type-h3")}>
             <Link
@@ -123,23 +127,19 @@ export function DiscoveryTile({ object, size }: { object: CatalogObject; size: T
           </h3>
           {feature && (
             <p className="mt-2.5 line-clamp-4 max-w-115 text-ink-secondary type-body-m">
-              {description}
+              {convertDistances(description, units)}
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-2">
-            <StatusPill tone={object.status}>{statusLabels[object.status]}</StatusPill>
-            {object.coordinates && (
-              <span className="type-data-s text-ink-muted">
-                {formatCoordinates(object.coordinates, { compact: !feature })}
-              </span>
-            )}
+            <StatusPill tone={statusTones[object.status]}>{statusLabels[object.status]}</StatusPill>
+            <span className="type-data-s text-ink-muted">{formatLocation(object, units)}</span>
           </div>
           {metrics.length > 0 && (
             <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-line-subtle pt-4">
               {metrics.map(({ label, value }) => (
                 <div key={label} className="flex flex-col-reverse">
                   <dt className="mt-0.5 type-data-s text-ink-muted">{label}</dt>
-                  <dd className="type-data-m">{value}</dd>
+                  <dd className="type-data-m">{convertDistances(value, units)}</dd>
                 </div>
               ))}
             </dl>

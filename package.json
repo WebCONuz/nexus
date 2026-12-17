@@ -1,8 +1,8 @@
 {
   "name": "nexus",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "NEXUS — Digital Universe. An immersive 3D space-exploration platform.",
+  "description": "NEXUS — Koinot atlasi. An interactive 3D atlas of the real universe, in Uzbek.",
   "engines": {
     "node": ">=22.12.0"
   },

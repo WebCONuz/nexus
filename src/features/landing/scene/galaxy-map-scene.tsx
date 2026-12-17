@@ -2,16 +2,22 @@
 
 import { Html } from "@react-three/drei";
 import { useState, type RefObject } from "react";
+import { getArtwork } from "@/entities/core";
 import { galaxies, galaxyLooks, type Galaxy } from "@/entities/galaxy";
-import { getEntityArtwork } from "@/shared/config/assets";
 import { useMotionPreferences } from "@/shared/motion";
 import { GalacticGrid, GalaxyDisc, GalaxyPoints, SceneCanvas, Starfield } from "@/shared/three";
 import { useQualityPreset } from "@/shared/three/quality";
 import { GalaxyLabel } from "../components/galaxy-label";
 import { GalaxyMapStill } from "../components/galaxy-map-still";
-import { mapGalaxies, signalRoutes, type MapGalaxyId, type MapView } from "../model/galaxy-map";
+import {
+  HOME_GALAXY,
+  lightRoutes,
+  mapGalaxies,
+  type MapGalaxyId,
+  type MapView,
+} from "../model/galaxy-map";
 import { MapCamera } from "./map-camera";
-import { SignalRoute } from "./signal-route";
+import { LightRoute } from "./light-route";
 
 const GRID_RINGS = [3.5, 7, 10.5, 14];
 
@@ -26,10 +32,10 @@ interface MapStyle {
 
 const styles: Record<MapGalaxyId, MapStyle> = {
   // Tighter arms than in the explorer, because it is drawn smaller here.
-  aetherion: { density: 0.3, photo: 0.95, opacity: 0.4, spread: 0.07 },
-  veloris: { density: 0.1, photo: 0.9, opacity: 0.35 },
-  umbra: { density: 0.08, photo: 0.9, opacity: 0.35 },
-  unknown: { density: 0.012, photo: 0.8, opacity: 0.7 },
+  "somon-yoli": { density: 0.3, photo: 0.95, opacity: 0.4, spread: 0.07 },
+  andromeda: { density: 0.1, photo: 0.9, opacity: 0.35 },
+  "messier-87": { density: 0.08, photo: 0.9, opacity: 0.35 },
+  "uzoq-koinot": { density: 0.012, photo: 0.8, opacity: 0.7 },
 };
 
 export interface GalaxyMapSceneProps {
@@ -60,13 +66,13 @@ export default function GalaxyMapScene({
       <Starfield count={2500} />
       {showGrid && <GalacticGrid rings={GRID_RINGS} />}
       {showRoutes &&
-        signalRoutes.map(({ from, to, confirmed }, index) => (
-          <SignalRoute
+        lightRoutes.map(({ from, to, near }, index) => (
+          <LightRoute
             key={`${from}-${to}`}
             from={mapGalaxies[from].position}
             to={mapGalaxies[to].position}
-            confirmed={confirmed}
-            phase={index / signalRoutes.length}
+            near={near}
+            phase={index / lightRoutes.length}
             animated={animated}
           />
         ))}
@@ -102,12 +108,12 @@ function MapGalaxyObject({ galaxy, selected, onSelect, animated }: MapGalaxyObje
   const { density, photo, ...points } = styles[id];
   const rotationSpeed = animated ? 0.02 : 0;
   // The large galaxy is labelled in front, so the tag never covers its core.
-  const labelZ = id === "aetherion" || id === "umbra" ? radius * 1.05 : -radius * 1.35;
+  const labelZ = id === HOME_GALAXY || id === "messier-87" ? radius * 1.05 : -radius * 1.35;
 
   return (
     <group position={[...position]}>
       <GalaxyDisc
-        texture={getEntityArtwork(galaxy.id).src}
+        texture={getArtwork(galaxy).src}
         radius={radius}
         opacity={photo * (selected || hovered ? 1 : 0.6)}
         rotationSpeed={rotationSpeed}

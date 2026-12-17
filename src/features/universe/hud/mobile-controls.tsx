@@ -1,8 +1,11 @@
 "use client";
 
+import { messages } from "@/shared/i18n";
 import { ListIcon, PlusIcon, ResetIcon, TagIcon, ZoomOutIcon } from "@/shared/icons";
 import { GlassPanel, IconButton } from "@/shared/ui";
 import type { MapControls } from "./bottom-controls";
+
+const texts = messages.universe;
 
 type MobileControlsProps = MapControls & { onOpenLists: () => void };
 
@@ -19,26 +22,36 @@ export function MobileControls({
     <GlassPanel
       radius="full"
       role="group"
-      aria-label="Map controls"
+      aria-label={texts.controls.label}
       className="absolute! top-34 right-3 flex flex-col gap-0.5 p-1 md:hidden"
     >
-      <IconButton variant="ghost" icon={ListIcon} label="Find an object" onClick={onOpenLists} />
+      <IconButton variant="ghost" icon={ListIcon} label={texts.findObject} onClick={onOpenLists} />
       {live && (
         <>
-          <IconButton variant="ghost" icon={PlusIcon} label="Zoom in" onClick={() => onZoom(1)} />
+          <IconButton
+            variant="ghost"
+            icon={PlusIcon}
+            label={texts.controls.zoomIn}
+            onClick={() => onZoom(1)}
+          />
           <IconButton
             variant="ghost"
             icon={ZoomOutIcon}
-            label="Zoom out"
+            label={texts.controls.zoomOut}
             onClick={() => onZoom(-1)}
           />
-          <IconButton variant="ghost" icon={ResetIcon} label="Reset camera" onClick={onReset} />
+          <IconButton
+            variant="ghost"
+            icon={ResetIcon}
+            label={texts.controls.reset}
+            onClick={onReset}
+          />
         </>
       )}
       <IconButton
         variant="ghost"
         icon={TagIcon}
-        label="Labels"
+        label={texts.controls.labels}
         active={labelled}
         onClick={onToggleLabels}
       />

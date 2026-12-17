@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { durations, easings, signalPeriod, stagger } from "./presets";
+import { durations, easings, stagger } from "./presets";
 
 const css = readFileSync("design/tokens.css", "utf8");
 const token = (name: string) => css.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1];
@@ -14,7 +14,6 @@ describe("motion presets", () => {
     expect(token("dur-slow")).toBe(`${durations.slow * 1000}ms`);
     expect(token("dur-camera")).toBe(`${durations.camera * 1000}ms`);
     expect(token("stagger")).toBe(`${stagger * 1000}ms`);
-    expect(token("signal-period")).toBe(`${signalPeriod}s`);
     expect(token("ease-out")).toBe(bezier(easings.out));
     expect(token("ease-in-out")).toBe(bezier(easings.inOut));
     expect(token("ease-standard")).toBe(bezier(easings.standard));

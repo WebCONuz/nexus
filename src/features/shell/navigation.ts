@@ -1,5 +1,5 @@
-import type { Message } from "@/features/settings";
 import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
 import {
   BookmarkIcon,
   CodexIcon,
@@ -10,31 +10,28 @@ import {
 } from "@/shared/icons";
 
 interface NavigationItem {
-  label: Message;
+  label: string;
   href: string;
   /** Detail routes that keep this item highlighted. */
   children?: readonly string[];
 }
 
-const explore: NavigationItem = {
-  label: "Explore",
-  href: routes.explore,
-  children: ["/galaxy", "/system", "/planet"],
-};
+const { nav, mobileTabs } = content.ui;
+const exploreChildren = ["/galaxy", "/system", "/planet"];
 
 export const mainNavigation: readonly NavigationItem[] = [
-  { label: "Universe", href: routes.universe },
-  explore,
-  { label: "Codex", href: routes.codex },
-  { label: "Discoveries", href: routes.discoveries },
+  { label: nav[0], href: routes.universe },
+  { label: nav[1], href: routes.explore, children: exploreChildren },
+  { label: nav[2], href: routes.encyclopedia },
+  { label: nav[3], href: routes.discoveries },
 ];
 
 export const tabNavigation: readonly (NavigationItem & { icon: Icon })[] = [
-  { label: "Universe", href: routes.universe, icon: GalaxyIcon },
-  { ...explore, icon: SearchIcon },
-  { label: "Codex", href: routes.codex, icon: CodexIcon },
-  { label: "Saved", href: routes.discoveries, icon: BookmarkIcon },
-  { label: "Profile", href: routes.profile, children: [routes.settings], icon: UserIcon },
+  { label: mobileTabs[0], href: routes.universe, icon: GalaxyIcon },
+  { label: mobileTabs[1], href: routes.explore, children: exploreChildren, icon: SearchIcon },
+  { label: mobileTabs[2], href: routes.encyclopedia, icon: CodexIcon },
+  { label: mobileTabs[3], href: routes.discoveries, icon: BookmarkIcon },
+  { label: mobileTabs[4], href: routes.profile, children: [routes.settings], icon: UserIcon },
 ];
 
 export function isActive({ href, children = [] }: NavigationItem, pathname: string): boolean {

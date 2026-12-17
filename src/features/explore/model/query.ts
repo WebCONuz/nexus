@@ -1,9 +1,13 @@
-import Fuse from "fuse.js";
 import { z } from "zod";
-import { catalog, type CatalogObject } from "@/entities/catalog";
-import { explorationStatusSchema, galaxyIdSchema, objectKindSchema } from "@/entities/core";
-import { getGalaxy } from "@/entities/galaxy";
+import {
+  getObjectById,
+  listedObjects,
+  searchCatalog,
+  type CatalogObject,
+} from "@/entities/catalog";
+import { galaxyIdSchema, objectKindSchema, studyStatusSchema } from "@/entities/core";
 import { routes } from "@/shared/config/routes";
+import { kmToLightYears, parseKilometres, parseLightYears } from "@/shared/lib/units";
 
 export const PAGE_SIZE = 12;
 
@@ -12,8 +16,8 @@ const exploreQuerySchema = z.object({
   q: z.string().catch(""),
   kind: z.enum(["all", ...objectKindSchema.options]).catch("all"),
   galaxy: z.enum(["all", ...galaxyIdSchema.options]).catch("all"),
-  status: z.enum(["all", ...explorationStatusSchema.options]).catch("all"),
-  sort: z.enum(["featured", "newest", "oldest", "name"]).catch("featured"),
+  status: z.enum(["all", ...studyStatusSchema.options]).catch("all"),
+  sort: z.enum(["featured", "nearest", "farthest", "name"]).catch("featured"),
   view: z.enum(["grid", "list"]).catch("grid"),
   page: z.coerce.number().int().positive().catch(1),
   /** The object in the preview. */
@@ -38,29 +42,37 @@ export function getExploreHref(query: ExploreQuery): string {
 export const isFiltered = ({ q, kind, galaxy, status }: ExploreQuery) =>
   q.trim() !== "" || kind !== "all" || galaxy !== "all" || status !== "all";
 
-const fuse = new Fuse(catalog, {
-  keys: [
-    { name: "name", weight: 3 },
-    "classification",
-    "coordinates.sector",
-    { name: "galaxy", getFn: (object) => getGalaxy(object.galaxyId).name },
-  ],
-  threshold: 0.3,
-  ignoreLocation: true,
-});
+/** Our own galaxy is around us, so it has no distance in words. */
+const HOME_GALAXY = "somon-yoli";
 
-/** Objects without a date come last in both directions. */
-function compareDiscovery(a: CatalogObject, b: CatalogObject, direction: 1 | -1): number {
-  const [first, second] = [a.discovery?.cycle, b.discovery?.cycle];
-  if (!first || !second) return Number(!first) - Number(!second);
-  return first < second ? -direction : first > second ? direction : 0;
+/** In light years, or undefined where the sources give no distance. */
+function getDistance({ id, location, sunDistanceKm }: CatalogObject): number | undefined {
+  if (id === HOME_GALAXY) return 0;
+  const km = sunDistanceKm ?? parseKilometres(location);
+  return km === undefined ? parseLightYears(location) : kmToLightYears(km);
 }
+
+/** Objects without a distance come last in both directions. */
+function compareDistance(a: CatalogObject, b: CatalogObject, direction: 1 | -1): number {
+  const [first, second] = [getDistance(a), getDistance(b)];
+  if (first === undefined || second === undefined) {
+    return Number(first === undefined) - Number(second === undefined);
+  }
+  return (first - second) * direction;
+}
+
+/** The page lists a selection. A search looks through every object of the atlas. */
+const getCandidates = (search: string): readonly CatalogObject[] =>
+  search
+    ? searchCatalog(search)
+        .filter(({ kind }) => kind !== "article")
+        .map(({ id }) => getObjectById(id))
+        .filter((object) => object !== undefined)
+    : listedObjects;
 
 /** "featured" keeps the order of the catalogue, or that of relevance while searching. */
 export function queryCatalog({ q, kind, galaxy, status, sort }: ExploreQuery): CatalogObject[] {
-  const search = q.trim();
-  const candidates = search ? fuse.search(search).map(({ item }) => item) : catalog;
-  const matches = candidates.filter(
+  const matches = getCandidates(q.trim()).filter(
     (object) =>
       (kind === "all" || object.kind === kind) &&
       (galaxy === "all" || object.galaxyId === galaxy) &&
@@ -71,10 +83,10 @@ export function queryCatalog({ q, kind, galaxy, status, sort }: ExploreQuery): C
       return matches;
     case "name":
       return matches.sort((a, b) => a.name.localeCompare(b.name));
-    case "newest":
-      return matches.sort((a, b) => compareDiscovery(a, b, -1));
-    case "oldest":
-      return matches.sort((a, b) => compareDiscovery(a, b, 1));
+    case "nearest":
+      return matches.sort((a, b) => compareDistance(a, b, 1));
+    case "farthest":
+      return matches.sort((a, b) => compareDistance(a, b, -1));
   }
 }
 

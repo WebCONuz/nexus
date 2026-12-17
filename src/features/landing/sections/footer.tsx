@@ -1,31 +1,37 @@
 import Link from "next/link";
 import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { LogoMark } from "@/shared/icons";
 import { GlowDot } from "@/shared/ui";
 
+const { about, copyright, ticker } = content.landing.footer;
+const { footer: texts } = messages.landing;
+const [universe, explore, encyclopedia, discoveries] = content.ui.nav;
+
 const columns = [
   {
-    title: "Explore",
+    title: texts.explore,
     links: [
-      { label: "Universe", href: routes.universe },
-      { label: "Discovery Center", href: routes.explore },
-      { label: "Aetherion", href: routes.galaxy("aetherion") },
-      { label: "Lyra-Vane", href: routes.system("lyra-vane") },
+      { label: universe, href: routes.universe },
+      { label: explore, href: routes.explore },
+      { label: texts.home, href: routes.system("quyosh-tizimi") },
     ],
   },
   {
-    title: "Archive",
+    title: texts.knowledge,
     links: [
-      { label: "Codex", href: routes.codex },
-      { label: "Image credits", href: routes.credits },
+      { label: encyclopedia, href: routes.encyclopedia },
+      { label: messages.sources.name, href: routes.sources },
+      { label: texts.credits, href: routes.credits },
     ],
   },
   {
-    title: "Explorer",
+    title: texts.visitor,
     links: [
-      { label: "Profile", href: routes.profile },
-      { label: "Discoveries", href: routes.discoveries },
-      { label: "Settings", href: routes.settings },
+      { label: messages.profile.name, href: routes.profile },
+      { label: discoveries, href: routes.discoveries },
+      { label: messages.settings.name, href: routes.settings },
     ],
   },
 ];
@@ -39,12 +45,12 @@ export function Footer() {
             <p className="flex items-center gap-3 font-display text-[17px] font-medium tracking-[0.38em]">
               <LogoMark /> NEXUS
             </p>
-            <p className="mt-4 text-ink-muted type-body-s">
-              An exploration platform for the NEXUS region. Data is gathered by Explorers and
-              verified by the Galactic Archive.
-            </p>
+            <p className="mt-4 text-ink-muted type-body-s">{about}</p>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-12 sm:grid-cols-3 md:gap-20">
+          <nav
+            aria-label={texts.label}
+            className="grid grid-cols-2 gap-12 sm:grid-cols-3 md:gap-20"
+          >
             {columns.map(({ title, links }) => (
               <div key={title}>
                 <h2 className="type-overline text-ink-muted">{title}</h2>
@@ -65,9 +71,9 @@ export function Footer() {
           </nav>
         </div>
         <div className="mt-16 flex flex-col justify-between gap-3 type-data-s text-ink-muted md:flex-row">
-          <p>© 2296 NEXUS Exploration Initiative</p>
+          <p>{copyright}</p>
           <p className="flex items-center gap-2">
-            <GlowDot tone="explored" /> SIGNAL NX-0001 · LOCKED · 41.000 s
+            <GlowDot tone="explored" /> {ticker}
           </p>
         </div>
       </div>

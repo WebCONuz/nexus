@@ -3,24 +3,30 @@
 import Image from "next/image";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { getObjectHref } from "@/entities/catalog";
-import type { ExplorationStatus, GalaxyId } from "@/entities/core";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { getArtwork } from "@/entities/core";
+import { PlaceSymbol, type Galaxy } from "@/entities/galaxy";
+import { useUnits } from "@/features/settings";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon, PlusIcon, ResetIcon, ZoomOutIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
+import { formatNumber } from "@/shared/lib/format";
 import { createRandom } from "@/shared/lib/random";
+import { convertDistances } from "@/shared/lib/units";
 import { ButtonLink, GlassPanel, IconButton, Tooltip } from "@/shared/ui";
 import {
   CHART,
-  describeObject,
-  describePlace,
-  describeStatus,
+  CHART_RADIUS,
   getChartNodes,
-  getChartRoutes,
   type ChartNode,
   type ChartPoint,
 } from "../model/chart";
 import { centreOn, homeView, panBy, ZOOM, zoomBy } from "../model/chart-view";
 import { useChartView } from "./use-chart-view";
+
+const texts = messages.galaxy.map;
+/** The photograph is a square. The galaxy fills most of it. */
+const PHOTO = CHART_RADIUS * 2.3;
 
 /** Place on the chart as CSS. The variables are set on the layer that holds everything. */
 const at = ({ x, y }: ChartPoint): CSSProperties => ({
@@ -53,14 +59,6 @@ const stars = (() => {
   }));
 })();
 
-const ringColour: Record<ExplorationStatus, string> = {
-  explored: "text-explored",
-  partial: "text-partial",
-  restricted: "text-restricted",
-  uncharted: "text-uncharted",
-  "new-signal": "text-new-signal",
-};
-
 /** Pixels per press of an arrow key. */
 const KEY_STEP = 60;
 const arrows: Readonly<Record<string, readonly [number, number]>> = {
@@ -70,18 +68,15 @@ const arrows: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, -KEY_STEP],
 };
 
-export interface GalaxyChartProps {
-  galaxyId: GalaxyId;
-  name: string;
-}
-
-/** Pannable map of a galaxy with its routes, and the record of the selected object. */
-export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
+/** Pannable map of a galaxy, and the record of the selected place. */
+export function GalaxyChart({ galaxy }: { galaxy: Galaxy }) {
+  const { name } = galaxy;
+  const unit = useUnits();
   const frame = useRef<HTMLDivElement>(null);
-  const { view, gliding, cursor, glide, handlers } = useChartView(frame);
-  const nodes = getChartNodes(galaxyId);
-  const [selectedId, setSelectedId] = useState(nodes[0]?.object.id);
-  const selected = nodes.find(({ object }) => object.id === selectedId);
+  const { view, gliding, glide, handlers } = useChartView(frame);
+  const nodes = getChartNodes(galaxy);
+  const [selectedId, setSelectedId] = useState(nodes[0]?.place.id);
+  const selected = nodes.find(({ place }) => place.id === selectedId);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -100,7 +95,7 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
         ref={frame}
         role="group"
         tabIndex={0}
-        aria-label={`Map of ${name}. Arrow keys move it, plus and minus zoom.`}
+        aria-label={texts.label(name)}
         data-part="chart"
         onKeyDown={onKeyDown}
         {...handlers}
@@ -118,11 +113,14 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
           }
         >
           <div
-            className="absolute mask-radial-from-5% mask-radial-to-95% mask-radial-closest-side opacity-75"
-            style={{ ...at({ x: 100, y: 40 }), ...sized(1000, 560) }}
+            className="absolute mask-radial-from-40% mask-radial-to-100% mask-radial-closest-side opacity-75"
+            style={{
+              ...at({ x: (CHART.width - PHOTO) / 2, y: (CHART.height - PHOTO) / 2 }),
+              ...sized(PHOTO, PHOTO),
+            }}
           >
             <Image
-              src={getEntityArtwork(galaxyId).src}
+              src={getArtwork(galaxy).src}
               alt=""
               fill
               draggable={false}
@@ -140,27 +138,15 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
               <circle key={index} cx={x} cy={y} r={radius} opacity={opacity} className="fill-ink" />
             ))}
             <path d={gridPath} className="stroke-ink/5" vectorEffect="non-scaling-stroke" />
-            {getChartRoutes(galaxyId).map(({ id, from, to, signal }) => (
-              <line
-                key={id}
-                x1={from.x}
-                y1={from.y}
-                x2={to.x}
-                y2={to.y}
-                vectorEffect="non-scaling-stroke"
-                strokeWidth={signal ? 2 : 1}
-                className={cn(signal ? "animate-flow stroke-signal" : "stroke-ink/25")}
-                strokeDasharray={signal ? "6 6" : undefined}
-              />
-            ))}
           </svg>
-          <ul aria-label={`Objects on the map of ${name}`}>
+          <ul aria-label={texts.objects(name)}>
             {nodes.map((node) => (
-              <li key={node.object.id} className="absolute size-0" style={at(node)}>
+              <li key={node.place.id} className="absolute size-0" style={at(node)}>
                 <ChartMarker
                   node={node}
-                  selected={node === selected || node.object.id === selectedId}
-                  onSelect={() => setSelectedId(node.object.id)}
+                  note={convertDistances(node.place.note, unit)}
+                  selected={node.place.id === selectedId}
+                  onSelect={() => setSelectedId(node.place.id)}
                   // Tabbing to a marker outside the window brings it in.
                   onReveal={() => glide((current) => centreOn(current, node))}
                 />
@@ -169,27 +155,26 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
           </ul>
         </div>
 
-        <p
-          data-part="cursor"
-          className="pointer-events-none absolute bottom-4 left-4 rounded-full border border-line bg-canvas/70 px-3 py-2 type-data-s whitespace-nowrap text-ink-secondary md:bottom-6 md:left-6"
-        >
-          <span className="max-md:hidden">{cursor ? "CURSOR " : "CENTRE "}</span>
-          {describePlace(galaxyId, cursor ?? view)}
-          <span className="max-md:hidden"> · ZOOM {view.zoom.toFixed(1)}×</span>
+        <p className="pointer-events-none absolute bottom-4 left-4 rounded-full border border-line bg-canvas/70 px-3 py-2 type-data-s whitespace-nowrap text-ink-secondary md:bottom-6 md:left-6">
+          {content.ui.hud.schematicNote}
+          <span className="max-md:hidden">
+            {" "}
+            · {texts.zoom} {formatNumber(view.zoom, 1)}×
+          </span>
         </p>
       </div>
 
       <GlassPanel
         radius="full"
         role="group"
-        aria-label="Map controls"
+        aria-label={texts.controls}
         className="absolute! top-86 right-4 flex -translate-y-full flex-col gap-0.5 p-1 md:top-auto md:right-6 md:bottom-6 md:translate-y-0"
       >
         <IconButton
           variant="ghost"
           size="sm"
           icon={PlusIcon}
-          label="Zoom in"
+          label={texts.zoomIn}
           disabled={view.zoom >= ZOOM.max}
           onClick={() => glide((current) => zoomBy(current, ZOOM.step))}
         />
@@ -197,7 +182,7 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
           variant="ghost"
           size="sm"
           icon={ZoomOutIcon}
-          label="Zoom out"
+          label={texts.zoomOut}
           disabled={view.zoom <= ZOOM.min}
           onClick={() => glide((current) => zoomBy(current, 1 / ZOOM.step))}
         />
@@ -205,7 +190,7 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
           variant="ghost"
           size="sm"
           icon={ResetIcon}
-          label="Reset the map"
+          label={texts.reset}
           onClick={() => glide(() => homeView)}
         />
       </GlassPanel>
@@ -214,70 +199,55 @@ export function GalaxyChart({ galaxyId, name }: GalaxyChartProps) {
         <GlassPanel
           role="region"
           aria-live="polite"
-          aria-label="Selected object"
+          aria-label={texts.selected}
           className="mt-4 p-5 md:absolute! md:top-6 md:left-6 md:mt-0 md:w-70"
         >
           <div className="flex items-center gap-3">
-            <MarkerSymbol node={selected} />
+            <PlaceSymbol category={selected.place.category} />
             <div className="min-w-0">
-              <h3 className="type-label-m">{selected.object.name}</h3>
-              <p className="mt-0.5 type-data-s text-ink-muted">{describeObject(selected.object)}</p>
+              <h3 className="type-label-m">{selected.place.name}</h3>
+              <p className="mt-0.5 type-data-s text-ink-muted">
+                {convertDistances(selected.place.note, unit)}
+              </p>
             </div>
           </div>
-          <p className="mt-4 text-ink-secondary type-body-s">{selected.object.summary}</p>
-          <ButtonLink
-            href={getObjectHref(selected.object)}
-            variant="glass"
-            icon={ArrowRightIcon}
-            className="mt-4"
-          >
-            {selected.object.kind === "star-system" ? "Open system" : "Open record"}
-          </ButtonLink>
+          <p className="mt-4 text-ink-secondary type-body-s first-letter:uppercase">
+            {selected.object?.summary ?? selected.place.kind}
+          </p>
+          {selected.object && (
+            <ButtonLink
+              href={getObjectHref(selected.object)}
+              variant="glass"
+              icon={ArrowRightIcon}
+              className="mt-4"
+            >
+              {texts.open}
+            </ButtonLink>
+          )}
         </GlassPanel>
       )}
     </div>
   );
 }
 
-const isOnSignalRoute = ({ object }: ChartNode) =>
-  object.kind === "star-system" && object.onSignalRoute;
-
-function MarkerSymbol({ node, selected = false }: { node: ChartNode; selected?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "relative flex size-5 shrink-0 items-center justify-center rounded-full border border-current bg-canvas/50 transition-transform duration-fast group-hover:scale-120",
-        isOnSignalRoute(node) ? "text-signal" : ringColour[node.object.status],
-      )}
-    >
-      <span className="size-1.5 rounded-full bg-ink" />
-      {selected && (
-        <>
-          <span className="absolute -inset-2 rounded-full border border-current/60" />
-          <span className="absolute -inset-4 rounded-full border border-current/25" />
-        </>
-      )}
-    </span>
-  );
-}
-
 interface ChartMarkerProps {
   node: ChartNode;
+  /** The note of the place, with its distance in the chosen unit. */
+  note: string;
   selected: boolean;
   onSelect: () => void;
   onReveal: () => void;
 }
 
-function ChartMarker({ node, selected, onSelect, onReveal }: ChartMarkerProps) {
-  const { object } = node;
+function ChartMarker({ node, note, selected, onSelect, onReveal }: ChartMarkerProps) {
+  const { place, object } = node;
   return (
-    <Tooltip title={object.name} detail={describeStatus(object)}>
+    <Tooltip title={place.name} detail={note}>
       <button
         type="button"
         aria-pressed={selected}
-        aria-label={`${object.name}, ${describeStatus(object)}`}
-        data-marker={object.id}
+        aria-label={`${place.name}, ${note}`}
+        data-marker={place.id}
         onClick={onSelect}
         onDoubleClick={(event) => event.stopPropagation()}
         onFocus={(event) => {
@@ -285,14 +255,21 @@ function ChartMarker({ node, selected, onSelect, onReveal }: ChartMarkerProps) {
         }}
         className="group absolute flex size-9 -translate-1/2 items-center justify-center rounded-full"
       >
-        <MarkerSymbol node={node} selected={selected} />
+        <PlaceSymbol
+          category={place.category}
+          className={cn(
+            "transition-transform duration-fast group-hover:scale-120",
+            selected && "scale-120 ring-4 ring-current/25",
+          )}
+        />
         <span
           className={cn(
             "pointer-events-none absolute left-full type-data-s whitespace-nowrap text-shadow-[0_0_6px_var(--nx-space-black)]",
-            selected ? "ml-2 text-ink" : "text-ink-secondary max-md:text-[10px]",
+            selected || object ? "text-ink" : "text-ink-secondary",
+            !selected && "max-md:text-[10px]",
           )}
         >
-          {object.name}
+          {place.name}
         </span>
       </button>
     </Tooltip>

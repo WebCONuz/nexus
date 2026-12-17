@@ -1,11 +1,10 @@
-import { galaxies } from "@/entities/galaxy";
-import { getPlanetById } from "@/entities/planet";
 import { HyperspaceLink } from "@/features/hyperspace";
-import { PlanetVisual } from "@/features/planet";
 import { routes } from "@/shared/config/routes";
-import { GalaxyIcon, PlanetIcon, SignalIcon } from "@/shared/icons";
+import { content } from "@/shared/content";
+import { ClockIcon, PlanetIcon, SignalIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { ButtonLink, GlassPanel, GlowDot, MetaPill } from "@/shared/ui";
+import { ButtonLink, GlassPanel, GlossaryText, GlowDot, Izoh, MetaPill } from "@/shared/ui";
+import { HeroPlanet } from "../components/hero-planet";
 import { ParallaxSection } from "../components/parallax-section";
 import { StarBackdrop } from "../components/star-backdrop";
 import { MissionBento } from "./mission-bento";
@@ -17,11 +16,9 @@ import { MissionBento } from "./mission-bento";
 const planetBox =
   "absolute -top-6 left-1/2 aspect-square w-[150vw] -translate-x-1/2 md:top-22 md:left-[calc(50%-min(9.2vw,132px))] md:w-[min(65vw,max(940px,min(42vw,1120px)))] md:translate-x-0";
 
-const stats = [
-  { icon: GalaxyIcon, value: String(galaxies.length).padStart(2, "0"), label: "Galaxies" },
-  { icon: PlanetIcon, value: "12.4K", label: "Objects" },
-  { icon: SignalIcon, value: "41.0s", label: "Period" },
-];
+const { hero } = content.landing;
+const [temperature = "", state = ""] = hero.eyebrow.split(" · ");
+const icons = [PlanetIcon, ClockIcon, SignalIcon];
 
 const rise = "motion-safe:animate-rise";
 const delay = (milliseconds: number) => ({ animationDelay: `${milliseconds}ms` });
@@ -37,41 +34,39 @@ export function Hero() {
       </div>
       <div className={cn(planetBox, "-z-10")}>
         <div data-part="planet" data-depth="-22" className="relative size-full">
-          <PlanetVisual />
+          <HeroPlanet />
         </div>
       </div>
       <div className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[calc(50%+280px)] bg-scrim-left opacity-70 md:block" />
       <div className="pointer-events-none absolute inset-x-0 top-56 bottom-0 -z-10 bg-linear-to-b from-canvas/0 to-canvas to-[520px] md:top-155 md:to-[580px]" />
       <PlanetOverlay />
 
-      <div className="relative mx-auto flex min-h-212 max-w-360 items-end px-6 md:block md:min-h-0 md:px-10 md:pt-40 xl:pt-52">
-        <div className="max-w-180">
+      <div className="pointer-events-none relative mx-auto flex min-h-212 max-w-360 items-end px-6 md:block md:min-h-0 md:px-10 md:pt-40 xl:pt-52">
+        <div className="pointer-events-auto max-w-180">
           <div className={rise} style={delay(0)}>
-            <MetaPill tone="explored" label="System status" value="SIGNAL NX-0001 · LOCKED" />
+            <MetaPill tone="explored" label={state} value={temperature} />
           </div>
           <h1 id="hero-title" className="mt-6 type-display-xl">
-            <span className={cn("block", rise)} style={delay(90)}>
-              Beyond{" "}
-            </span>
-            <span className={cn("block", rise)} style={delay(180)}>
-              the Known{" "}
-            </span>
-            <span className={cn("block", rise)} style={delay(270)}>
-              <span className="bg-grad-headline bg-clip-text text-transparent">Universe.</span>
-            </span>
+            {hero.title.map((line, index) => (
+              <span key={line} className={cn("block", rise)} style={delay(90 * (index + 1))}>
+                {index === hero.title.length - 1 ? (
+                  <span className="bg-grad-headline bg-clip-text text-transparent">{line}</span>
+                ) : (
+                  `${line} `
+                )}
+              </span>
+            ))}
           </h1>
           <p
-            className={cn("mt-6 max-w-120 text-ink-secondary type-body-l md:max-lg:max-w-85", rise)}
+            className={cn("mt-6 max-w-135 text-ink-secondary type-body-l md:max-lg:max-w-85", rise)}
             style={delay(380)}
           >
-            Enter NEXUS — a region of space revealed by a single cosmic signal. Navigate four living
-            galaxies in real-time 3D, study thousands of celestial objects and build your own
-            archive of discoveries.
+            <GlossaryText>{hero.lead}</GlossaryText>
           </p>
           <div className={cn("mt-8 flex flex-wrap gap-3", rise)} style={delay(470)}>
-            <HyperspaceLink href={routes.universe}>Begin exploration</HyperspaceLink>
+            <HyperspaceLink href={routes.universe}>{hero.ctaPrimary}</HyperspaceLink>
             <ButtonLink href="#first-signal" variant="glass" icon={SignalIcon}>
-              Discover the signal
+              {hero.ctaSecondary}
             </ButtonLink>
           </div>
         </div>
@@ -86,7 +81,7 @@ export function Hero() {
 
 /** Instruments pinned to the planet. They share its box, so they follow it on every screen. */
 function PlanetOverlay() {
-  const target = getPlanetById("aetherion-prime");
+  const { target, stats } = hero;
   return (
     <div className={cn(planetBox, "pointer-events-none hidden xl:block")}>
       <div data-depth="14" className="relative size-full">
@@ -108,59 +103,52 @@ function PlanetOverlay() {
           />
         </svg>
 
-        <p
-          className={cn(
-            "absolute top-[17%] left-[62%] flex items-center gap-2.5 type-data-s",
-            rise,
-          )}
-          style={delay(900)}
-        >
-          <GlowDot tone="new-signal" className="size-2 animate-pulse" /> ILOS · MOON
-        </p>
-
         <GlassPanel
           radius="full"
-          className={cn("absolute top-[9%] right-[13%] w-22 py-6", rise)}
+          className={cn("absolute top-[9%] right-[13%] w-26 py-6", rise)}
           style={delay(800)}
         >
           <dl className="space-y-7">
-            {stats.map(({ icon: Icon, value, label }) => (
-              <div key={label} className="flex flex-col items-center">
-                <Icon className="size-4.5 text-ink-secondary" />
-                <dt className="order-last mt-1.5 type-data-s text-ink-muted uppercase">{label}</dt>
-                <dd className="mt-1.5 type-data-l">{value}</dd>
-              </div>
-            ))}
+            {stats.map(({ value, label }, index) => {
+              const Icon = icons[index] ?? PlanetIcon;
+              return (
+                <div key={label} className="flex flex-col items-center px-2 text-center">
+                  <Icon className="size-4.5 text-ink-secondary" />
+                  <dt className="order-last mt-1.5 type-data-s text-ink-muted uppercase">
+                    {label}
+                  </dt>
+                  <dd className="mt-1.5 whitespace-nowrap type-data-m">{value}</dd>
+                </div>
+              );
+            })}
           </dl>
         </GlassPanel>
 
-        {target && (
-          <div className={cn("absolute top-[55%] right-[13%] w-70", rise)} style={delay(1000)}>
-            {/* Leader line from the reticle on the surface to the panel. */}
-            <svg
-              aria-hidden
-              viewBox="0 0 130 92"
-              className="absolute top-[-52px] right-full h-23 w-32.5 fill-none stroke-signal"
-            >
-              <path d="M22 22 60 86H130" opacity="0.5" />
-              <circle cx="18" cy="18" r="17" opacity="0.4" strokeDasharray="20 6.7" />
-              <circle cx="18" cy="18" r="3" className="fill-signal stroke-none" />
-            </svg>
-            <GlassPanel radius="lg" className="p-5">
-              <p className="flex items-center gap-2 type-data-s text-signal">
-                <GlowDot tone="new-signal" /> TARGET LOCKED
-              </p>
-              <p className="mt-2 type-card-title">{target.name}</p>
-              <p className="mt-2.5 space-y-1 type-data-s text-ink-secondary *:block">
-                <span>
-                  {target.classification} · {target.planetClass}
-                </span>
-                <span>AE-04 · 21h 14m 08s · +34° 12′</span>
-                <span>Distance 4.82 ly · Δv 0.31c</span>
-              </p>
-            </GlassPanel>
-          </div>
-        )}
+        <div className={cn("absolute top-[55%] right-[13%] w-70", rise)} style={delay(1000)}>
+          {/* Leader line from the reticle on the surface to the panel. */}
+          <svg
+            aria-hidden
+            viewBox="0 0 130 92"
+            className="absolute top-[-52px] right-full h-23 w-32.5 fill-none stroke-signal"
+          >
+            <path d="M22 22 60 86H130" opacity="0.5" />
+            <circle cx="18" cy="18" r="17" opacity="0.4" strokeDasharray="20 6.7" />
+            <circle cx="18" cy="18" r="3" className="fill-signal stroke-none" />
+          </svg>
+          <GlassPanel radius="lg" className="p-5">
+            <p className="flex items-center gap-2 type-data-s text-signal">
+              <GlowDot tone="new-signal" /> {target.label}
+            </p>
+            <p className="pointer-events-auto mt-2 type-card-title">
+              <Izoh term={target.glossaryTerm}>{target.name}</Izoh>
+            </p>
+            <p className="mt-2.5 space-y-1 type-data-s text-ink-secondary *:block">
+              <span>{target.meta}</span>
+              <span>{target.line1}</span>
+              <span>{target.line2}</span>
+            </p>
+          </GlassPanel>
+        </div>
       </div>
     </div>
   );

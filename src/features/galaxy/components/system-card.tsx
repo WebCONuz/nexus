@@ -1,63 +1,44 @@
 import Link from "next/link";
-import { statusLabels } from "@/entities/core";
-import type { StarSystem } from "@/entities/star-system";
-import { routes } from "@/shared/config/routes";
-import { cn } from "@/shared/lib/cn";
+import { getObjectHref } from "@/entities/catalog";
+import { getStarColour, type StarSystem } from "@/entities/star-system";
+import { messages } from "@/shared/i18n";
 import { createRandom } from "@/shared/lib/random";
-import { StatusTag } from "@/shared/ui";
 
-/** Star colour by the first letter of the spectral class. */
-const starColour: Readonly<Record<string, string>> = {
-  A: "fill-ink",
-  G: "fill-partial",
-  K: "fill-(--nx-umbra-300)",
-  M: "fill-umbra",
-};
+const texts = messages.galaxy.systems;
 
 /** A star system as its orbits, seen at an angle. */
 export function SystemCard({ system }: { system: StarSystem }) {
-  const { id, name, starClass, classification, planetCount, moonCount, status } = system;
+  const { name, spectral, planetCount, habitableCount, tag } = system;
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line-subtle bg-surface transition-colors duration-base hover:border-line-strong">
-      <Orbits id={id} count={planetCount ?? 0} starClass={starClass} />
+      <Orbits system={system} />
       <div className="flex flex-1 flex-col p-5">
-        <p className="type-data-s text-ink-muted uppercase">
-          {[starClass, classification].filter(Boolean).join(" · ")}
-        </p>
+        <p className="type-data-s text-ink-muted uppercase">{spectral}</p>
         <h3 className="mt-2 type-h4">
-          <Link href={routes.system(id)} className="after:absolute after:inset-0">
+          <Link href={getObjectHref(system)} className="after:absolute after:inset-0">
             {name}
           </Link>
         </h3>
-        <dl className="mt-3 flex gap-5">
+        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
           {[
-            { label: "planets", value: planetCount },
-            { label: "moons", value: moonCount },
-          ].map(
-            ({ label, value }) =>
-              value !== undefined && (
-                <div key={label} className="flex flex-row-reverse items-baseline gap-1.5">
-                  <dt className="text-ink-muted type-body-s">{label}</dt>
-                  <dd className="type-data-m">{value}</dd>
-                </div>
-              ),
-          )}
+            { label: texts.planets, value: planetCount },
+            { label: texts.habitable, value: habitableCount },
+          ].map(({ label, value }) => (
+            <div key={label} className="flex flex-row-reverse items-baseline gap-1.5">
+              <dt className="text-ink-muted type-body-s">{label}</dt>
+              <dd className="type-data-m">{value}</dd>
+            </div>
+          ))}
         </dl>
-        <div className="mt-auto pt-4">
-          <StatusTag tone={status}>{statusLabels[status]}</StatusTag>
-        </div>
+        <p className="mt-auto pt-4 type-data-s text-signal">{tag}</p>
       </div>
     </article>
   );
 }
 
-interface OrbitsProps {
-  id: string;
-  count: number;
-  starClass: string | undefined;
-}
-
-function Orbits({ id, count, starClass = "" }: OrbitsProps) {
+function Orbits({ system }: { system: StarSystem }) {
+  const { id, planetCount: count } = system;
+  const star = { fill: `var(${getStarColour(system)})` };
   const random = createRandom([...id].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7));
   const orbits = Array.from({ length: count }, (_, index) => ({
     radius: 26 + index * (92 / Math.max(count - 1, 5)),
@@ -84,11 +65,8 @@ function Orbits({ id, count, starClass = "" }: OrbitsProps) {
           </g>
         ))}
       </g>
-      <circle
-        r={16}
-        className={cn("opacity-15", starColour[starClass.charAt(0)] ?? "fill-aetherion")}
-      />
-      <circle r={7} className={starColour[starClass.charAt(0)] ?? "fill-aetherion"} />
+      <circle r={16} style={star} className="opacity-15" />
+      <circle r={7} style={star} />
     </svg>
   );
 }

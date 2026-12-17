@@ -1,55 +1,31 @@
+import { content } from "@/shared/content";
+
 export type InstrumentMode = "universe" | "camera" | "data" | "access";
+
+const { features, stats } = content.landing.instrument;
+
+const modes: readonly InstrumentMode[] = ["universe", "camera", "data", "access"];
 
 /** Each capability is a mode of the preview window, so the list demonstrates what it says. */
 export const capabilities: readonly {
   mode: InstrumentMode;
   title: string;
   description: string;
-}[] = [
-  {
-    mode: "universe",
-    title: "Real-time universe",
-    description: "React Three Fiber scenes with up to 200K instanced stars and custom shaders.",
-  },
-  {
-    mode: "camera",
-    title: "Cinematic camera",
-    description: "GSAP-driven camera rigs — galaxy dives, planet focus, orbit locks.",
-  },
-  {
-    mode: "data",
-    title: "Living data",
-    description: "Every object, coordinate and metric is queryable, filterable, savable.",
-  },
-  {
-    mode: "access",
-    title: "Accessible by design",
-    description: "Reduced-motion mode, full keyboard control, AA-contrast HUD.",
-  },
-];
+}[] = modes.map((mode, index) => {
+  const [title, description] = features[index] ?? [mode, ""];
+  return { mode, title, description };
+});
 
 export function nextMode(mode: InstrumentMode): InstrumentMode {
-  const index = capabilities.findIndex((capability) => capability.mode === mode);
-  return capabilities[(index + 1) % capabilities.length]?.mode ?? mode;
+  return modes[(modes.indexOf(mode) + 1) % modes.length] ?? mode;
 }
 
-export interface PerformanceFigure {
-  /** Counted up from zero. */
-  value: number;
-  decimals?: number;
-  prefix?: string;
-  suffix?: string;
-  label: string;
+/** "< 2,5 s" with its label. The number counts up from zero. */
+export const performanceFigures = stats.map(([text, label]) => ({ text, label }));
+
+/** The text with its number at a point of the count, from 0 to 1. */
+export function countFigure(text: string, progress: number): string {
+  return text.replace(/\d+(?:,(\d+))?/, (figure, decimals: string | undefined) =>
+    (Number(figure.replace(",", ".")) * progress).toFixed(decimals?.length ?? 0).replace(".", ","),
+  );
 }
-
-export const performanceFigures: readonly PerformanceFigure[] = [
-  { value: 200, suffix: "K", label: "stars at most · instanced" },
-  { value: 60, suffix: " fps", label: "target on mid-range GPUs" },
-  { value: 2.5, decimals: 1, prefix: "< ", suffix: " s", label: "target for the largest paint" },
-  { value: 4, label: "galaxies · generated in code" },
-];
-
-export const formatFigure = (
-  { value, decimals = 0, prefix = "", suffix = "" }: PerformanceFigure,
-  progress = 1,
-): string => `${prefix}${(value * progress).toFixed(decimals)}${suffix}`;

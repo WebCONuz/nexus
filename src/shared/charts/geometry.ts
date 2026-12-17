@@ -71,14 +71,22 @@ export interface Arc {
   length: number;
 }
 
-/** Splits a ring of circumference 100 into arcs, with a gap after each one. */
-export function ringArcs(values: readonly number[], gap: number): Arc[] {
+/**
+ * Splits a ring of circumference 100 into arcs, with a gap after each one. A share too small to be
+ * seen still gets an arc of `minimum`, which the others give up in proportion to their size.
+ */
+export function ringArcs(values: readonly number[], gap: number, minimum = 0): Arc[] {
   const total = values.reduce((sum, value) => sum + value, 0);
+  const floor = minimum + gap;
+  const shares = values.map((value) => (value / total) * 100);
+  const tiny = shares.filter((share) => share < floor);
+  const rest = 100 - tiny.reduce((sum, share) => sum + share, 0);
+  const scale = (100 - tiny.length * floor) / rest;
   let start = 0;
-  return values.map((value) => {
-    const share = (value / total) * 100;
-    const arc = { start, length: Math.max(share - gap, 0) };
-    start += share;
+  return shares.map((share) => {
+    const size = share < floor ? floor : share * scale;
+    const arc = { start, length: Math.max(size - gap, 0) };
+    start += size;
     return arc;
   });
 }

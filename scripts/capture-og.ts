@@ -22,7 +22,7 @@ const page = await browser.newPage({
 });
 await page.addInitScript(() => {
   const state = { renderQuality: "ultra", motionLevel: "minimal" };
-  localStorage.setItem("nexus.settings", JSON.stringify({ version: 1, state }));
+  localStorage.setItem("nexus.settings", JSON.stringify({ version: 2, state }));
 });
 // tsx wraps named functions in this helper, which the browser does not have.
 await page.addInitScript("globalThis.__name = (value) => value");

@@ -14,28 +14,28 @@ export interface GalaxyLook {
 }
 
 export const galaxyLooks: Readonly<Record<GalaxyId, GalaxyLook>> = {
-  aetherion: {
+  "somon-yoli": {
     arms: 4,
     twist: 5.4,
     spread: 0.09,
     seed: 4,
     colours: { core: "--nx-text-100", arm: "--nx-aetherion-300", rim: "--nx-aetherion" },
   },
-  veloris: {
+  andromeda: {
     arms: 3,
     twist: 3.2,
     spread: 0.16,
     seed: 12,
     colours: { core: "--nx-text-100", arm: "--nx-veloris-300", rim: "--nx-veloris" },
   },
-  umbra: {
+  "messier-87": {
     arms: 2,
     twist: 4.2,
     spread: 0.12,
     seed: 7,
     colours: { core: "--nx-umbra-300", arm: "--nx-umbra-300", rim: "--nx-umbra" },
   },
-  unknown: {
+  "uzoq-koinot": {
     arms: 2,
     twist: 1.5,
     spread: 0.34,

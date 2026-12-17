@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
-import { getPlanetById } from "@/entities/planet";
-import { useUnits } from "@/features/settings";
-import { getAsset, getEntityArtwork } from "@/shared/config/assets";
+import { getAsset } from "@/shared/config/assets";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import {
   BookmarkIcon,
   ClockIcon,
@@ -20,11 +20,13 @@ import {
   ZoomOutIcon,
 } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { formatCoordinates } from "@/shared/lib/format";
-import { formatLength, formatTemperature } from "@/shared/lib/units";
 import { useReducedMotion } from "@/shared/motion";
 import { GlowDot } from "@/shared/ui";
 import type { InstrumentMode } from "../model/instrument";
+
+const { demo } = content.landing.instrument;
+const texts = messages.landing.instrument;
+const planet = getAsset("neptune");
 
 const navigation = [HomeIcon, GalaxyIcon, OrbitIcon, BookmarkIcon, ClockIcon];
 const controls = [PlusIcon, ZoomOutIcon, ResetIcon, TagIcon, GridIcon, LayersIcon, FullscreenIcon];
@@ -51,22 +53,10 @@ function useFocusDemo(active: boolean): number {
 /** A miniature of the Universe Explorer. Illustration only, so it is hidden from assistive tech. */
 export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
   const reduced = useReducedMotion();
-  const units = useUnits();
-  const target = getPlanetById("thalassa-4");
   const focused = useFocusDemo(mode === "access" && !reduced);
-  if (!target) return null;
 
   const diving = mode === "camera";
   const showPanel = mode === "universe" || mode === "data";
-  const { diameterKm, temperatureC } = target.metrics;
-  const rows = [
-    { label: "Temperature", value: temperatureC && formatTemperature(temperatureC.mean, units) },
-    { label: "Diameter", value: diameterKm && formatLength(diameterKm, units) },
-    {
-      label: "Atmosphere",
-      value: target.atmosphere?.gases.map((gas) => gas.formula).join(" · "),
-    },
-  ];
 
   return (
     <div aria-hidden className="@container relative aspect-4/5 w-full transform-3d sm:aspect-16/10">
@@ -83,7 +73,7 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
             )}
           >
             <Image
-              src={getAsset("aeth").src}
+              src={getAsset("milky").src}
               alt=""
               fill
               sizes="(max-width: 639px) 290vw, 1850px"
@@ -114,13 +104,7 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
           )}
           style={{ scale: diving ? 1 : 0.05 }}
         >
-          <Image
-            src={getEntityArtwork(target.id).src}
-            alt=""
-            fill
-            sizes="256px"
-            className="scale-126 object-cover"
-          />
+          <Image src={planet.src} alt="" fill sizes="256px" className="scale-126 object-cover" />
           <span
             className={cn("absolute inset-0 rounded-full bg-ink", shift, diving && "opacity-0")}
           />
@@ -159,14 +143,14 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
             !diving && "opacity-0",
           )}
         >
-          LOCKED · {target.designation?.toUpperCase()}
+          {texts.locked(demo.name.toUpperCase())}
         </span>
       </div>
 
-      <HudPill className="top-4 left-4">NEXUS / AETHERION / LYRA-VANE</HudPill>
+      <HudPill className="top-4 left-4">{demo.path}</HudPill>
       <HudPill className="top-4 right-4 max-sm:hidden">
         <GlowDot tone="new-signal" className="animate-pulse" />
-        {target.coordinates && formatCoordinates(target.coordinates)}
+        {demo.meta}
       </HudPill>
 
       <div
@@ -221,7 +205,7 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
       >
         <kbd className={cn("rounded-sm px-2 py-1", chrome)}>TAB</kbd>
         <span className={cn("flex items-center gap-2 rounded-sm px-2 py-1", chrome)}>
-          <GlowDot tone="explored" /> REDUCED MOTION
+          <GlowDot tone="explored" /> {texts.reduced}
         </span>
       </div>
 
@@ -235,20 +219,12 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
         )}
       >
         <div className="relative h-24 overflow-hidden rounded-md bg-scene max-sm:hidden @max-xl:hidden @3xl:h-31">
-          <Image
-            src={getEntityArtwork(target.id).src}
-            alt=""
-            fill
-            sizes="240px"
-            className="object-cover"
-          />
+          <Image src={planet.src} alt="" fill sizes="240px" className="object-cover" />
         </div>
-        <p className="type-data-s text-signal uppercase sm:mt-3">
-          Planet · {target.classification}
-        </p>
-        <p className="mt-1 type-card-title">{target.name}</p>
+        <p className="type-data-s text-signal uppercase sm:mt-3">{demo.type}</p>
+        <p className="mt-1 type-card-title">{demo.name}</p>
         <dl className="mt-2">
-          {rows.map(({ label, value }, index) => (
+          {demo.metrics.map(([label, value], index) => (
             <div
               key={label}
               className={cn(
@@ -263,7 +239,7 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
           ))}
         </dl>
         <span className="mt-2.5 block rounded-full bg-ink py-2 text-center text-[11px] leading-4 font-medium tracking-[0.08em] text-ink-inverse uppercase @max-3xl:hidden">
-          Explore details
+          {texts.details}
         </span>
       </div>
     </div>

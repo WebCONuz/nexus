@@ -11,7 +11,7 @@ export interface AreaChartProps extends Omit<PlotProps, "children"> {
   /** Names the chart and its table. */
   label: string;
   samples: readonly { label: string; value: number }[];
-  /** What a sample label is, such as "Latitude". */
+  /** What a sample label is, such as "Kenglik". */
   dimension: string;
   measure: string;
   format: (value: number) => string;
@@ -115,7 +115,7 @@ export function AreaChart({
           />
         </div>
         <Scrubber
-          label={`${label} by ${dimension.toLowerCase()}`}
+          label={`${label}. ${dimension}`}
           count={samples.length}
           index={index}
           valueText={`${sample.label}, ${format(sample.value)}`}

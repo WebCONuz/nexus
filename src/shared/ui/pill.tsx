@@ -69,7 +69,7 @@ export interface MetaPillProps {
   className?: string;
 }
 
-/** Key and value in one pill: "SYSTEM STATUS  SIGNAL NX-0001 · LOCKED". */
+/** Key and value in one pill: "RELIKT NURLANISH  2,725 K". */
 export function MetaPill({ label, value, tone, className }: MetaPillProps) {
   return (
     <span

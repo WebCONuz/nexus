@@ -3,11 +3,12 @@
 import { z } from "zod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { content } from "@/shared/content";
 import { browserStorage } from "@/shared/lib/storage";
 import { explorer } from "./data";
 
 /** Pictures that still read as one at 32 pixels. */
-export const avatarKeys = ["neptune", "venus", "crescent", "hero", "aeth", "cartwheel"] as const;
+export const avatarKeys = ["neptune", "earth", "saturn", "mars", "jupiter", "cartwheel"] as const;
 export type AvatarKey = (typeof avatarKeys)[number];
 
 export const profileSchema = z.object({
@@ -19,7 +20,7 @@ export type Profile = z.infer<typeof profileSchema>;
 
 export const defaultProfile: Profile = {
   name: explorer.name,
-  motto: "Following the signal, one system at a time.",
+  motto: content.landing.hero.title.join(" "),
   avatar: "neptune",
 };
 
@@ -32,7 +33,7 @@ interface ProfileStore extends Profile {
   update: (profile: Profile) => void;
 }
 
-/** What the Explorer changed about themselves. Everything earned stays in the seed data. */
+/** What the Explorer changed about themselves. Their progress comes from the log. */
 export const useProfileStore = create<ProfileStore>()(
   persist((set) => ({ ...defaultProfile, update: (profile) => set(profile) }), {
     name: "nexus.profile",

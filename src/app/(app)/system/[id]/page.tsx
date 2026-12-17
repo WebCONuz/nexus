@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getStarSystemById, starSystems } from "@/entities/star-system";
+import { chartedSystems, getStarSystemById } from "@/entities/star-system";
 import { StarSystemView } from "@/features/star-system";
 
 /** Seed data is complete at build time, so any other id is a 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return starSystems.map(({ id }) => ({ id }));
+  return chartedSystems.map(({ id }) => ({ id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/system/[id]">): Promise<Metadata> {

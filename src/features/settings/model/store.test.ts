@@ -22,8 +22,15 @@ describe("settings store", () => {
     expect(getDragSpeed({ ...defaultSettings, dragSpeed: 50, invertDrag: true })).toBe(-0.5);
   });
 
+  it("keeps the settings of the first edition, without its units", async () => {
+    const state = { starCount: 20_000, units: "imperial", language: "en" };
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, state }));
+    await useSettingsStore.persist.rehydrate();
+    expect(useSettingsStore.getState()).toMatchObject({ starCount: 20_000, units: "ly" });
+  });
+
   it("ignores stored values that fail validation", async () => {
-    localStorage.setItem(KEY, JSON.stringify({ version: 1, state: { starCount: 9e9 } }));
+    localStorage.setItem(KEY, JSON.stringify({ version: 2, state: { starCount: 9e9 } }));
     await useSettingsStore.persist.rehydrate();
     expect(useSettingsStore.getState().starCount).toBe(defaultSettings.starCount);
   });

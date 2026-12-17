@@ -15,7 +15,7 @@ const HEIGHT = WIDTH / 1.5;
 export function PlanetStill() {
   const { planetId, layer } = usePlanetLayers();
   const still = getPlanetStill(planetId, layer);
-  if (!still) return <PrimePhotograph />;
+  if (!still) return <LandingPhotograph />;
   return (
     <Image
       key={layer}
@@ -23,14 +23,15 @@ export function PlanetStill() {
       alt=""
       fill
       preload={layer === "surface"}
+      fetchPriority={layer === "surface" ? "high" : undefined}
       sizes="(max-width: 767px) 130vw, 76vw"
       className="object-contain"
     />
   );
 }
 
-/** Aetherion Prime's source photograph, cropped to its disc. */
-function PrimePhotograph() {
+/** The artist's impression of HD 85512 b, cropped to its disc. */
+function LandingPhotograph() {
   return (
     <div className="absolute inset-0 overflow-hidden mask-radial-from-88% mask-radial-to-100% mask-radial-closest-side">
       <div
@@ -47,7 +48,8 @@ function PrimePhotograph() {
           alt=""
           fill
           preload
-          sizes="(max-width: 767px) 250vw, 110vw"
+          fetchPriority="high"
+          sizes="(max-width: 767px) 150vw, 110vw"
           className="object-cover contrast-120"
         />
       </div>

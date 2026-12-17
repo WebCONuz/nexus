@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { transitions } from "@/shared/motion";
@@ -17,6 +19,8 @@ import {
   type TileSize,
 } from "../model/featured";
 import { DiscoveryTile } from "./discovery-tile";
+
+const texts = messages.landing.featured;
 
 const tileLayout: Record<TileSize, string> = {
   feature: "h-125 md:col-span-2 lg:h-135",
@@ -39,7 +43,7 @@ export function DiscoveryGrid() {
     <>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
         <SegmentedControl
-          label="Category"
+          label={texts.category}
           options={featuredCategories}
           value={category}
           onValueChange={setCategory}
@@ -48,12 +52,12 @@ export function DiscoveryGrid() {
           href={routes.explore}
           className="group/link flex items-center gap-2.5 rounded-full type-label-m"
         >
-          Open the Galactic Archive
+          {content.landing.featured.cta}
           <ArrowRightIcon className="transition-transform duration-base group-hover/link:translate-x-1" />
         </Link>
       </div>
       <p role="status" className="sr-only">
-        {objects.length} discoveries shown
+        {texts.shown(objects.length)}
       </p>
       <ul className="relative mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>

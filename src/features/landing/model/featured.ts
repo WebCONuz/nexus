@@ -1,21 +1,26 @@
 import { getObjectById, type CatalogObject } from "@/entities/catalog";
-import { getAnomalyMetrics } from "@/entities/anomaly";
-import { formatLength, formatTemperature, type UnitSystem } from "@/shared/lib/units";
+import type { Fact } from "@/entities/core";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
+import { formatNumber } from "@/shared/lib/format";
+import { formatLength, formatTemperature } from "@/shared/lib/units";
+
+const [all, planets, blackHoles, spacecraft] = content.landing.featured.tabs;
 
 export const featuredCategories = [
-  { value: "all", label: "All" },
-  { value: "planets", label: "Planets" },
-  { value: "anomalies", label: "Anomalies" },
-  { value: "artifacts", label: "Artifacts" },
+  { value: "all", label: all },
+  { value: "planets", label: planets },
+  { value: "black-holes", label: blackHoles },
+  { value: "spacecraft", label: spacecraft },
 ] as const;
 export type FeaturedCategory = (typeof featuredCategories)[number]["value"];
 
-/** Chosen by hand. The first object of a list gets the large tile. */
+/** The first object of a list gets the large tile. "all" follows the design. */
 const picks: Record<FeaturedCategory, readonly string[]> = {
-  all: ["the-hollow-eye", "cinder-reach", "seraph-9", "thalassa-4", "the-vey-shard"],
-  planets: ["aetherion-prime", "cinder-reach", "seraph-9", "thalassa-4", "halcyon"],
-  anomalies: ["the-hollow-eye", "wheel-of-oran", "halo-of-sirel"],
-  artifacts: ["the-vey-shard", "monolith-of-vey"],
+  all: ["sagittarius-a", "wasp-19b", "venera", "neptun", "oumuamua"],
+  planets: ["yer", "wasp-19b", "venera", "neptun", "saturn"],
+  "black-holes": ["sagittarius-a", "messier-87"],
+  spacecraft: ["voyager-1", "jeyms-uebb"],
 };
 
 export const getFeatured = (category: FeaturedCategory): CatalogObject[] =>
@@ -32,32 +37,16 @@ export function getTileSizes(count: number): TileSize[] {
   });
 }
 
-export interface TileMetric {
-  label: string;
-  value: string;
-}
+const MAX_METRICS = 3;
 
 /** Up to three figures for the large tile. */
-export function getTileMetrics(object: CatalogObject, units: UnitSystem): TileMetric[] {
-  switch (object.kind) {
-    case "anomaly":
-      return [
-        ...getAnomalyMetrics(object, units).slice(0, 2),
-        ...(object.hazard ? [{ label: "Hazard", value: `Level ${object.hazard}` }] : []),
-      ];
-    case "planet": {
-      const { diameterKm, gravityG, temperatureC } = object.metrics;
-      return [
-        ...(diameterKm ? [{ label: "Diameter", value: formatLength(diameterKm, units) }] : []),
-        ...(gravityG ? [{ label: "Gravity", value: `${gravityG} g` }] : []),
-        ...(temperatureC
-          ? [{ label: "Mean", value: formatTemperature(temperatureC.mean, units) }]
-          : []),
-      ];
-    }
-    case "artifact":
-      return [{ label: "NX-0001 pulse", value: object.carriesSignal ? "Active" : "Silent" }];
-    default:
-      return [];
-  }
+export function getTileMetrics(object: CatalogObject): Fact[] {
+  if ("metrics" in object) return object.metrics.slice(0, MAX_METRICS);
+  if (object.kind !== "planet") return [];
+  const { metrics: labels } = messages.planet;
+  return [
+    { label: labels.diameter, value: formatLength(object.diameterKm) },
+    { label: labels.gravity, value: `${formatNumber(object.gravityMs2)} ${labels.gravityUnit}` },
+    { label: labels.temperature, value: formatTemperature(object.meanTempC) },
+  ];
 }

@@ -47,6 +47,8 @@ export function useSectionReveal<T extends HTMLElement>({
           type: "lines",
           mask: "lines",
           autoSplit: true,
+          // Whole lines need no aria-label, which ARIA does not allow on a span anyway.
+          aria: "none",
           onSplit: (split) =>
             gsap.from(split.lines, {
               y: 40,

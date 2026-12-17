@@ -10,7 +10,7 @@ export interface DropdownOption<T extends string> {
 }
 
 export interface DropdownProps<T extends string> {
-  /** Shown before the value: "Sort  Recently discovered". */
+  /** Shown before the value: "Saralash  Eng yaqin". */
   label: string;
   options: readonly DropdownOption<T>[];
   value: T;

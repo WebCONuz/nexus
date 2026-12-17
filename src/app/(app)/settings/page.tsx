@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { SettingsView } from "@/features/settings";
+import { messages } from "@/shared/i18n";
 
 export const metadata: Metadata = {
-  title: "Settings",
-  description: "Render quality, motion, sound, camera and interface preferences.",
+  title: messages.settings.name,
+  description: messages.settings.lead,
 };
 
 export default function SettingsPage() {

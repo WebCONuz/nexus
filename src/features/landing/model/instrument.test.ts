@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { capabilities, formatFigure, nextMode, performanceFigures } from "./instrument";
+import { content } from "@/shared/content";
+import { capabilities, countFigure, nextMode, performanceFigures } from "./instrument";
 
 describe("instrument", () => {
   it("cycles through every mode and back", () => {
@@ -9,13 +10,13 @@ describe("instrument", () => {
     expect(mode).toBe("universe");
   });
 
-  it("formats figures at any point of the count", () => {
-    expect(performanceFigures.map((figure) => formatFigure(figure))).toEqual([
-      "200K",
-      "60 fps",
-      "< 2.5 s",
-      "4",
-    ]);
-    expect(formatFigure(performanceFigures[0]!, 0.5)).toBe("100K");
+  it("counts every figure up to its text", () => {
+    for (const { text } of performanceFigures) expect(countFigure(text, 1)).toBe(text);
+    expect(countFigure("200 ming", 0.5)).toBe("100 ming");
+    expect(countFigure("< 2,5 s", 0)).toBe("< 0,0 s");
+  });
+
+  it("gives the number of explanations that the glossary has", () => {
+    expect(performanceFigures.at(-1)?.text).toBe(String(content.glossary.length));
   });
 });

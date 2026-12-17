@@ -1,19 +1,23 @@
 import { routes } from "@/shared/config/routes";
+import { messages } from "@/shared/i18n";
 import { SignalIcon } from "@/shared/icons";
 import { ButtonLink, EmptyState } from "@/shared/ui";
 
+const texts = messages.shell.notFound;
+
 export default function NotFound() {
   return (
-    <main id="main" className="flex min-h-dvh items-center justify-center">
+    <main id="main" className="relative flex min-h-dvh items-center justify-center">
+      <p className="absolute top-12 type-overline text-ink-muted">{texts.overline}</p>
       <EmptyState
         icon={SignalIcon}
-        title="No signal at these coordinates"
-        description="This sector is empty, or it has not been charted yet."
+        title={texts.title}
+        description={texts.text}
         actions={
           <>
-            <ButtonLink href={routes.universe}>Return to universe</ButtonLink>
-            <ButtonLink href={routes.explore} variant="glass">
-              Search the archive
+            <ButtonLink href={routes.explore}>{texts.explore}</ButtonLink>
+            <ButtonLink href={routes.home} variant="glass">
+              {texts.home}
             </ButtonLink>
           </>
         }

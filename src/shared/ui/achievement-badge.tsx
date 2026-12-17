@@ -1,3 +1,4 @@
+import { messages } from "@/shared/i18n";
 import type { Icon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 
@@ -54,7 +55,11 @@ export function AchievementBadge({
         <p className={cn("type-label-m", !unlocked && "text-ink-secondary")}>{name}</p>
         {requirement && <p className="mt-0.5 type-label-s text-ink-muted">{requirement}</p>}
         <p className={cn("mt-1 type-data-s", unlocked ? "text-violet" : "text-ink-muted")}>
-          {unlocked ? "UNLOCKED" : progress === undefined ? "LOCKED" : `LOCKED · ${progress}%`}
+          {unlocked
+            ? messages.achievements.unlocked
+            : [messages.achievements.locked, progress !== undefined && `${progress}%`]
+                .filter(Boolean)
+                .join(" · ")}
         </p>
       </div>
     </div>

@@ -5,10 +5,10 @@ import { cameraDistance, overview, ZOOM_RANGE, zoomBy } from "./galaxy-map";
 describe("galaxy map camera", () => {
   it("keeps zoom in range and the focus in place", () => {
     const close = Array.from({ length: 9 }).reduce<typeof overview>((view) => zoomBy(view, 1), {
-      focus: "umbra",
+      focus: "messier-87",
       zoom: 0,
     });
-    expect(close).toEqual({ focus: "umbra", zoom: ZOOM_RANGE.max });
+    expect(close).toEqual({ focus: "messier-87", zoom: ZOOM_RANGE.max });
     expect(zoomBy({ focus: null, zoom: ZOOM_RANGE.min }, -1).zoom).toBe(ZOOM_RANGE.min);
   });
 
@@ -18,7 +18,7 @@ describe("galaxy map camera", () => {
 
   it("moves closer to a focused galaxy and back on narrow screens", () => {
     const wide = cameraDistance(overview, 2);
-    expect(cameraDistance({ focus: "veloris", zoom: 0 }, 2)).toBeLessThan(wide);
+    expect(cameraDistance({ focus: "andromeda", zoom: 0 }, 2)).toBeLessThan(wide);
     expect(cameraDistance(overview, 1)).toBeCloseTo(wide * 2);
     expect(cameraDistance(overview, 3)).toBe(wide);
   });

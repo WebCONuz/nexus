@@ -1,13 +1,18 @@
-import { getRelatedObjects } from "@/entities/catalog";
-import type { Planet } from "@/entities/planet";
+import { getObjectById, getRelatedObjects } from "@/entities/catalog";
+import type { Planet, PlanetDetail } from "@/entities/planet";
 import { CatalogCard, VisitRecorder } from "@/features/discoveries";
-import { HistoryTimeline, SectionHeader } from "@/shared/ui";
+import { messages } from "@/shared/i18n";
+import { GlossaryText, HistoryTimeline, SectionHeader } from "@/shared/ui";
+import { NeighbourCard } from "./components/neighbour-card";
 import { PlanetAnalysis } from "./components/planet-analysis";
 import { PlanetHero } from "./components/planet-hero";
 import { PlanetMetrics } from "./components/planet-metrics";
 
+const texts = messages.planet;
+
+/** The charts and the history are there only for planets with sources for them. */
 export function PlanetView({ planet }: { planet: Planet }) {
-  const related = getRelatedObjects(planet);
+  const { detail, history } = planet;
   return (
     <>
       <VisitRecorder id={planet.id} />
@@ -18,16 +23,16 @@ export function PlanetView({ planet }: { planet: Planet }) {
             <SectionHeader
               id="overview-title"
               index="01"
-              overline="Overview"
-              title={planet.overview?.title ?? planet.classification}
+              overline={texts.overview}
+              title={detail?.overview.title ?? planet.classification}
             />
             <p className="mt-6 text-ink-secondary type-body-l">
-              {planet.description ?? planet.summary}
+              <GlossaryText>{planet.description ?? planet.summary}</GlossaryText>
             </p>
           </div>
-          {planet.overview && (
+          {detail && (
             <ul className="space-y-3">
-              {planet.overview.facts.map((fact) => (
+              {detail.overview.facts.map((fact) => (
                 <li
                   key={fact.title}
                   className="rounded-lg border border-line-subtle bg-surface p-5.5"
@@ -44,65 +49,69 @@ export function PlanetView({ planet }: { planet: Planet }) {
           <SectionHeader
             id="metrics-title"
             index="02"
-            overline="Scientific metrics"
-            title="Measured readings"
+            overline={texts.metrics.overline}
+            title={texts.metrics.title}
           />
           <div className="mt-10">
             <PlanetMetrics planet={planet} />
           </div>
+          <p className="mt-5 type-data-s text-ink-muted">
+            {messages.common.source}: {texts.metrics.source}
+          </p>
         </section>
 
-        <section aria-labelledby="analysis-title">
-          <SectionHeader
-            id="analysis-title"
-            index="03"
-            overline="Planet analysis"
-            title="Live readings · updated every pass"
-          />
-          {planet.analysis ? (
-            <PlanetAnalysis analysis={planet.analysis} atmosphere={planet.atmosphere} />
-          ) : (
-            <p className="mt-10 text-ink-secondary type-body-m">
-              {planet.name} needs more survey passes before its readings can be charted.
-            </p>
-          )}
-        </section>
+        {detail && (
+          <section aria-labelledby="analysis-title">
+            <SectionHeader
+              id="analysis-title"
+              index="03"
+              overline={texts.analysis.overline}
+              title={texts.analysis.title}
+            />
+            <PlanetAnalysis detail={detail} />
+          </section>
+        )}
 
         <section aria-labelledby="related-title">
           <SectionHeader
             id="related-title"
-            index="04"
-            overline="Related objects"
-            title={`Neighbours of ${planet.name}`}
+            index={detail ? "04" : "03"}
+            overline={texts.related.overline}
+            title={texts.related.title(planet.name)}
           />
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {related.map((object) => (
-              <li key={object.id}>
-                <CatalogCard object={object} />
-              </li>
-            ))}
+            {detail ? <Neighbours neighbours={detail.neighbours} /> : <Related planet={planet} />}
           </ul>
         </section>
 
-        {planet.history.length > 0 && (
+        {history.length > 0 && (
           <section aria-labelledby="history-title">
             <SectionHeader
               id="history-title"
               index="05"
-              overline="Discovery history"
-              title="From a point of light to a world"
+              overline={texts.history.overline}
+              title={texts.history.title}
             />
-            <HistoryTimeline
-              className="mt-10"
-              events={planet.history.map(({ cycle, title, description }) => ({
-                date: `Cycle ${cycle}`,
-                title,
-                description,
-              }))}
-            />
+            <HistoryTimeline className="mt-10" events={history} />
           </section>
         )}
       </div>
     </>
   );
+}
+
+function Neighbours({ neighbours }: Pick<PlanetDetail, "neighbours">) {
+  return neighbours.map((neighbour) => (
+    <li key={neighbour.id}>
+      <NeighbourCard neighbour={neighbour} object={getObjectById(neighbour.id)} />
+    </li>
+  ));
+}
+
+function Related({ planet }: { planet: Planet }) {
+  return getRelatedObjects(planet).map((object) => (
+    <li key={object.id}>
+      <CatalogCard object={object} />
+    </li>
+  ));
 }

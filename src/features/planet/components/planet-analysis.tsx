@@ -1,189 +1,119 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
-import { getGasShares, type Planet, type PlanetAnalysis as Analysis } from "@/entities/planet";
-import { useUnits } from "@/features/settings";
-import { AreaChart, BarChart, DonutChart, ticks, Treemap, type Domain } from "@/shared/charts";
+import { useRef, type ReactNode } from "react";
+import type { PlanetDetail } from "@/entities/planet";
+import { AreaChart, BarChart, DonutChart, ticks, Treemap } from "@/shared/charts";
+import { messages } from "@/shared/i18n";
 import { formatNumber } from "@/shared/lib/format";
-import { convertTemperature, getDegreeSign, type UnitSystem } from "@/shared/lib/units";
+import { formatTemperature } from "@/shared/lib/units";
 import { gsapEases, useReducedMotion } from "@/shared/motion";
 import { gsap, useGSAP } from "@/shared/motion/gsap";
-import { SegmentedControl, type SegmentedControlProps } from "@/shared/ui";
-import { toEnergyBars, toGasShares, toLatitudeSamples, toTiles } from "../model/analysis";
+import { GlossaryText } from "@/shared/ui";
+import { toCarbonBars, toGasShares, toLatitudeSamples, toTiles } from "../model/analysis";
 
-interface ChartCardProps<T extends string> {
+const texts = messages.planet.analysis;
+
+interface ChartCardProps {
   title: string;
-  subtitle: string;
-  control: Pick<SegmentedControlProps<T>, "label" | "options" | "value" | "onValueChange">;
+  subtitle: ReactNode;
   children: ReactNode;
+  /** Where the numbers come from, or how far to trust them. */
+  note?: string;
 }
 
-function ChartCard<T extends string>({ title, subtitle, control, children }: ChartCardProps<T>) {
+function ChartCard({ title, subtitle, children, note }: ChartCardProps) {
   return (
     <li
       data-part="chart"
       className="flex min-w-0 flex-col rounded-[22px] border border-line-subtle bg-surface p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div>
-          <h3 className="type-card-title">{title}</h3>
-          <p className="mt-1 type-data-s text-ink-muted uppercase">{subtitle}</p>
-        </div>
-        <SegmentedControl size="sm" {...control} />
-      </div>
+      <h3 className="type-card-title">{title}</h3>
+      <p className="mt-1 type-data-s text-ink-muted">{subtitle}</p>
       <div className="mt-7 flex flex-1 flex-col justify-center">{children}</div>
+      {note && <p className="mt-5 type-data-s text-ink-muted">{note}</p>}
     </li>
   );
 }
 
-const temperatureLayers = [
-  { value: "surface", label: "Surface" },
-  { value: "upper", label: "Upper atm." },
-] as const;
-/** Shared by both layers, so switching shows the real difference. */
-const temperatureScales: Record<UnitSystem, { domain: Domain; step: number }> = {
-  metric: { domain: { min: -80, max: 40 }, step: 40 },
-  imperial: { domain: { min: -120, max: 120 }, step: 60 },
-};
+const temperatureDomain = { min: -40, max: 40 };
+const temperatureTicks = ticks(temperatureDomain, 20).map((value) => ({
+  value,
+  label: `${formatNumber(value)}°`,
+}));
 
-function TemperatureCard({ temperature }: { temperature: Analysis["temperature"] }) {
-  const [layer, setLayer] = useState<keyof Analysis["temperature"]>("surface");
-  const units = useUnits();
-  const { domain, step } = temperatureScales[units];
-  const sign = getDegreeSign(units);
-  const samples = toLatitudeSamples(
-    temperature[layer].map((value) => convertTemperature(value, units)),
-  );
+function TemperatureCard({ temperature }: { temperature: PlanetDetail["temperature"] }) {
+  const samples = toLatitudeSamples(temperature.equatorC);
   return (
     <ChartCard
-      title="Temperature distribution"
-      subtitle={`${sign} by latitude · ${layer === "surface" ? "surface" : "upper atmosphere"}`}
-      control={{
-        label: "Temperature layer",
-        options: temperatureLayers,
-        value: layer,
-        onValueChange: setLayer,
-      }}
+      title={texts.temperature}
+      subtitle={texts.temperatureSubtitle}
+      note={temperature.note}
     >
       <AreaChart
-        label="Temperature distribution"
-        dimension="Latitude"
-        measure="Temperature"
+        label={texts.temperature}
+        dimension={texts.latitude}
+        measure={texts.temperatureMeasure}
         samples={samples}
-        format={(value) => `${formatNumber(Math.round(value * 10) / 10)} ${sign}`}
-        domain={domain}
-        ticks={ticks(domain, step).map((value) => ({ value, label: `${formatNumber(value)}°` }))}
-        axisLabels={["90°S", "0°", "90°N"]}
+        format={formatTemperature}
+        domain={temperatureDomain}
+        ticks={temperatureTicks}
+        axisLabels={texts.latitudeAxis}
         rest={Math.floor(samples.length / 2)}
       />
     </ChartCard>
   );
 }
 
-type Basis = "volume" | "mass";
-const atmosphereBases = [
-  { value: "volume", label: "Volume" },
-  { value: "mass", label: "Mass" },
-] as const;
-
-function AtmosphereCard({ atmosphere }: { atmosphere: NonNullable<Planet["atmosphere"]> }) {
-  const [basis, setBasis] = useState<Basis>("volume");
-  const gases = getGasShares(atmosphere, basis);
-  if (!gases) return null;
-  const pressure =
-    atmosphere.pressureBar === undefined ? undefined : formatNumber(atmosphere.pressureBar);
+function AtmosphereCard({ atmosphere }: { atmosphere: PlanetDetail["atmosphere"] }) {
+  const pressure = formatNumber(atmosphere.pressureBar);
   return (
-    <ChartCard
-      title="Atmospheric composition"
-      subtitle={[`By ${basis}`, pressure && `${pressure} bar`].filter(Boolean).join(" · ")}
-      control={{
-        label: "Composition by",
-        options: atmosphereBases,
-        value: basis,
-        onValueChange: setBasis,
-      }}
-    >
-      <DonutChart label={`Gases by ${basis}`} shares={toGasShares(gases)}>
-        <p className="font-mono text-[26px] leading-8 tracking-tight">{pressure ?? gases.length}</p>
-        <p className="type-data-s text-ink-muted uppercase">{pressure ? "bar" : "gases"}</p>
+    <ChartCard title={texts.atmosphere} subtitle={texts.atmosphereSubtitle(pressure)}>
+      <DonutChart label={texts.atmosphere} shares={toGasShares(atmosphere.gases)}>
+        <p className="font-mono text-[26px] leading-8 tracking-tight">{pressure}</p>
+        <p className="type-data-s text-ink-muted uppercase">{messages.planet.metrics.bar}</p>
       </DonutChart>
     </ChartCard>
   );
 }
 
-const coverageLayers = [
-  { value: "surface", label: "Surface" },
-  { value: "subOcean", label: "Sub-ocean" },
-] as const;
-
-function CoverageCard({ coverage }: { coverage: Analysis["coverage"] }) {
-  const [layer, setLayer] = useState<keyof Analysis["coverage"]>("surface");
+function CoverageCard({ coverage }: { coverage: PlanetDetail["coverage"] }) {
   return (
-    <ChartCard
-      title="Surface coverage"
-      subtitle={`Percent of ${layer === "surface" ? "surface" : "ocean floor"} area`}
-      control={{
-        label: "Coverage layer",
-        options: coverageLayers,
-        value: layer,
-        onValueChange: setLayer,
-      }}
-    >
-      <Treemap label="Surface coverage" shares={toTiles(coverage[layer])} />
+    <ChartCard title={texts.surface} subtitle={texts.surfaceSubtitle}>
+      <Treemap label={texts.surface} shares={toTiles(coverage)} />
     </ChartCard>
   );
 }
 
-type Range = "24" | "96";
-const energyRanges = [
-  { value: "24", label: "24c" },
-  { value: "96", label: "96c" },
-] as const;
-const energyDomain = { min: 0, max: 5 };
-const energyTicks = ticks(energyDomain, 2).map((value) => ({ value, label: `${value}×` }));
+const carbonDomain = { min: 0, max: 450 };
+const carbonTicks = ticks(carbonDomain, 150).map((value) => ({ value, label: String(value) }));
 
-function EnergyCard({ energy }: { energy: Analysis["energy"] }) {
-  const [range, setRange] = useState<Range>("24");
-  const bars = toEnergyBars(energy, range === "24" ? { count: 24 } : { count: 96, group: 4 });
-  const values = bars.map(({ value }) => value);
+function CarbonDioxideCard({ carbonDioxide }: { carbonDioxide: PlanetDetail["carbonDioxide"] }) {
+  const { title, unit, source, footnote, threshold } = carbonDioxide;
+  const bars = toCarbonBars(carbonDioxide);
   return (
     <ChartCard
-      title="Energy activity"
-      subtitle={`Emission index · last ${range} cycles`}
-      control={{
-        label: "Energy range",
-        options: energyRanges,
-        value: range,
-        onValueChange: setRange,
-      }}
+      title={title}
+      subtitle={<GlossaryText>{unit}</GlossaryText>}
+      note={`${footnote} ${texts.source}: ${source}`}
     >
       <BarChart
-        label="Energy activity"
-        dimension="Cycle"
-        measure="Emission index"
+        label={title}
+        dimension={texts.year}
+        measure={texts.concentration}
         bars={bars}
-        format={(value) => `${formatNumber(value)}×`}
-        domain={energyDomain}
-        ticks={energyTicks}
-        axisLabels={[
-          `${range} cycles ago`,
-          ...(range === "96" ? ["Peak of every 4"] : []),
-          "Latest pass",
-        ]}
-        threshold={{ value: energy.threshold, label: "Threshold" }}
-        rest={values.indexOf(Math.max(...values))}
+        format={(value) => `${formatNumber(value)} ${unit}`}
+        domain={carbonDomain}
+        ticks={carbonTicks}
+        axisLabels={[bars[0]?.label ?? "", bars.at(-1)?.label ?? ""]}
+        threshold={{ value: threshold, label: texts.threshold }}
+        rest={bars.length - 1}
       />
     </ChartCard>
   );
 }
 
-export interface PlanetAnalysisProps {
-  analysis: Analysis;
-  atmosphere: Planet["atmosphere"];
-}
-
 /** Four charts that draw themselves once, when they scroll into view. */
-export function PlanetAnalysis({ analysis, atmosphere }: PlanetAnalysisProps) {
+export function PlanetAnalysis({ detail }: { detail: PlanetDetail }) {
   const root = useRef<HTMLUListElement>(null);
   const reduced = useReducedMotion();
 
@@ -213,10 +143,10 @@ export function PlanetAnalysis({ analysis, atmosphere }: PlanetAnalysisProps) {
 
   return (
     <ul ref={root} className="mt-10 grid gap-4 lg:grid-cols-2">
-      <TemperatureCard temperature={analysis.temperature} />
-      {atmosphere && <AtmosphereCard atmosphere={atmosphere} />}
-      <CoverageCard coverage={analysis.coverage} />
-      <EnergyCard energy={analysis.energy} />
+      <TemperatureCard temperature={detail.temperature} />
+      <AtmosphereCard atmosphere={detail.atmosphere} />
+      <CoverageCard coverage={detail.coverage} />
+      <CarbonDioxideCard carbonDioxide={detail.carbonDioxide} />
     </ul>
   );
 }

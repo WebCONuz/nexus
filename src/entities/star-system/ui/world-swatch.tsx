@@ -1,14 +1,16 @@
 import Image from "next/image";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { getArtwork } from "@/entities/core";
+import { getPlanetById } from "@/entities/planet";
 import { cn } from "@/shared/lib/cn";
 import type { World } from "../worlds";
 
 /** A small round picture of a world: its photograph, or its painted colours without a record. */
 export function WorldSwatch({ world, className }: { world: World; className?: string }) {
   const { planetId, look } = world;
-  return planetId ? (
+  const planet = planetId ? getPlanetById(planetId) : undefined;
+  return planet ? (
     <Image
-      src={getEntityArtwork(planetId).src}
+      src={getArtwork(planet).src}
       alt=""
       width={36}
       height={36}

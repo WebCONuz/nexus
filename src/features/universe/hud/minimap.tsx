@@ -3,16 +3,19 @@
 import { useEffect, useRef } from "react";
 import { galaxies } from "@/entities/galaxy";
 import type { GalaxyId } from "@/entities/core";
+import { messages } from "@/shared/i18n";
 import { GlassPanel } from "@/shared/ui";
 import { useCameraStore, type CameraPose } from "../model/camera-store";
 import { regions } from "../model/layout";
 import { FIELD_OF_VIEW } from "../model/view";
 
+const texts = messages.universe;
+
 const fills: Record<GalaxyId, string> = {
-  aetherion: "fill-aetherion",
-  veloris: "fill-veloris",
-  umbra: "fill-umbra",
-  unknown: "fill-unknown",
+  "somon-yoli": "fill-azure",
+  andromeda: "fill-amethyst",
+  "messier-87": "fill-ember",
+  "uzoq-koinot": "fill-abyss",
 };
 
 /** The view cone, drawn pointing up and placed by a transform. */
@@ -50,11 +53,16 @@ export function Minimap({ currentId, onSelect }: MinimapProps) {
   return (
     <GlassPanel radius="lg" className="h-37.5 w-55 overflow-hidden">
       <p className="absolute top-3 left-3.5 font-mono text-[10px] leading-3 text-ink-muted">
-        NEXUS · OVERVIEW
+        {texts.minimap}
       </p>
-      <svg viewBox="-34 -36 68 54" className="size-full" role="group" aria-label="Region overview">
+      <svg
+        viewBox="-38 -46 76 64"
+        className="size-full"
+        role="group"
+        aria-label={texts.minimapLabel}
+      >
         <path
-          d="M-34 0H34M0 -36V18M-34 -18H34M-17 -36V18M17 -36V18"
+          d="M-38 0H38M0 -46V18M-38 -18H38M-17 -46V18M17 -46V18"
           className="fill-none stroke-ink/6"
           strokeWidth={0.2}
         />
@@ -69,7 +77,7 @@ export function Minimap({ currentId, onSelect }: MinimapProps) {
               key={id}
               role="button"
               tabIndex={0}
-              aria-label={`Focus ${name}`}
+              aria-label={texts.focusOn(name)}
               aria-pressed={id === currentId}
               onClick={() => onSelect(id)}
               onKeyDown={(event) => {

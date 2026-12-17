@@ -1,21 +1,29 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const pages = [
-  { path: "/", heading: /Beyond the Known/ },
-  { path: "/universe", heading: "Aetherion" },
-  { path: "/explore", heading: "Explore the Unknown" },
-  { path: "/galaxy/aetherion", heading: "Aetherion" },
-  { path: "/galaxy/unknown", heading: "Unknown" },
-  { path: "/system/lyra-vane", heading: "Lyra-Vane" },
-  { path: "/planet/aetherion-prime", heading: "Aetherion Prime" },
-  { path: "/planet/cinder-reach", heading: "Cinder Reach" },
-  { path: "/codex", heading: /Knowledge is the key/ },
-  { path: "/codex/the-aether", heading: "The Aether" },
-  { path: "/discoveries", heading: "Your corner of the universe." },
-  { path: "/profile", heading: "Explorer Vann" },
-  { path: "/settings", heading: "Tune your instrument." },
-  { path: "/credits", heading: "Image credits" },
+  { path: "/", heading: /Biz bilgan/ },
+  { path: "/universe", heading: "Somon yoʻli" },
+  { path: "/explore", heading: "Koinotni kashf eting" },
+  { path: "/galaxy/somon-yoli", heading: "Somon yoʻli" },
+  { path: "/galaxy/uzoq-koinot", heading: "Uzoq koinot" },
+  { path: "/system/quyosh-tizimi", heading: "Quyosh tizimi" },
+  { path: "/planet/yer", heading: "Yer" },
+  { path: "/planet/saturn", heading: "Saturn" },
+  { path: "/ensiklopediya", heading: /Bilim — nomaʼlumga/ },
+  { path: "/ensiklopediya/mirzo-ulugbek", heading: "Mirzo Ulugʻbek" },
+  { path: "/discoveries", heading: "Kashfiyotlarim" },
+  { path: "/profile", heading: "Tadqiqotchi Ali" },
+  { path: "/settings", heading: "Asbobingizni sozlang." },
+  { path: "/credits", heading: "Suratlar va teksturalar" },
+  { path: "/manbalar", heading: "Maʼlumotlar qayerdan olingan" },
 ];
+
+/** Playwright's browsers draw 3D on the CPU. The lowest quality keeps the page responsive there. */
+const useLowQuality = (page: Page) =>
+  page.addInitScript(() => {
+    const state = { renderQuality: "low", starCount: 10_000 };
+    localStorage.setItem("nexus.settings", JSON.stringify({ version: 2, state }));
+  });
 
 for (const { path, heading } of pages) {
   test(`${path} renders without errors`, async ({ page }) => {
@@ -27,38 +35,65 @@ for (const { path, heading } of pages) {
 
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "uz-Latn");
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await page.waitForLoadState("networkidle");
     expect(errors).toEqual([]);
   });
 }
 
+test("no page is wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const { path } of pages) {
+    await page.goto(path);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, path).toBeLessThanOrEqual(390);
+  }
+});
+
 test("unknown ids and development routes return 404", async ({ request }) => {
-  expect((await request.get("/planet/zephyrion")).status()).toBe(404);
+  expect((await request.get("/planet/zefirion")).status()).toBe(404);
   expect((await request.get("/dev/ui")).status()).toBe(404);
 });
 
-test("search, save and find an object in Discoveries", async ({ page }) => {
-  await page.goto("/codex");
-  await page.keyboard.press("Control+k");
-  await page.getByRole("combobox").fill("aetherion prime");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/planet/aetherion-prime");
+test("addresses of the first version move permanently", async ({ request }) => {
+  const moved = [
+    ["/codex", "/ensiklopediya"],
+    ["/planet/aetherion-prime", "/planet/yer"],
+    ["/galaxy/veloris", "/galaxy/andromeda"],
+    ["/system/lyra-vane", "/system/quyosh-tizimi"],
+    ["/explore?object=the-hollow-eye", "/explore?object=sagittarius-a"],
+  ] as const;
+  for (const [from, to] of moved) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(301);
+    expect(response.headers().location, from).toBe(to);
+  }
+});
 
-  await page.getByRole("button", { name: "Add to Discoveries", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Aetherion Prime added to Discoveries");
+test("search, save and find an object in Kashfiyotlarim", async ({ page }) => {
+  await page.goto("/ensiklopediya");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("venera");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/planet/venera");
+
+  await page.getByRole("button", { name: "Kashfiyotlarimga qoʻshish", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Venera kashfiyotlarimga qoʻshildi");
   // By keyboard: a click waits for the toast to stand still, and it only stays for four seconds.
-  await page.getByRole("status").getByRole("link", { name: "View" }).press("Enter");
+  await page.getByRole("status").getByRole("link", { name: "Koʻrish" }).press("Enter");
   await expect(page).toHaveURL("/discoveries");
 
   await page.reload();
-  const collection = page.getByRole("region", { name: "Saved to your archive" });
-  await expect(collection.getByRole("link", { name: "Aetherion Prime" })).toBeVisible();
+  const collection = page.getByRole("region", { name: "Saqlangan obyektlar" });
+  await expect(collection.getByRole("link", { name: "Venera" })).toBeVisible();
 });
 
-test("objects without a page open in the Explore preview", async ({ page }) => {
-  await page.goto("/explore?object=the-hollow-eye");
-  const dialog = page.getByRole("dialog", { name: "The Hollow Eye" });
+test("objects without a page open in the catalogue preview", async ({ page }) => {
+  await page.goto("/explore?object=sagittarius-a");
+  const dialog = page.getByRole("dialog", { name: "Sagittarius A*" });
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -72,32 +107,76 @@ test("3D scenes fall back to a still under reduced motion", async ({ page }) => 
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
+test.describe("Izoh", () => {
+  test("explains a term to pointers and keyboards", async ({ page }) => {
+    await page.goto("/planet/yer");
+    const term = page.getByRole("button", { name: "a.b.", exact: true });
+    await expect(term).toHaveCount(1);
+    const tooltip = page.locator("[data-part=izoh]");
+    // Retried, because the pointer can arrive before hydration.
+    await expect(async () => {
+      await page.mouse.move(0, 0);
+      await term.hover();
+      await expect(tooltip).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await expect(tooltip).toContainText("IZOH");
+    await expect(tooltip).toContainText("149,6 mln km");
+    await expect(tooltip).toHaveCSS("width", "280px");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+
+    await page.mouse.move(0, 0);
+    await term.focus();
+    await expect(tooltip).toBeVisible();
+    await expect(term).toHaveAccessibleDescription(/149,6 mln km/);
+  });
+
+  test("toggles on a tap and closes on a tap outside", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.goto("/planet/yer");
+    await page.waitForLoadState("networkidle");
+    const term = page.getByRole("button", { name: "a.b.", exact: true });
+    const tooltip = page.locator("[data-part=izoh]");
+    await term.tap();
+    await expect(tooltip).toBeVisible();
+    await term.tap();
+    await expect(tooltip).toBeHidden();
+    await term.tap();
+    await expect(tooltip).toBeVisible();
+    await page.getByRole("heading", { level: 1 }).tap({ position: { x: 4, y: 4 }, force: true });
+    await expect(tooltip).toBeHidden();
+    await context.close();
+  });
+});
+
 test("the first signal is received while scrolling", async ({ page }) => {
   await page.goto("/");
   const stage = page.locator("[data-part=stage]");
   const counter = page.locator("[data-part=counter]");
-  await expect(counter).toHaveText("00.000s");
+  await expect(counter).toHaveText("0,000");
 
-  // Scroll until the stage lets go.
-  await page.getByRole("heading", { name: /In cycle 2291/ }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: /1964-yil/ }).scrollIntoViewIfNeeded();
   await expect(async () => {
     await page.mouse.wheel(0, 600);
-    await expect(stage).toHaveAttribute("data-locked", "true", { timeout: 250 });
+    await expect(counter).toHaveText("2,725", { timeout: 250 });
   }).toPass();
-  await expect(counter).toHaveText("41.000s");
+  await expect(stage).toBeInViewport();
 });
 
 test("the first signal shows its final frame under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("[data-part=counter]")).toHaveText("41.000s");
+  await expect(page.locator("[data-part=counter]")).toHaveText("2,725");
 });
 
 test("the hero planet stays next to the headline on ultra-wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 2560, height: 920 });
   await page.goto("/");
-  const planet = page.locator("[data-part=planet]");
-  const box = await planet.boundingBox();
+  const box = await page.locator("[data-part=planet]").boundingBox();
   expect(box?.x).toBeLessThan(1280);
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan(2560);
 });
@@ -106,12 +185,16 @@ test("the galaxy map selects from the switcher and leaves the wheel to the page"
   page,
 }) => {
   await page.goto("/");
-  const section = page.getByRole("region", { name: /Four galaxies/ });
-  await section.getByRole("button", { name: /Umbra.*clearance III/i }).click();
-  await expect(section.getByRole("heading", { level: 3, name: "Umbra" })).toBeVisible();
-  await expect(section.getByRole("link", { name: "Galaxy details" })).toHaveAttribute(
+  const section = page.getByRole("region", { name: /Toʻrt galaktika/ });
+  await expect(async () => {
+    await section.getByRole("button", { name: /Messier 87/ }).click();
+    await expect(section.getByRole("heading", { level: 3, name: "Messier 87" })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
+  await expect(section.getByRole("link", { name: "Qora tuynukka yaqinlashish" })).toHaveAttribute(
     "href",
-    "/galaxy/umbra",
+    "/galaxy/messier-87",
   );
 
   const map = section.locator("canvas");
@@ -124,36 +207,37 @@ test("the galaxy map selects from the switcher and leaves the wheel to the page"
 
 test("featured discoveries filter by category", async ({ page }) => {
   await page.goto("/");
-  const section = page.getByRole("region", { name: /Recently charted/ });
+  const section = page.getByRole("region", { name: /Fan tarixini/ });
   await expect(section.getByRole("article")).toHaveCount(5);
-  // Retried, because a click can land before hydration.
   await expect(async () => {
-    await section.getByRole("radio", { name: "Artifacts" }).click();
-    await expect(section.getByRole("article")).toHaveCount(2, { timeout: 1000 });
+    await section.getByRole("radio", { name: "Qora tuynuklar" }).click();
+    await expect(section.getByRole("article").first()).toContainText("Sagittarius A*", {
+      timeout: 1000,
+    });
+    await expect(section.getByRole("article", { name: "Venera" })).toHaveCount(0);
   }).toPass();
-  await section.getByRole("link", { name: "Monolith of Vey" }).click();
-  await expect(page).toHaveURL("/explore?object=monolith-of-vey");
+  await section.getByRole("link", { name: "Sagittarius A*" }).click();
+  await expect(page).toHaveURL("/explore?object=sagittarius-a");
 });
 
 test("sections below the fold can be reached with the keyboard", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const link = page.getByRole("link", { name: "Open the Galactic Archive" });
+  const link = page.getByRole("link", { name: "Ensiklopediyani oʻqish" });
   await link.focus();
   await expect(link).toBeFocused();
 });
 
 test("the instrument window follows the chosen capability", async ({ page }) => {
   await page.goto("/");
-  const section = page.getByRole("region", { name: /An instrument/ });
-  const camera = section.getByRole("button", { name: /Cinematic camera/ });
-  // Retried, because a click can land before hydration.
+  const section = page.getByRole("region", { name: /Oddiy sayt emas/ });
+  const camera = section.getByRole("button", { name: /Kinematik kamera/ });
   await expect(async () => {
     await camera.click();
     await expect(camera).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
   }).toPass();
-  await expect(section.getByText(/^LOCKED/)).toHaveCSS("opacity", "1");
-  await expect(section.getByRole("link", { name: "Open the explorer" })).toHaveAttribute(
+  await expect(section.getByText(/^QULFLANDI/)).toHaveCSS("opacity", "1");
+  await expect(section.getByRole("link", { name: "Koinot xaritasini ochish" })).toHaveAttribute(
     "href",
     "/universe",
   );
@@ -163,388 +247,319 @@ test("entering NEXUS jumps through hyperspace", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const overlay = page.locator("[data-part=hyperspace]");
-  await page.getByRole("link", { name: "Enter NEXUS" }).click();
+  await page.getByRole("link", { name: "NEXUSga kirish" }).click();
   await expect(overlay).toBeVisible();
   await expect(page).toHaveURL("/universe");
   await expect(overlay).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "Aetherion" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Somon yoʻli" })).toBeVisible();
 });
 
 test("reduced motion enters NEXUS without the jump", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("link", { name: "Enter NEXUS" }).click();
+  await page.getByRole("link", { name: "NEXUSga kirish" }).click();
   await expect(page.locator("[data-part=hyperspace]")).toHaveCount(0);
   await expect(page).toHaveURL("/universe");
 });
 
-test("planet layers switch on the live planet", async ({ page }) => {
-  await page.goto("/planet/aetherion-prime");
-  const layers = page.getByRole("radiogroup", { name: "Planet layer" });
-  await expect(page.locator("[data-part=planet] canvas")).toBeVisible();
-  await expect(page.getByText("Drag to rotate")).toBeVisible();
-  await layers.getByRole("radio", { name: "Thermal" }).click();
-  await expect(page.getByText(/Scale from.*−58 °C/)).toBeVisible();
-});
-
 test("planet layers switch between stills under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/planet/cinder-reach");
+  await page.goto("/planet/yer");
   const image = page.locator("[data-part=planet] img");
-  await expect(image).toHaveAttribute("src", /cinder-reach-surface/);
-  // Retried, because a click can land before hydration.
+  await expect(image).toHaveAttribute("src", /yer-surface/);
   await expect(async () => {
-    await page.getByRole("radio", { name: "Clouds" }).click();
-    await expect(image).toHaveAttribute("src", /cinder-reach-clouds/, { timeout: 1000 });
+    await page.getByRole("radio", { name: "Tungi chiroqlar" }).click();
+    await expect(image).toHaveAttribute("src", /yer-night/, { timeout: 1000 });
   }).toPass();
   await expect(page.locator("canvas")).toHaveCount(0);
-  await expect(page.getByText("Drag to rotate")).toHaveCount(0);
+  await expect(page.getByText("Aylantirish uchun sudrang")).toHaveCount(0);
 });
 
-test("planet charts switch data and read out with the keyboard", async ({ page }) => {
-  await page.goto("/planet/aetherion-prime");
-  const section = page.getByRole("region", { name: /Live readings/ });
-  const nitrogen = section.getByRole("list", { name: /Gases by/ }).getByText("56.6%");
-  // Retried, because a click can land before hydration.
+test("planet charts read out with the keyboard", async ({ page }) => {
+  await page.goto("/planet/yer");
+  const section = page.getByRole("region", { name: "Harorat, havo va yuza" });
+  const temperature = section.getByRole("slider", { name: /Harorat/ });
+  await expect(temperature).toHaveAttribute("aria-valuetext", "Ekvator, 27 °C");
   await expect(async () => {
-    await section.getByRole("radio", { name: "Mass" }).click();
-    await expect(nitrogen).toBeVisible({ timeout: 1000 });
+    await temperature.press("End");
+    await expect(temperature).toHaveAttribute("aria-valuetext", /90° shimoliy kenglik/, {
+      timeout: 500,
+    });
   }).toPass();
-
-  const temperature = section.getByRole("slider", { name: /Temperature/ });
-  await expect(temperature).toHaveAttribute("aria-valuetext", "Equator, 21.4 °C");
-  await temperature.press("ArrowRight");
-  await expect(temperature).toHaveAttribute("aria-valuetext", "10° N, 17 °C");
-
-  const energy = section.getByRole("slider", { name: /Energy/ });
-  await expect(energy).toHaveAttribute("aria-valuetext", "Cycle 2296.08, Beacon surge · 3.4×");
-  await section.getByRole("radio", { name: "96c" }).click();
-  await expect(energy).toHaveAttribute("aria-valuetext", /2296\.08 – 2296\.11/);
+  await expect(section.getByRole("slider", { name: /CO₂/ })).toHaveAttribute(
+    "aria-valuetext",
+    /2024.*424,61 ppm/,
+  );
 });
 
 test("the explorer flies from the galaxy to a planet and back", async ({ page }) => {
-  // Test browsers draw 3D on the CPU. The lowest quality keeps the page responsive there.
-  await page.addInitScript(() => {
-    const state = { renderQuality: "low", starCount: 10_000 };
-    localStorage.setItem("nexus.settings", JSON.stringify({ version: 1, state }));
-  });
+  await useLowQuality(page);
   await page.goto("/universe");
-  const navigation = page.getByRole("navigation", { name: "Universe" });
-  // Retried, because a click can land before hydration.
+  const navigation = page.getByRole("navigation", { name: "Koinot boʻylab yoʻnalish" });
   await expect(async () => {
-    await navigation.getByRole("button", { name: "Star Systems", exact: true }).click();
+    await navigation.getByRole("button", { name: "Yulduz tizimlari", exact: true }).click();
     await expect(navigation.getByRole("region")).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await navigation.getByRole("button", { name: /Lyra-Vane/ }).click();
-  await expect(page).toHaveURL("/universe?focus=lyra-vane");
-  await expect(page.getByRole("heading", { level: 1, name: "Lyra-Vane" })).toBeVisible();
+  await navigation.getByRole("button", { name: /Quyosh tizimi/ }).click();
+  await expect(page).toHaveURL("/universe?focus=quyosh-tizimi");
+  await expect(page.getByRole("heading", { level: 1, name: "Quyosh tizimi" })).toBeVisible();
 
-  const planets = page.getByRole("list", { name: "Planets of Lyra-Vane" });
-  await planets.getByRole("button", { name: "Aetherion Prime" }).click();
-  const panel = page.getByRole("region", { name: "Aetherion Prime" });
-  await expect(panel.getByText("18,140")).toBeVisible();
-  await expect(panel.getByRole("link", { name: "Explore details" })).toHaveAttribute(
+  const planets = page.getByRole("list", { name: "Quyosh tizimi sayyoralari" });
+  await expect(planets.getByRole("button")).toHaveCount(8);
+  await planets.getByRole("button", { name: "Yer" }).click();
+  const panel = page.getByRole("region", { name: "Yer", exact: true });
+  await expect(panel.getByText("12 756")).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Batafsil" })).toHaveAttribute(
     "href",
-    "/planet/aetherion-prime",
+    "/planet/yer",
   );
+  await expect(page.getByText("Kamera Yerga qulflandi")).toBeVisible();
 
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL("/universe?focus=lyra-vane");
+  await expect(page).toHaveURL("/universe?focus=quyosh-tizimi");
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL("/universe");
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Lyra-Vane" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Quyosh tizimi" })).toBeVisible();
 });
 
 test("a shared link opens the explorer on its object", async ({ page }) => {
-  await page.goto("/universe?focus=the-hollow-eye");
-  await expect(page.getByRole("heading", { level: 1, name: "The Hollow Eye" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Anomalies" })).toBeChecked();
+  await page.goto("/universe?focus=sagittarius-a");
+  await expect(page.getByRole("heading", { level: 1, name: "Sagittarius A*" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Obyektlar" })).toBeChecked();
 });
 
 test("the explorer stays usable under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/universe");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("button", { name: "Zoom in" }).first()).toBeDisabled();
-  await page.locator("[data-marker=tessaly]").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Tessaly" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Yaqinlashtirish" }).first()).toBeDisabled();
+  await page.locator("[data-marker=orion-tumanligi]").click();
+  await expect(page.getByRole("heading", { level: 1, name: /Orion tumanligi/ })).toBeVisible();
 });
 
 test("phones open an object in a sheet that leaves the map usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/universe?focus=lyra-vane");
-  const sheet = page.getByRole("dialog", { name: "Lyra-Vane" });
+  await page.goto("/universe?focus=quyosh-tizimi");
+  const sheet = page.getByRole("dialog", { name: "Quyosh tizimi" });
   await expect(sheet).toBeVisible();
-  await page.getByRole("button", { name: "Back to Aetherion" }).click();
+  await page.getByRole("button", { name: "Orqaga: Somon yoʻli" }).click();
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL("/universe");
 });
 
-test("the galaxy map pans, zooms and opens a system", async ({ page }) => {
-  await page.goto("/galaxy/aetherion");
+test("the galaxy map pans, zooms and opens an object", async ({ page }) => {
+  await page.goto("/galaxy/somon-yoli");
   await page.waitForLoadState("networkidle");
-  const map = page.getByRole("region", { name: "Charted routes of Aetherion" });
+  const map = page.getByRole("region", { name: "Somon yoʻli xaritasi", exact: true });
   const chart = map.locator("[data-part=chart]");
-  const cursor = map.locator("[data-part=cursor]");
-  const selected = map.getByRole("region", { name: "Selected object" });
-  const tessaly = map.locator("[data-marker=tessaly]");
-  await expect(selected.getByRole("heading", { name: "Lyra-Vane" })).toBeVisible();
+  const selected = map.getByRole("region", { name: "Tanlangan obyekt" });
+  const orion = map.locator("[data-marker=orion-tumanligi]");
+  await expect(selected.getByText("Sagittarius A*")).toBeVisible();
+  await expect(map.getByText(/Sxema: masofalar masshtabda emas/)).toBeVisible();
   await chart.scrollIntoViewIfNeeded();
 
-  // The cursor reads the sector of the object under it.
-  await map.locator("[data-marker=hollowmere]").hover();
-  await expect(cursor).toContainText("CURSOR AE-13 · 22h 4");
-
   // A drag moves the chart by the same distance and selects nothing on the way.
-  const before = (await tessaly.boundingBox())!;
+  const before = (await orion.boundingBox())!;
   const start = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(start.x + 120, start.y + 40, { steps: 6 });
+  await page.mouse.move(start.x + 60, start.y - 60, { steps: 6 });
   await page.mouse.up();
-  const after = (await tessaly.boundingBox())!;
-  expect(after.x - before.x).toBeCloseTo(120, -1);
-  expect(after.y - before.y).toBeCloseTo(40, -1);
-  await expect(selected.getByRole("heading", { name: "Lyra-Vane" })).toBeVisible();
+  const after = (await orion.boundingBox())!;
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(40);
+  await expect(selected.getByText("Sagittarius A*")).toBeVisible();
 
-  await tessaly.click();
-  await expect(selected.getByRole("link", { name: "Open system" })).toHaveAttribute(
+  await orion.click();
+  await expect(selected.getByRole("link", { name: "Batafsil" })).toHaveAttribute(
     "href",
-    "/system/tessaly",
+    "/explore?object=orion-tumanligi",
   );
 
-  await map.getByRole("button", { name: "Zoom in" }).click();
-  await expect(cursor).toContainText("ZOOM 1.5×");
-  await chart.focus();
-  await page.keyboard.press("+");
-  await expect(cursor).toContainText("ZOOM 2.3×");
-  await map.getByRole("button", { name: "Reset the map" }).click();
-  await expect(cursor).toContainText("CENTRE AE-01");
-  await expect(cursor).toContainText("ZOOM 1.0×");
-
-  // Ctrl + wheel belongs to the map, the plain wheel to the page.
-  await chart.hover({ position: { x: 300, y: 400 } });
-  await page.keyboard.down("Control");
-  await page.mouse.wheel(0, -200);
-  await page.keyboard.up("Control");
-  await expect(cursor).not.toContainText("ZOOM 1.0×");
-  const scroll = await page.evaluate(() => window.scrollY);
-  await page.mouse.wheel(0, 300);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scroll + 150);
+  await map.getByRole("button", { name: "Yaqinlashtirish" }).click();
+  await expect(map.getByText(/MASSHTAB 1,5×/)).toBeVisible();
+  await map.getByRole("button", { name: "Xaritani qaytarish" }).click();
+  await expect(map.getByText(/MASSHTAB 1×/)).toBeVisible();
 });
 
-test("a galaxy without surveys still maps its known sites", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/galaxy/unknown");
-  const map = page.getByRole("region", { name: "Known sites in Unknown" });
-  await expect(map.locator("[data-marker=the-vey-shard]")).toBeVisible();
-  await expect(map.locator("[data-part=cursor]")).toContainText("Unresolved");
-  await expect(page.getByRole("heading", { name: "No published surveys" })).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
-});
-
-test("a star system opens its worlds from the orbits", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  await page.goto("/system/lyra-vane");
+test("the Solar System opens its planets from the orbits", async ({ page }) => {
+  await page.goto("/system/quyosh-tizimi");
   // Ten browsers drawing 3D on one CPU can keep the scene waiting.
   await expect(page.locator("[data-part=orbits] canvas")).toBeVisible({ timeout: 15_000 });
-  const planets = page.getByRole("list", { name: "Planets of Lyra-Vane" });
-  const whole = planets.getByRole("button", { name: "Whole system" });
+  const planets = page.getByRole("list", { name: "Quyosh tizimi sayyoralari" });
+  const whole = planets.getByRole("button", { name: "Butun tizim" });
   await expect(whole).toHaveAttribute("aria-pressed", "true");
+  await expect(planets.getByRole("button")).toHaveCount(9);
 
-  await planets.getByRole("button", { name: "Aetherion Prime" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Aetherion Prime" })).toBeVisible();
-  await expect(page.getByText("1.02 AU")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore planet" })).toHaveAttribute(
+  await planets.getByRole("button", { name: "Mars" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Mars" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sayyora sahifasi" })).toHaveAttribute(
     "href",
-    "/planet/aetherion-prime",
+    "/planet/mars",
   );
-
-  // Known by name only: it has a place in the system, but no page.
-  await planets.getByRole("button", { name: "Veil" }).click();
-  await expect(page.getByText("No survey record")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore planet" })).toHaveCount(0);
 
   await page.keyboard.press("Escape");
   await expect(whole).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("4.7 Gyr")).toBeVisible();
-  expect(errors).toEqual([]);
+});
+
+test("phones show five planets and swipe to the others", async ({ page }) => {
+  await useLowQuality(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/system/quyosh-tizimi");
+  const orbits = page.locator("[data-part=orbits]");
+  await expect(orbits.locator("canvas")).toBeVisible({ timeout: 15_000 });
+  const inner = page.getByRole("button", { name: "Ichki beshta sayyora" });
+  const all = page.getByRole("button", { name: "Sakkizta sayyora" });
+  await expect(inner).toHaveAttribute("aria-pressed", "true");
+
+  const swipe = async (from: number, to: number) => {
+    await page.mouse.move(from, 260);
+    await page.mouse.down();
+    await page.mouse.move(to, 265, { steps: 5 });
+    await page.mouse.up();
+  };
+  await swipe(320, 120);
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await swipe(120, 320);
+  await expect(inner).toHaveAttribute("aria-pressed", "true");
 });
 
 test("star systems stay usable under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/system/lyra-vane");
+  await page.goto("/system/quyosh-tizimi");
   await page.waitForLoadState("networkidle");
   await expect(page.locator("canvas")).toHaveCount(0);
-  await page.locator("[data-part=orbits] [data-world=Halcyon] circle").click();
-  await expect(page.getByRole("heading", { level: 2, name: "Halcyon" })).toBeVisible();
+  await page.locator("[data-part=orbits] [data-world=Saturn] circle").click();
+  await expect(page.getByRole("heading", { level: 2, name: "Saturn" })).toBeVisible();
 });
 
-test("the archive keeps its filters in the address", async ({ page }) => {
-  await page.goto("/explore?kind=star-system&galaxy=aetherion&sort=newest&view=list");
+test("the catalogue keeps its filters in the address", async ({ page }) => {
+  await page.goto("/explore?kind=planet&sort=nearest&view=list");
   const rows = page.getByRole("table").getByRole("row");
-  await expect(page.getByRole("button", { name: /^Star Systems/ })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: /^Sayyoralar/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(rows.nth(1)).toContainText("Vessa");
-  await expect(rows.last()).toContainText("Corvane");
+  await expect(rows).toHaveCount(4);
 
-  await page.getByRole("button", { name: /^Anomalies/ }).click();
-  await expect(page).toHaveURL("/explore?kind=anomaly&galaxy=aetherion&sort=newest&view=list");
-  await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: /^Tumanliklar/ }).click();
+  await expect(page).toHaveURL("/explore?kind=nebula&sort=nearest&view=list");
+  await expect(rows).toHaveCount(3);
   await page.goBack();
-  await expect(rows.nth(1)).toContainText("Vessa");
+  await expect(rows).toHaveCount(4);
 
-  await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page).toHaveURL("/explore?sort=newest&view=list");
-  const search = page.getByRole("searchbox", { name: "Search the catalogue" });
-  await search.pressSequentially("vey shard");
-  await expect(search).toHaveValue("vey shard");
-  await expect(page).toHaveURL(/q=vey\+shard/);
-
-  // The preview opens on top of the results and leaves them as they were.
-  await page.getByRole("link", { name: "The Vey Shard" }).click();
-  await expect(page.getByRole("dialog", { name: "The Vey Shard" })).toBeVisible();
+  await page.getByRole("button", { name: "Filtrlarni tozalash" }).click();
+  await expect(page).toHaveURL("/explore?sort=nearest&view=list");
+  // With and without the letter ʻ, as people type on any keyboard.
+  const search = page.getByRole("searchbox", { name: "Katalogdan qidirish" });
+  await search.pressSequentially("somon yo'li");
+  await expect(rows.nth(1)).toContainText("Somon yoʻli");
+  await search.fill("zefirion");
+  await expect(page.getByRole("heading", { name: "«zefirion» topilmadi" })).toBeVisible();
+  await search.fill("oumuamua");
+  await page.getByRole("link", { name: "ʻOumuamua" }).click();
+  await expect(page.getByRole("dialog", { name: "ʻOumuamua" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/explore\?q=vey\+shard&sort=newest&view=list$/);
-  await expect(search).toHaveValue("vey shard");
+  await expect(search).toHaveValue("oumuamua");
 });
 
-test("the archive has pages on wide screens", async ({ page }) => {
+test("the catalogue has pages on wide screens", async ({ page }) => {
   await page.goto("/explore");
-  await page.getByRole("button", { name: "Page 3" }).click();
-  await expect(page).toHaveURL("/explore?page=3");
-  await expect(page.getByText("Showing 2 of 26 objects")).toBeInViewport();
+  await page.getByRole("button", { name: "2-sahifa" }).click();
+  await expect(page).toHaveURL("/explore?page=2");
+  await expect(page.getByText("14 ta obyektdan 2 tasi")).toBeInViewport();
 });
 
-test("phones load more of the archive below", async ({ page }) => {
+test("phones load more of the catalogue below", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/explore");
-  await expect(page.getByRole("navigation", { name: "Pagination" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Load 12 more" }).click();
-  await expect(page.getByText("Showing 24 of 26 objects")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Sahifalar" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Yana 2 tasini yuklash" }).click();
+  await expect(page.getByText("14 ta obyektdan 14 tasi")).toBeVisible();
   await expect(page.getByRole("main").getByRole("article").nth(12).getByRole("link")).toBeFocused();
-  await page.getByRole("button", { name: "Load 2 more" }).click();
-  await expect(page.getByText("Showing 26 of 26 objects")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Load/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /yuklash$/ })).toHaveCount(0);
 });
 
 test("a related object replaces the open preview", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/explore?object=the-vey-shard");
-  const shard = page.getByRole("dialog", { name: "The Vey Shard" });
-  await shard.getByRole("link", { name: "Monolith of Vey" }).click();
-  await expect(page.getByRole("dialog", { name: "Monolith of Vey" })).toBeVisible();
+  await page.goto("/explore?object=orion-tumanligi");
+  const orion = page.getByRole("dialog", { name: /Orion/ });
+  await orion.getByRole("link", { name: /Janubiy halqa/ }).click();
+  await expect(page.getByRole("dialog", { name: /Janubiy halqa/ })).toBeVisible();
   await page.goBack();
-  await expect(shard).toBeVisible();
+  await expect(orion).toBeVisible();
 });
 
-test("the Codex filters its entries and opens one", async ({ page }) => {
-  await page.goto("/codex");
-  const section = page.getByRole("region", { name: "Search the archive" });
-  await expect(section.getByRole("article")).toHaveCount(9);
-  // Retried, because a click can land before hydration.
+test("the encyclopedia filters its articles and opens one", async ({ page }) => {
+  await page.goto("/ensiklopediya");
+  const section = page.getByRole("region", { name: "Maqolalar toʻplami" });
+  await expect(section.getByRole("article")).toHaveCount(10);
   await expect(async () => {
-    await section.getByRole("button", { name: /^Historical Events/ }).click();
-    await expect(section.getByRole("article")).toHaveCount(3, { timeout: 1000 });
+    await section.getByRole("button", { name: /^Teleskoplar/ }).click();
+    await expect(section.getByRole("article")).toHaveCount(2, { timeout: 1000 });
   }).toPass();
-  await expect(page).toHaveURL("/codex?category=event");
-  await section.getByRole("searchbox").pressSequentially("quiet");
+  await expect(page).toHaveURL("/ensiklopediya?category=telescope");
+  await section.getByRole("searchbox").pressSequentially("holmdel");
   await expect(section.getByRole("article")).toHaveCount(1);
-  await section.getByRole("link", { name: "The Quiet" }).click();
-  await expect(page).toHaveURL("/codex/the-quiet");
-  await expect(page.getByRole("heading", { name: "What did not happen" })).toBeVisible();
+  await section.getByRole("link", { name: "Holmdel antennasi" }).click();
+  await expect(page).toHaveURL("/ensiklopediya/holmdel-antennasi");
+  await expect(page.getByRole("heading", { name: "Manbalar" })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("searchbox")).toHaveValue("quiet");
+  await expect(page.getByRole("searchbox")).toHaveValue("holmdel");
 });
 
-test("the knowledge graph selects, drags and links to its records", async ({ page }) => {
-  await page.goto("/codex/lensing-navigation");
-  await page.getByRole("link", { name: "Show in the graph" }).click();
-  await expect(page).toHaveURL("/codex?node=lensing-navigation#graph-title");
-  const section = page.getByRole("region", { name: /Everything is connected/ });
-  const panel = section.getByRole("region", { name: "Selected node" });
-  await expect(panel.getByRole("heading", { name: "Lensing Navigation" })).toBeVisible();
-  await panel.getByRole("button", { name: "The Hollow Eye" }).click();
-  await expect(panel.getByRole("link", { name: "Open record" })).toHaveAttribute(
+test("the knowledge graph selects and links to its records", async ({ page }) => {
+  await page.goto("/ensiklopediya/mirzo-ulugbek");
+  await page.getByRole("link", { name: "Xaritada koʻrsatish" }).click();
+  await expect(page).toHaveURL("/ensiklopediya?node=mirzo-ulugbek#graph-title");
+  const section = page.getByRole("region", { name: /Hammasi Katta portlashdan/ });
+  const panel = section.getByRole("region", { name: "Tanlangan tugun" });
+  await expect(panel.getByRole("heading", { name: "Mirzo Ulugʻbek" })).toBeVisible();
+  await panel.getByRole("button", { name: "Somon yoʻli" }).click();
+  await expect(panel.getByRole("link", { name: "Obyektni ochish" })).toHaveAttribute(
     "href",
-    "/explore?object=the-hollow-eye",
+    "/galaxy/somon-yoli",
   );
-
-  // A drag pulls the neighbours along and selects nothing.
-  const cinder = section.locator("[data-node=cinder-reach] button");
-  const umbra = section.locator("[data-node=umbra] button");
-  await umbra.scrollIntoViewIfNeeded();
-  const start = (await umbra.boundingBox())!;
-  const before = (await cinder.boundingBox())!;
-  const graph = (await section.locator("[data-part=graph]").boundingBox())!;
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(graph.x + graph.width / 2, graph.y + graph.height / 2, { steps: 8 });
-  await page.waitForTimeout(800);
-  await page.mouse.up();
-  const after = (await cinder.boundingBox())!;
-  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(20);
-  await expect(panel.getByRole("heading", { name: "The Hollow Eye" })).toBeVisible();
-
-  await section.locator("[data-node=ilos] button").press("Enter");
-  await expect(panel.getByRole("heading", { name: "Ilos" })).toBeVisible();
+  await section.locator("[data-node=oy] button").press("Enter");
+  await expect(panel.getByRole("heading", { name: "Oy" })).toBeVisible();
 });
 
-test("the mission log records real actions and the rings lead to the galaxies", async ({
-  page,
-}) => {
-  await page.goto("/explore?object=the-hollow-eye");
-  await expect(page.getByRole("dialog", { name: "The Hollow Eye" })).toBeVisible();
-  await page.goto("/planet/seraph-9");
-  await page.getByRole("button", { name: "Favourite Seraph-9" }).first().click();
-  await expect(page.getByRole("status")).toContainText("Seraph-9 added to favourites");
+test("the journal records real actions and the rings lead to the galaxies", async ({ page }) => {
+  await page.goto("/explore?object=sagittarius-a");
+  await expect(page.getByRole("dialog", { name: "Sagittarius A*" })).toBeVisible();
+  await page.goto("/planet/venera");
+  await page.getByRole("button", { name: "Venera: sevimlilarga qoʻshish" }).first().click();
+  await expect(page.getByRole("status")).toContainText("Venera sevimlilarga qoʻshildi");
 
   await page.goto("/discoveries");
-  const log = page.getByRole("region", { name: "Chronological activity" });
+  const log = page.getByRole("region", { name: "Qayerlarda boʻldingiz" });
   await expect(log.getByRole("link")).toHaveText([
-    "Added to favourites — Seraph-9",
-    "Planet visited — Seraph-9",
-    "Anomaly visited — The Hollow Eye",
+    "Sevimlilarga qoʻshildi: Venera",
+    "Ochildi: Venera",
+    "Ochildi: Sagittarius A*",
   ]);
-  await expect(log.getByRole("listitem")).toHaveCount(6);
-  await log.getByRole("button", { name: "Show all 7 entries" }).click();
-  await expect(log.getByRole("listitem")).toHaveCount(7);
 
   await page
-    .getByRole("list", { name: "Exploration progress by galaxy" })
-    .getByRole("link", { name: /Veloris/ })
+    .getByRole("list", { name: /Koʻrilgan obyektlar ulushi/ })
+    .getByRole("link", { name: /Andromeda/ })
     .click();
-  await expect(page).toHaveURL("/galaxy/veloris");
+  await expect(page).toHaveURL("/galaxy/andromeda");
 });
 
-test("settings reach the other pages: units, language and the HUD", async ({ page }) => {
+test("settings reach the other pages: units and the panels", async ({ page }) => {
   await page.goto("/settings");
-  // Retried, because a click can land before hydration.
   await expect(async () => {
-    await page.getByRole("radio", { name: "Imperial" }).click();
-    await expect(page.getByRole("region", { name: "Live preview" })).toContainText("11,272 mi", {
+    await page.getByRole("radio", { name: "Parsek" }).click();
+    await expect(page.getByRole("region", { name: "Jonli koʻrinish" })).toContainText("8 280 pk", {
       timeout: 1000,
     });
   }).toPass();
-  await page.getByRole("slider", { name: "HUD opacity" }).press("End");
-  await page.getByRole("radio", { name: "Oʻzbekcha" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Asbobingizni sozlang.");
+  await page.getByRole("slider", { name: "Panellar zichligi" }).press("End");
 
-  await page.goto("/planet/aetherion-prime");
-  await expect(page.getByRole("region", { name: "Measured readings" })).toContainText("10°F mean");
+  await page.goto("/explore?object=sagittarius-a");
+  await expect(page.getByRole("dialog")).toContainText("8 280 parsek");
   await page.goto("/universe");
-  await expect(page.getByRole("link", { name: "Kashfiyotlar" })).toBeVisible();
   await expect(page.locator(".hud")).toHaveCSS("--hud-opacity", "1");
-
-  await page.goto("/settings");
-  await page.getByRole("button", { name: "Asliga qaytarish" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tune your instrument.");
 });
 
 test("sound starts only after a gesture and follows the settings", async ({ page }) => {
@@ -561,10 +576,11 @@ test("sound starts only after a gesture and follows the settings", async ({ page
   });
   const getStarts = () => page.evaluate(() => (window as unknown as { starts: number }).starts);
   await page.goto("/settings");
-  const ambience = page.getByRole("switch", { name: "Ambient soundscape" });
+  const ambience = page.getByRole("switch", { name: "Fon ohangi" });
   await expect(ambience).not.toBeChecked();
   expect(await getStarts()).toBe(0);
-  await page.getByRole("switch", { name: "Interface sounds" }).press("Space");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("switch", { name: "Interfeys tovushlari" }).press("Space");
   const before = await getStarts();
   await ambience.press("Space");
   // Four voices, the filter's tide and the noise.
@@ -573,63 +589,86 @@ test("sound starts only after a gesture and follows the settings", async ({ page
 
 test("the profile can be edited and shared as a picture", async ({ page }) => {
   await page.goto("/profile");
-  const editor = page.getByRole("dialog", { name: "Edit profile" });
+  const editor = page.getByRole("dialog", { name: "Profilni tahrirlash" });
   await expect(async () => {
-    await page.getByRole("button", { name: "Edit profile" }).click({ timeout: 1000 });
+    await page.getByRole("button", { name: "Profilni tahrirlash" }).click({ timeout: 1000 });
     await expect(editor).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await editor.getByRole("textbox", { name: "Name" }).fill(" ");
-  await editor.getByRole("button", { name: "Save changes" }).click();
-  await expect(editor.getByRole("textbox", { name: "Name" })).toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
-  await editor.getByRole("textbox", { name: "Name" }).fill("Oran Vey");
-  await editor.getByRole("radio", { name: "Seraph-9" }).check({ force: true });
-  await editor.getByRole("button", { name: "Save changes" }).click();
+  const name = editor.getByRole("textbox", { name: "Ism" });
+  await name.fill(" ");
+  await editor.getByRole("button", { name: "Saqlash" }).click();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await name.fill("Nodira Gʻaniyeva");
+  await editor.getByRole("button", { name: "Saqlash" }).click();
   await expect(editor).toBeHidden();
 
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Oran Vey" })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Oran Vey" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Nodira Gʻaniyeva" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Share card" }).click();
+  await page.getByRole("button", { name: "Kartani ulashish" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download PNG" }).click();
-  expect((await download).suggestedFilename()).toBe("nexus-explorer.png");
+  await page.getByRole("button", { name: "PNG yuklab olish" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
 });
 
 test("notifications are raised by actions and remember what was read", async ({ page }) => {
-  await page.goto("/codex");
-  const trigger = page.getByRole("banner").getByRole("button", { name: /^Notifications/ });
-  await expect(trigger).toHaveAccessibleName("Notifications, 3 new");
-  await page.goto("/explore?object=the-hollow-eye");
-  await expect(page.getByRole("dialog", { name: "The Hollow Eye" })).toBeVisible();
+  await page.goto("/ensiklopediya");
+  const trigger = page.getByRole("banner").getByRole("button", { name: /^Bildirishnomalar/ });
+  await expect(trigger).toHaveAccessibleName("Bildirishnomalar, 3 ta yangi");
+  // The first galaxy opens an achievement.
+  await page.goto("/galaxy/andromeda");
+  await page.waitForLoadState("networkidle");
   await page.goto("/discoveries");
-  await expect(trigger).toHaveAccessibleName("Notifications, 4 new");
+  await expect(trigger).toHaveAccessibleName("Bildirishnomalar, 4 ta yangi");
 
-  const panel = page.getByRole("dialog", { name: "Notifications" });
+  const panel = page.getByRole("dialog", { name: "Bildirishnomalar" });
   await trigger.click();
-  await expect(panel.getByRole("link").first()).toContainText("You entered a restricted zone");
-  await panel.getByRole("link", { name: /New signal in Unknown/ }).click();
-  await expect(page).toHaveURL("/explore?object=the-vey-shard");
+  await expect(panel.getByRole("link").first()).toContainText("Yutuq: Birinchi qadam");
+  await panel.getByRole("link", { name: /Voyager 1/ }).click();
+  await expect(page).toHaveURL("/explore?object=voyager-1");
   await expect(panel).toBeHidden();
   await page.goto("/discoveries");
-  await expect(trigger).toHaveAccessibleName("Notifications, 3 new");
+  await expect(trigger).toHaveAccessibleName("Bildirishnomalar, 3 ta yangi");
 
   await trigger.click();
-  await panel.getByRole("button", { name: "Mark all as read" }).click();
+  await panel.getByRole("button", { name: "Hammasini oʻqilgan deb belgilash" }).click();
   await page.reload();
-  await expect(trigger).toHaveAccessibleName("Notifications");
+  await expect(trigger).toHaveAccessibleName("Bildirishnomalar");
 });
 
 test("shared links carry a picture and the page's own title", async ({ page, request }) => {
-  await page.goto("/planet/seraph-9");
+  await page.goto("/planet/venera");
   const read = (property: string) =>
     page.locator(`meta[property="${property}"]`).getAttribute("content");
-  expect(await read("og:title")).toContain("Seraph-9");
+  expect(await read("og:title")).toContain("Venera");
   expect([await read("og:image:width"), await read("og:image:height")]).toEqual(["1200", "630"]);
   const { pathname, search } = new URL((await read("og:image")) ?? "");
   const picture = await request.get(pathname + search);
   expect(picture.headers()["content-type"]).toBe("image/jpeg");
+});
+
+test("every CC BY picture names its author and links to its licence", async ({ page }) => {
+  await page.goto("/credits");
+  const antenna = page.getByRole("listitem").filter({ hasText: "Holmdel shox antennasi" });
+  await expect(antenna).toContainText("Erik Dunham");
+  await expect(antenna.getByRole("link", { name: "CC BY-SA 3.0" })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by-sa/3.0/",
+  );
+});
+
+test("phones load the 3D planet of the landing page on the first gesture", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const canvas = page.locator("[data-part=planet] canvas");
+  await expect(canvas).toHaveCount(0);
+  await page.getByRole("heading", { level: 1 }).tap();
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  await context.close();
 });

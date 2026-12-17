@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getMilestone, getReachedIds, type Progress } from "./notices";
 import { useNotificationsStore } from "./store";
 
-const start: Progress = { savedCount: 0, visitedIds: [], profileEdited: false };
+const start: Progress = {
+  savedCount: 0,
+  articleCount: 0,
+  profileEdited: false,
+  achievementIds: [],
+};
 
 describe("milestones", () => {
   it("starts without any", () => {
@@ -18,16 +23,10 @@ describe("milestones", () => {
     ]);
   });
 
-  it("reads visits through the catalogue and the Codex", () => {
-    expect(getReachedIds({ ...start, visitedIds: ["the-hollow-eye"] })).toEqual([
-      "restricted-zone",
-    ]);
-    expect(
-      getReachedIds({ ...start, visitedIds: ["aetherion", "veloris", "umbra", "unknown"] }),
-    ).toContain("every-galaxy");
-    const entries = ["the-quiet", "the-aether", "lensing-navigation"];
-    expect(getReachedIds({ ...start, visitedIds: entries })).toEqual(["three-entries"]);
-    expect(getReachedIds({ ...start, visitedIds: [...entries.slice(1), "ilos"] })).toEqual([]);
+  it("counts read articles and opened achievements", () => {
+    expect(getReachedIds({ ...start, articleCount: 2 })).toEqual([]);
+    expect(getReachedIds({ ...start, articleCount: 3 })).toEqual(["three-articles"]);
+    expect(getReachedIds({ ...start, achievementIds: ["kartograf"] })).toEqual(["kartograf"]);
   });
 });
 
@@ -45,9 +44,9 @@ describe("notifications store", () => {
 
   it("leaves what is raised after reading unread", () => {
     const { raise, markAllRead, markRead } = useNotificationsStore.getState();
-    markRead("new-signal");
-    markRead("new-signal");
-    expect(useNotificationsStore.getState().readIds).toEqual(["new-signal"]);
+    markRead("ekzosayyoralar");
+    markRead("ekzosayyoralar");
+    expect(useNotificationsStore.getState().readIds).toEqual(["ekzosayyoralar"]);
     raise(["first-save"]);
     markAllRead();
     raise(["five-saves"]);

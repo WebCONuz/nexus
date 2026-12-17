@@ -1,3 +1,4 @@
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { getPageItems } from "./pagination-items";
@@ -14,10 +15,13 @@ const itemClass =
 
 export function Pagination({ page, pageCount, onPageChange, className }: PaginationProps) {
   return (
-    <nav aria-label="Pagination" className={cn("flex items-center gap-1.5", className)}>
+    <nav
+      aria-label={messages.common.pagination}
+      className={cn("flex items-center gap-1.5", className)}
+    >
       <button
         type="button"
-        aria-label="Previous page"
+        aria-label={messages.common.previousPage}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
         className={cn(itemClass, "border border-line hover:bg-ink/8")}
@@ -29,7 +33,7 @@ export function Pagination({ page, pageCount, onPageChange, className }: Paginat
           <button
             key={item}
             type="button"
-            aria-label={`Page ${item}`}
+            aria-label={messages.common.page(item)}
             aria-current={item === page ? "page" : undefined}
             onClick={() => onPageChange(item)}
             className={cn(
@@ -47,7 +51,7 @@ export function Pagination({ page, pageCount, onPageChange, className }: Paginat
       )}
       <button
         type="button"
-        aria-label="Next page"
+        aria-label={messages.common.nextPage}
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
         className={cn(itemClass, "border border-line hover:bg-ink/8")}

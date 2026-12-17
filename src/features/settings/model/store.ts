@@ -4,10 +4,9 @@ import { z } from "zod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { browserStorage } from "@/shared/lib/storage";
-import { unitSystems } from "@/shared/lib/units";
+import { distanceUnits } from "@/shared/lib/units";
 import { motionLevels } from "@/shared/motion/motion-context";
 import { renderQualities } from "@/shared/three/quality";
-import { languages } from "./messages";
 
 export const labelModes = ["off", "hover", "always"] as const;
 export const starCountRange = { min: 10_000, max: 200_000, step: 10_000 } as const;
@@ -27,8 +26,7 @@ export const settingsSchema = z.object({
   ambientSound: z.boolean(),
   interfaceSounds: z.boolean(),
   labelMode: z.enum(labelModes),
-  language: z.enum(languages),
-  units: z.enum(unitSystems),
+  units: z.enum(distanceUnits),
   hudOpacity: z.number().min(hudOpacityRange.min).max(hudOpacityRange.max),
   dragSpeed: z.number().min(dragSpeedRange.min).max(dragSpeedRange.max),
   /** A drag moves the camera instead of the scene. */
@@ -47,8 +45,7 @@ export const defaultSettings: Settings = {
   ambientSound: false,
   interfaceSounds: true,
   labelMode: "always",
-  language: "en",
-  units: "metric",
+  units: "ly",
   hudOpacity: 60,
   dragSpeed: 100,
   invertDrag: false,
@@ -68,7 +65,9 @@ export const useSettingsStore = create<SettingsStore>()(
     }),
     {
       name: "nexus.settings",
-      version: 1,
+      version: 2,
+      // The units have new names. The language is no longer a setting, and `merge` drops it.
+      migrate: (stored) => ({ ...(stored as Settings), units: defaultSettings.units }),
       storage: browserStorage<Settings>(),
       partialize: ({ update: _update, reset: _reset, ...settings }) => settings,
       // Stored data is untrusted input: an old or edited value must not reach the renderer.

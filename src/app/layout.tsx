@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { languageTag, messages } from "@/shared/i18n";
 import { siteConfig } from "@/shared/config/site";
 import { fontVariables } from "./fonts";
 import { Providers } from "./providers";
@@ -24,13 +25,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // MotionProvider sets data-reduced-motion on the client.
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html lang={languageTag} className={fontVariables} suppressHydrationWarning>
       <body>
         <a
           href="#main"
           className="fixed top-4 left-4 z-100 -translate-y-20 rounded-full bg-ink px-5 py-3 text-ink-inverse type-label-m focus:translate-y-0"
         >
-          Skip to content
+          {messages.shell.skip}
         </a>
         <Providers>{children}</Providers>
       </body>

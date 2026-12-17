@@ -4,14 +4,17 @@ import { useState } from "react";
 import { getObjectById } from "@/entities/catalog";
 import { kindLabels, objectKindSchema, type ObjectKind } from "@/entities/core";
 import { routes } from "@/shared/config/routes";
+import { messages } from "@/shared/i18n";
 import { BookmarkIcon } from "@/shared/icons";
 import { ButtonLink, EmptyState, SectionHeader, SegmentedControl } from "@/shared/ui";
 import { useDiscoveriesStore } from "../model/store";
 import { CatalogCard } from "./catalog-card";
 
+const texts = messages.discoveries.collection;
+
 type Filter = "all" | "favourites" | ObjectKind;
 
-/** Everything the Explorer saved or marked as a favourite on this device. */
+/** Everything the visitor saved or marked as a favourite on this device. */
 export function Collection() {
   const saved = useDiscoveriesStore((state) => state.saved);
   const favouriteIds = useDiscoveriesStore((state) => state.favouriteIds);
@@ -26,16 +29,16 @@ export function Collection() {
     return (
       <EmptyState
         icon={BookmarkIcon}
-        title="Your archive is waiting."
-        description="Save a planet, galaxy or artifact while exploring and it will appear here — with your notes and mission history."
-        actions={<ButtonLink href={routes.explore}>Explore objects</ButtonLink>}
+        title={texts.emptyTitle}
+        description={texts.emptyText}
+        actions={<ButtonLink href={routes.explore}>{texts.explore}</ButtonLink>}
       />
     );
   }
 
   const options: { value: Filter; label: string; count: string }[] = [
-    { value: "all", label: "Saved", count: String(savedObjects.length) },
-    { value: "favourites", label: "Favourites", count: String(favourites.length) },
+    { value: "all", label: texts.saved, count: String(savedObjects.length) },
+    { value: "favourites", label: texts.favourites, count: String(favourites.length) },
     ...objectKindSchema.options
       .map((kind) => ({
         value: kind,
@@ -56,11 +59,11 @@ export function Collection() {
       <SectionHeader
         id="collection-title"
         index="01"
-        overline="Collection"
-        title="Saved to your archive"
+        overline={texts.overline}
+        title={texts.title}
         aside={
           <SegmentedControl<Filter>
-            label="Filter the collection"
+            label={texts.filter}
             options={options}
             value={active}
             onValueChange={setFilter}
@@ -77,7 +80,7 @@ export function Collection() {
           ))}
         </ul>
       ) : (
-        <p className="mt-10 text-ink-secondary type-body-m">Nothing here yet.</p>
+        <p className="mt-10 text-ink-secondary type-body-m">{texts.emptyFilter}</p>
       )}
     </section>
   );

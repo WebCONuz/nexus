@@ -11,13 +11,13 @@ export interface TileEffect {
 }
 
 const effects: Readonly<Record<string, TileEffect>> = {
-  "the-hollow-eye": { name: "accretion", colour: "--nx-umbra-300", origin: [0.5, 0.46] },
-  "wheel-of-oran": { name: "accretion", colour: "--nx-veloris-300", origin: [0.5, 0.5] },
-  "cinder-reach": { name: "embers", colour: "--nx-umbra-300" },
-  "seraph-9": { name: "winds", colour: "--nx-veloris-300" },
-  "thalassa-4": { name: "winds", colour: "--nx-aetherion-300" },
-  "aetherion-prime": { name: "winds", colour: "--nx-aetherion-300" },
-  "the-vey-shard": { name: "pulse", colour: "--nx-signal-cyan", origin: [0.71, 0.29] },
+  "sagittarius-a": { name: "accretion", colour: "--nx-umbra-300", origin: [0.5, 0.46] },
+  "messier-87": { name: "accretion", colour: "--nx-umbra-300", origin: [0.5, 0.5] },
+  "wasp-19b": { name: "embers", colour: "--nx-umbra-300" },
+  venera: { name: "winds", colour: "--nx-warning" },
+  neptun: { name: "winds", colour: "--nx-aetherion-300" },
+  yer: { name: "winds", colour: "--nx-aetherion-300" },
+  "voyager-1": { name: "pulse", colour: "--nx-signal-cyan", origin: [0.5, 0.4] },
 };
 
 export const getTileEffect = (id: string): TileEffect =>

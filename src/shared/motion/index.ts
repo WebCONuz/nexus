@@ -5,14 +5,6 @@ export {
   useReducedMotion,
   type MotionLevel,
 } from "./motion-context";
-export {
-  durations,
-  easings,
-  gsapEases,
-  signalPeriod,
-  springs,
-  stagger,
-  transitions,
-} from "./presets";
+export { durations, easings, gsapEases, springs, stagger, transitions } from "./presets";
 export { RevealSection } from "./reveal";
 export { useSectionReveal } from "./use-section-reveal";

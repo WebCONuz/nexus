@@ -1,6 +1,7 @@
 "use client";
 
-import { getStarColour, getWorldOffset } from "@/entities/star-system";
+import { getStarColour, getWorldOffset, STAR_RADIUS } from "@/entities/star-system";
+import { getAsset } from "@/shared/config/assets";
 import { cn } from "@/shared/lib/cn";
 import { WORLD_SCALE } from "../model/view";
 import { useSystemSelection } from "./system-selection";
@@ -40,7 +41,18 @@ export function SystemStill() {
         );
       })}
       <circle r={0.75} fill="url(#star-glow)" />
-      <circle r={0.17} className="fill-ink" />
+      <clipPath id="star-disc">
+        <circle r={STAR_RADIUS} />
+      </clipPath>
+      {/* The disc of the Sun is 77% of the photograph. */}
+      <image
+        href={getAsset("sun").src}
+        x={-0.26}
+        y={-0.26}
+        width={0.52}
+        height={0.52}
+        clipPath="url(#star-disc)"
+      />
       {worlds.map((world) => {
         const { index, name, look } = world;
         const [x, , z] = getWorldOffset(world, 0);

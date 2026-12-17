@@ -2,10 +2,10 @@ import { cn } from "@/shared/lib/cn";
 import type { GalaxyId } from "../model";
 
 const dotColour: Record<GalaxyId, string> = {
-  aetherion: "bg-aetherion",
-  veloris: "bg-veloris",
-  umbra: "bg-umbra",
-  unknown: "bg-unknown",
+  "somon-yoli": "bg-azure",
+  andromeda: "bg-amethyst",
+  "messier-87": "bg-ember",
+  "uzoq-koinot": "bg-abyss",
 };
 
 export function GalaxyDot({ galaxyId, className }: { galaxyId: GalaxyId; className?: string }) {

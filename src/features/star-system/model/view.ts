@@ -1,6 +1,7 @@
 import {
   getSystemRadius,
   getWorldOffset,
+  getWorlds,
   type StarSystem,
   type World,
 } from "@/entities/star-system";
@@ -15,7 +16,7 @@ const RING_SPAN = 2.4;
 
 /** The text panel, and the width from which it stands beside the orbits. Same as in SystemHero. */
 const PANEL_WIDTH = 420;
-const SIDE_BY_SIDE = 1024;
+export const SIDE_BY_SIDE = 1024;
 const CONTENT_WIDTH = 1200;
 const MARGIN = 0.0833;
 
@@ -36,6 +37,17 @@ export interface CameraPose {
 export const getCoveredWidth = (width: number) =>
   width < SIDE_BY_SIDE ? 0 : Math.max((width - CONTENT_WIDTH) / 2, width * MARGIN) + PANEL_WIDTH;
 
+/** As many planets as fit on a phone at a size that can still be recognised. */
+export const INNER_WORLDS = 5;
+
+/** Out to the last planet that is shown. */
+export function getOverviewRadius(system: StarSystem, inner: boolean): number {
+  const last = getWorlds(system)[INNER_WORLDS - 1];
+  return inner && last
+    ? last.orbitRadius + last.look.radius * WORLD_SCALE
+    : getSystemRadius(system);
+}
+
 /** Distance at which a sphere of this radius is drawn with the given radius in px. */
 const distanceFor = (radius: number, pixels: number, { height }: Frame) =>
   (radius * height) / (2 * pixels * HALF_TANGENT);
@@ -45,11 +57,13 @@ export function getCameraPose(
   world: World | undefined,
   frame: Frame,
   seconds: number,
+  inner = false,
 ): CameraPose {
   const free = frame.width - getCoveredWidth(frame.width);
   if (!world) {
     const pixels = Math.min(free * 0.4, frame.height * 0.75);
-    return { distance: distanceFor(getSystemRadius(system), pixels, frame), polar: degrees(62) };
+    const radius = getOverviewRadius(system, inner);
+    return { distance: distanceFor(radius, pixels, frame), polar: degrees(62) };
   }
   const { rings, radius } = world.look;
   const reach = radius * WORLD_SCALE * (rings ? RING_SPAN : 1);

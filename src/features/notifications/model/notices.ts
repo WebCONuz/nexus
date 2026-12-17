@@ -1,7 +1,7 @@
-import { getObjectById } from "@/entities/catalog";
-import { getCodexEntryById } from "@/entities/codex-entry";
-import { galaxyIdSchema } from "@/entities/core";
+import { explorer, type AchievementId } from "@/entities/explorer";
 import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import type { StatusTone } from "@/shared/ui";
 
 export interface Notice {
@@ -12,102 +12,84 @@ export interface Notice {
   href: string;
 }
 
-/** News from the Initiative. Every Explorer starts with these. */
+const { bulletins: news, milestones: texts } = messages.notifications;
+const [[, confirmed], [, candidates]] = content.exploreHeader.stats;
+
+/** Astronomy news. Every visitor starts with these. */
 export const bulletins: readonly Notice[] = [
   {
-    id: "new-signal",
-    title: "New signal in Unknown",
-    detail: "The Vey Shard is transmitting again.",
+    id: "voyager-yoruglik-kuni",
+    title: news.voyager.title,
+    detail: news.voyager.detail,
     tone: "new-signal",
-    href: routes.explorePreview("the-vey-shard"),
+    href: routes.explorePreview("voyager-1"),
   },
   {
-    id: "umbra-clearance",
-    title: "Umbra clearance pending",
-    detail: "The Hollow Eye · under review.",
+    id: "ekzosayyoralar",
+    title: news.exoplanets.title(confirmed),
+    detail: news.exoplanets.detail(candidates),
     tone: "partial",
-    href: routes.explorePreview("the-hollow-eye"),
+    href: routes.exploreKind("exoplanet"),
   },
   {
-    id: "star-walker",
-    title: "Achievement: Star Walker",
-    detail: "You charted 50 star systems.",
+    id: "mirzo-ulugbek",
+    title: news.ulugbek.title,
+    detail: news.ulugbek.detail,
     tone: "info",
-    href: routes.profile,
+    href: routes.article("mirzo-ulugbek"),
   },
 ];
 
-/** What the Explorer did on this device, as the stores know it. */
+/** What the visitor did on this device, as the stores know it. */
 export interface Progress {
   savedCount: number;
-  /** Objects and Codex entries. */
-  visitedIds: readonly string[];
+  articleCount: number;
   profileEdited: boolean;
+  achievementIds: readonly AchievementId[];
 }
 
 interface Milestone extends Notice {
   isReached: (progress: Progress) => boolean;
 }
 
-const getVisitedObjects = ({ visitedIds }: Progress) =>
-  visitedIds.map(getObjectById).filter((object) => object !== undefined);
-
-/**
- * Single steps are confirmed by a toast and kept in the mission log. Only these are worth a
- * notification.
- */
+/** Single steps are confirmed by a toast and kept in the log. Only these are worth a notification. */
 const milestones: readonly Milestone[] = [
   {
     id: "first-save",
-    title: "Your archive is open",
-    detail: "The first object is in your collection.",
+    ...texts.firstSave,
     tone: "explored",
     href: routes.discoveries,
     isReached: ({ savedCount }) => savedCount >= 1,
   },
   {
     id: "five-saves",
-    title: "Five objects in your archive",
-    detail: "Filter them by kind in your Discoveries.",
+    ...texts.fiveSaves,
     tone: "explored",
     href: routes.discoveries,
     isReached: ({ savedCount }) => savedCount >= 5,
   },
   {
-    id: "restricted-zone",
-    title: "You entered a restricted zone",
-    detail: "The visit is on record in your mission log.",
-    tone: "restricted",
-    href: routes.discoveries,
-    isReached: (progress) =>
-      getVisitedObjects(progress).some(({ status }) => status === "restricted"),
-  },
-  {
-    id: "every-galaxy",
-    title: "All four galaxies visited",
-    detail: "Find out how they are connected.",
-    tone: "new-signal",
-    href: routes.codex,
-    isReached: (progress) =>
-      new Set(getVisitedObjects(progress).map(({ galaxyId }) => galaxyId)).size ===
-      galaxyIdSchema.options.length,
-  },
-  {
-    id: "three-entries",
-    title: "Three Codex entries opened",
-    detail: "See where they sit in the knowledge graph.",
+    id: "three-articles",
+    ...texts.threeArticles,
     tone: "info",
-    href: routes.codex,
-    isReached: ({ visitedIds }) => visitedIds.filter(getCodexEntryById).length >= 3,
+    href: routes.encyclopedia,
+    isReached: ({ articleCount }) => articleCount >= 3,
   },
   {
     id: "new-identity",
-    title: "Your Explorer card has changed",
-    detail: "Share it from your profile.",
+    ...texts.newIdentity,
     tone: "info",
     href: routes.profile,
     isReached: ({ profileEdited }) => profileEdited,
   },
+  ...explorer.achievements.map(({ id, name, requirement }): Milestone => ({
+    id,
+    title: texts.achievement(name),
+    detail: requirement,
+    tone: "info",
+    href: routes.profile,
+    isReached: ({ achievementIds }) => achievementIds.includes(id),
+  })),
 ];
 
 export const getReachedIds = (progress: Progress): string[] =>

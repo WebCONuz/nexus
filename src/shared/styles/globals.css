@@ -32,10 +32,10 @@
   --color-restricted: var(--status-restricted);
   --color-uncharted: var(--status-uncharted);
   --color-new-signal: var(--status-new-signal);
-  --color-aetherion: var(--nx-aetherion);
-  --color-veloris: var(--nx-veloris);
-  --color-umbra: var(--nx-umbra);
-  --color-unknown: var(--nx-unknown);
+  --color-azure: var(--nx-aetherion);
+  --color-amethyst: var(--nx-veloris);
+  --color-ember: var(--nx-umbra);
+  --color-abyss: var(--nx-unknown);
 
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
@@ -75,6 +75,8 @@
   --animate-drift: spin 240s linear infinite;
   --animate-fill: fill 6s linear both;
   --animate-scan: scan 0.9s var(--ease-out) both;
+  --animate-tooltip-in: tooltip 0.15s var(--ease-out);
+  --animate-tooltip-out: tooltip 0.2s var(--ease-out) reverse;
   --animate-flow: flow 1.2s linear infinite;
   --animate-orbit: orbit 1.4s var(--ease-in-out) backwards;
 }
@@ -116,6 +118,13 @@
 @keyframes scan {
   30% {
     background: rgb(92 214 208 / 0.22);
+  }
+}
+
+@keyframes tooltip {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 
@@ -184,6 +193,10 @@
 
 @layer base {
   html {
+    /* Space Grotesk draws ʻ and ʼ, which JetBrains Mono lacks. */
+    --font-mono: var(--font-jetbrains), var(--font-display), ui-monospace, monospace;
+    /* The token is #69748d. This is the nearest shade with a contrast of 4.5 on every surface. */
+    --text-muted: #7c88a3;
     background: var(--bg-canvas);
     color-scheme: dark;
     -webkit-font-smoothing: antialiased;

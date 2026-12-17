@@ -5,6 +5,8 @@ import { GalaxyDot, KindIcon } from "@/entities/core";
 import { galaxies } from "@/entities/galaxy";
 import { starSystems } from "@/entities/star-system";
 import { useDiscoveriesStore } from "@/features/discoveries";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { BookmarkIcon, ClockIcon, ListIcon, OrbitIcon, type Icon } from "@/shared/icons";
 import { useRecentStore } from "../model/recent-store";
 import { getTeaser } from "../model/readings";
@@ -12,19 +14,14 @@ import { getTeaser } from "../model/readings";
 export const listIds = ["galaxies", "systems", "saved", "recent"] as const;
 export type ListId = (typeof listIds)[number];
 
+const texts = messages.universe;
+const { hud } = content.ui;
+
 export const lists: Record<ListId, { label: string; icon: Icon; empty: string }> = {
-  galaxies: { label: "Galaxy Directory", icon: ListIcon, empty: "" },
-  systems: { label: "Star Systems", icon: OrbitIcon, empty: "" },
-  saved: {
-    label: "Saved Locations",
-    icon: BookmarkIcon,
-    empty: "Nothing saved yet. Use the plus button on any object.",
-  },
-  recent: {
-    label: "Recently Visited",
-    icon: ClockIcon,
-    empty: "Focus on an object and it will wait for you here.",
-  },
+  galaxies: { label: hud.galaxies, icon: ListIcon, empty: "" },
+  systems: { label: hud.systems, icon: OrbitIcon, empty: "" },
+  saved: { label: hud.saved, icon: BookmarkIcon, empty: texts.emptySaved },
+  recent: { label: hud.recent, icon: ClockIcon, empty: texts.emptyRecent },
 };
 
 const toObjects = (ids: readonly string[]) =>
@@ -71,7 +68,7 @@ export function ObjectList({ list, currentId, onSelect }: ObjectListProps) {
               <span className="block truncate type-label-s">{object.name}</span>
               <span className="block truncate type-data-s text-ink-muted">{getTeaser(object)}</span>
             </span>
-            <GalaxyDot galaxyId={object.galaxyId} />
+            {object.galaxyId && <GalaxyDot galaxyId={object.galaxyId} />}
           </button>
         </li>
       ))}

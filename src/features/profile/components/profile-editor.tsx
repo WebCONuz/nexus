@@ -3,17 +3,18 @@
 import Image from "next/image";
 import { useId, useState, type ComponentProps, type FormEvent } from "react";
 import { avatarKeys, profileSchema, useProfileStore } from "@/entities/explorer";
-import { useTranslation } from "@/features/settings";
 import { assets, getAsset } from "@/shared/config/assets";
+import { messages } from "@/shared/i18n";
 import { UserIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { Button, Modal, toast } from "@/shared/ui";
 import type { DialogProps } from "./share-dialog";
 
+const { edit, editor: texts } = messages.profile;
+
 export function ProfileEditor(props: DialogProps) {
-  const { t } = useTranslation();
   return (
-    <Modal {...props} title={t("Edit profile")}>
+    <Modal {...props} title={edit}>
       {/* Mounted with the dialog, so it always starts from the stored profile. */}
       <EditorForm onClose={() => props.onOpenChange(false)} />
     </Modal>
@@ -21,7 +22,6 @@ export function ProfileEditor(props: DialogProps) {
 }
 
 function EditorForm({ onClose }: { onClose: () => void }) {
-  const { t, language } = useTranslation();
   const { name, motto, avatar, update } = useProfileStore();
   const [draft, setDraft] = useState({ name, motto, avatar });
   // The length limits are on the inputs, so a short name is all that can go wrong.
@@ -33,21 +33,15 @@ function EditorForm({ onClose }: { onClose: () => void }) {
     setInvalid(!parsed.success);
     if (!parsed.success) return;
     update(parsed.data);
-    toast({ title: t("Profile updated"), icon: UserIcon });
+    toast({ title: texts.updated, icon: UserIcon });
     onClose();
   };
 
   return (
-    <form
-      lang={language}
-      noValidate
-      onSubmit={save}
-      data-lenis-prevent
-      className="space-y-6 overflow-y-auto p-6"
-    >
+    <form noValidate onSubmit={save} data-lenis-prevent className="space-y-6 overflow-y-auto p-6">
       <TextField
-        label={t("Name")}
-        hint={t("2 to 24 characters.")}
+        label={texts.name}
+        hint={texts.nameHint}
         invalid={invalid}
         value={draft.name}
         maxLength={24}
@@ -55,14 +49,14 @@ function EditorForm({ onClose }: { onClose: () => void }) {
         onChange={(event) => setDraft({ ...draft, name: event.target.value })}
       />
       <TextField
-        label={t("Motto")}
-        hint={t("Optional, up to 80 characters.")}
+        label={texts.motto}
+        hint={texts.mottoHint}
         value={draft.motto}
         maxLength={80}
         onChange={(event) => setDraft({ ...draft, motto: event.target.value })}
       />
       <fieldset>
-        <legend className="type-label-m">{t("Portrait")}</legend>
+        <legend className="type-label-m">{texts.portrait}</legend>
         <div className="mt-3 flex flex-wrap gap-3">
           {avatarKeys.map((key) => {
             const { src, position } = getAsset(key);
@@ -78,7 +72,7 @@ function EditorForm({ onClose }: { onClose: () => void }) {
                   checked={draft.avatar === key}
                   onChange={() => setDraft({ ...draft, avatar: key })}
                   // The first place it stands for. The rest lists where else it is used.
-                  aria-label={assets[key].usedFor.split(",")[0]}
+                  aria-label={assets[key].subject}
                   className="absolute inset-0 cursor-pointer opacity-0"
                 />
                 <Image
@@ -96,10 +90,10 @@ function EditorForm({ onClose }: { onClose: () => void }) {
       </fieldset>
       <div className="flex justify-end gap-3">
         <Button variant="glass" size="sm" onClick={onClose}>
-          {t("Cancel")}
+          {texts.cancel}
         </Button>
         <Button type="submit" size="sm">
-          {t("Save changes")}
+          {texts.save}
         </Button>
       </div>
     </form>

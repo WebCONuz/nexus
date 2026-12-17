@@ -2,6 +2,7 @@ import {
   AnomalyIcon,
   ArtifactIcon,
   GalaxyIcon,
+  NebulaIcon,
   OrbitIcon,
   PlanetIcon,
   StarIcon,
@@ -14,7 +15,9 @@ const icons: Record<ObjectKind, Icon> = {
   galaxy: GalaxyIcon,
   "star-system": StarIcon,
   planet: PlanetIcon,
+  exoplanet: PlanetIcon,
   moon: OrbitIcon,
+  nebula: NebulaIcon,
   anomaly: AnomalyIcon,
   artifact: ArtifactIcon,
 };

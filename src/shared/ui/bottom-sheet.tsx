@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useDragControls, type PanInfo } from "motion/react";
 import { Dialog } from "radix-ui";
 import { useState, type ReactNode } from "react";
+import { messages } from "@/shared/i18n";
 import { springs } from "@/shared/motion/presets";
 import { Scrim, type OverlayProps } from "./overlay";
 import { getSnapTarget, snapHeights, type SnapPoint } from "./bottom-sheet-snap";
@@ -78,7 +79,7 @@ function SheetPanel({
       >
         <button
           type="button"
-          aria-label={snap === "full" ? "Collapse panel" : "Expand panel"}
+          aria-label={snap === "full" ? messages.common.collapsePanel : messages.common.expandPanel}
           onPointerDown={(event) => dragControls.start(event)}
           onClick={() => setSnap(snap === "full" ? "half" : "full")}
           className="group flex h-8 w-full shrink-0 touch-none items-center justify-center outline-none"

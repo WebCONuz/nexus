@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { DoubleSide, SRGBColorSpace, Vector3, type Mesh, type ShaderMaterial } from "three";
 
-/** Inner and outer edge in planet radii. scripts/planet-textures.ts reads the same span. */
+/** Inner and outer edge in planet radii. The survey strip runs from the D to the F ring. */
 const SPAN = [1.12, 2.4] as const;
 
 const vertexShader = /* glsl */ `

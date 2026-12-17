@@ -1,6 +1,9 @@
+import { content } from "@/shared/content";
 import { RevealSection } from "@/shared/motion";
 import { SectionHeader } from "@/shared/ui";
 import { SignalStage } from "../components/signal-stage";
+
+const { overline, headline } = content.landing.firstSignal;
 
 export function FirstSignal() {
   return (
@@ -14,11 +17,10 @@ export function FirstSignal() {
           id="first-signal-title"
           size="h1"
           index="01"
-          overline="The first signal"
+          overline={overline}
           title={
-            <span data-reveal="lines" className="block lg:type-display-l">
-              In cycle 2291, a message arrived{" "}
-              <span className="text-ink-muted">that no one had sent.</span>
+            <span data-reveal="lines" className="block">
+              {headline}
             </span>
           }
         />

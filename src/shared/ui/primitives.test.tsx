@@ -163,9 +163,12 @@ describe("choices", () => {
   it("Pagination marks the current page and disables the ends", async () => {
     const onPageChange = vi.fn();
     render(<Pagination page={1} pageCount={9} onPageChange={onPageChange} />);
-    expect(screen.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByRole("button", { name: "1-sahifa" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Oldingi sahifa" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Keyingi sahifa" }));
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 });
@@ -177,11 +180,11 @@ describe("overlays", () => {
   ])("%s is a labelled dialog that closes with Escape", async (_name, Overlay) => {
     const onOpenChange = vi.fn();
     render(
-      <Overlay open onOpenChange={onOpenChange} title="Aetherion">
+      <Overlay open onOpenChange={onOpenChange} title="Andromeda">
         Content
       </Overlay>,
     );
-    expect(screen.getByRole("dialog", { name: "Aetherion" })).toHaveTextContent("Content");
+    expect(screen.getByRole("dialog", { name: "Andromeda" })).toHaveTextContent("Content");
     await userEvent.keyboard("{Escape}");
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -189,13 +192,13 @@ describe("overlays", () => {
   it("Tooltip appears on keyboard focus", async () => {
     render(
       <TooltipProvider>
-        <Tooltip title="Hollowmere" detail="Uncharted">
+        <Tooltip title="Triton" detail="Uncharted">
           <button type="button">Marker</button>
         </Tooltip>
       </TooltipProvider>,
     );
     await userEvent.tab();
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Hollowmere");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Triton");
   });
 });
 
@@ -204,21 +207,20 @@ describe("ObjectCard", () => {
     const onToggle = vi.fn();
     render(
       <ObjectCard
-        href="/planet/halcyon"
-        title="Halcyon"
+        href="/planet/saturn"
+        title="Saturn"
         description="A ringed giant."
         category="Planet"
-        classification="Aetherion · Ringed giant"
+        classification="Quyosh tizimi · Gaz giganti"
         status={{ tone: "explored", label: "Explored" }}
         artwork={{ src: "/assets/planets/hero.webp" }}
         favourite={{ active: true, onToggle }}
       />,
     );
-    expect(screen.getByRole("link", { name: "Halcyon" })).toHaveAttribute(
-      "href",
-      "/planet/halcyon",
+    expect(screen.getByRole("link", { name: "Saturn" })).toHaveAttribute("href", "/planet/saturn");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Saturn: sevimlilarga qoʻshish", pressed: true }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Favourite Halcyon", pressed: true }));
     expect(onToggle).toHaveBeenCalledOnce();
   });
 });
@@ -248,7 +250,7 @@ describe("display components", () => {
       "aria-valuenow",
       "100",
     );
-    expect(screen.getByText("LOCKED · 42%")).toBeInTheDocument();
+    expect(screen.getByText("YOPIQ · 42%")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Routes", level: 2 })).toHaveAttribute(
       "id",
       "title",
@@ -257,8 +259,8 @@ describe("display components", () => {
   });
 
   it("Breadcrumb marks the current page", () => {
-    render(<Breadcrumb items={[{ label: "NEXUS", href: "/" }, { label: "Aetherion" }]} />);
-    const navigation = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(within(navigation).getByText("Aetherion")).toHaveAttribute("aria-current", "page");
+    render(<Breadcrumb items={[{ label: "NEXUS", href: "/" }, { label: "Andromeda" }]} />);
+    const navigation = screen.getByRole("navigation", { name: "Sahifa yoʻli" });
+    expect(within(navigation).getByText("Andromeda")).toHaveAttribute("aria-current", "page");
   });
 });

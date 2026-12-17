@@ -1,7 +1,10 @@
+import { content } from "@/shared/content";
 import { RevealSection } from "@/shared/motion";
-import { SectionHeader } from "@/shared/ui";
+import { Multiline, SectionHeader } from "@/shared/ui";
 import { InstrumentShowcase } from "../components/instrument-showcase";
 import { PerformanceStrip } from "../components/performance-strip";
+
+const { overline, title, lead } = content.landing.instrument;
 
 export function Instrument() {
   return (
@@ -14,20 +17,13 @@ export function Instrument() {
           id="instrument-title"
           size="h1"
           index="04"
-          overline="The instrument"
+          overline={overline}
           title={
             <span data-reveal="lines" className="block">
-              An instrument,
-              <br />
-              not a website.
+              <Multiline>{title}</Multiline>
             </span>
           }
-          aside={
-            <p className="text-ink-secondary type-body-m">
-              Camera, light and data move together — so the interface reads like a scientific tool,
-              not a slideshow.
-            </p>
-          }
+          aside={<p className="text-ink-secondary type-body-m">{lead}</p>}
         />
         <InstrumentShowcase />
         <PerformanceStrip />

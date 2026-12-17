@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon, HeartIcon, OrbitIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import type { StatusTone } from "./pill";
@@ -12,16 +13,17 @@ export interface ObjectCardProps {
   scroll?: boolean;
   title: string;
   description: string;
-  /** Category tag, such as "Planet". */
+  /** Category tag, such as "Sayyora". */
   category: string;
   categoryIcon?: ReactNode;
-  /** "AETHERION · ICE GIANT" */
+  /** "SOMON YOʻLI · MUZ GIGANTI" */
   classification: string;
   /** Coloured marker in front of the classification. */
   marker?: ReactNode;
-  coordinates?: string;
+  /** Distance and constellation. */
+  location?: string | undefined;
   status: { tone: StatusTone; label: string };
-  artwork: { src: string; position?: string };
+  artwork: { src: string; position?: string; fit?: "cover" | "contain" };
   selected?: boolean;
   isNew?: boolean;
   favourite?: { active: boolean; onToggle: () => void };
@@ -40,7 +42,7 @@ export function ObjectCard({
   categoryIcon,
   classification,
   marker,
-  coordinates,
+  location,
   status,
   artwork,
   selected = false,
@@ -69,7 +71,10 @@ export function ObjectCard({
           fill
           sizes="(max-width: 767px) 100vw, 282px"
           style={{ objectPosition: artwork.position }}
-          className="object-cover transition-transform duration-slow ease-out group-hover:scale-104"
+          className={cn(
+            "transition-transform duration-slow ease-out group-hover:scale-104",
+            artwork.fit === "contain" ? "object-contain" : "object-cover",
+          )}
         />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-surface" />
         <span className="glass absolute top-3.5 left-3.5 flex items-center gap-1.5 rounded-full px-2.5 py-1.5 type-data-s uppercase">
@@ -78,7 +83,7 @@ export function ObjectCard({
         </span>
         {isNew && (
           <span className="absolute top-4 right-15 rounded-full bg-signal px-2 py-1 type-data-s text-ink-inverse">
-            NEW
+            {messages.common.new}
           </span>
         )}
       </div>
@@ -95,16 +100,16 @@ export function ObjectCard({
         </h3>
         <p className="mt-2 line-clamp-2 text-ink-secondary type-body-s">{description}</p>
         <div className="grow" />
-        {coordinates && (
+        {location && (
           <p className="hidden items-center gap-1.5 type-data-s text-ink-muted md:flex">
-            <OrbitIcon size={12} />
-            {coordinates}
+            <OrbitIcon size={12} className="shrink-0" />
+            <span className="truncate">{location}</span>
           </p>
         )}
         <div className="mt-2 flex items-center justify-between border-t border-line-subtle pt-3">
           <StatusTag tone={status.tone}>{status.label}</StatusTag>
           <span aria-hidden className="flex items-center gap-1.5 type-label-s">
-            View details
+            {messages.common.details}
             <ArrowRightIcon
               size={14}
               className="transition-transform duration-base group-hover:translate-x-0.5"
@@ -117,7 +122,7 @@ export function ObjectCard({
         <button
           type="button"
           aria-pressed={favourite.active}
-          aria-label={`Favourite ${title}`}
+          aria-label={messages.common.addFavourite(title)}
           onClick={favourite.onToggle}
           className={cn(
             "glass absolute top-3.5 right-3.5 flex size-9 items-center justify-center rounded-full",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalog } from "@/entities/catalog";
+import { listedObjects } from "@/entities/catalog";
 import {
   defaultQuery,
   getExploreHref,
@@ -14,34 +14,46 @@ const ids = (patch: Partial<ExploreQuery>) =>
   queryCatalog({ ...defaultQuery, ...patch }).map(({ id }) => id);
 
 describe("queryCatalog", () => {
-  it("returns everything by default", () => {
-    expect(ids({})).toEqual(catalog.map(({ id }) => id));
+  it("lists the selection of the design by default", () => {
+    expect(ids({})).toEqual(listedObjects.map(({ id }) => id));
   });
 
   it("combines filters", () => {
-    expect(ids({ kind: "anomaly", galaxy: "umbra" })).toEqual(["the-hollow-eye"]);
-    expect(ids({ kind: "planet", status: "explored", sort: "name" })).toEqual([
-      "aetherion-prime",
-      "halcyon",
-      "thalassa-4",
+    expect(ids({ kind: "anomaly", galaxy: "somon-yoli" })).toEqual(["sagittarius-a"]);
+    expect(ids({ kind: "planet", status: "visited", sort: "name" })).toEqual([
+      "neptun",
+      "venera",
+      "yer",
     ]);
   });
 
-  it("finds objects by sector code and reports no match", () => {
-    expect(ids({ q: "AE-21" })[0]).toBe("halo-of-sirel");
-    expect(ids({ q: "Zephyrion" })).toEqual([]);
+  it.each([
+    ["M31", "andromeda"],
+    ["m42", "orion-tumanligi"],
+    ["NGC 3132", "janubiy-halqa"],
+    ["oumuamua", "oumuamua"],
+    ["gildirak", "gildirak-galaktikasi"],
+    ["G'ildirak", "gildirak-galaktikasi"],
+    ["Cartwheel Galaxy", "gildirak-galaktikasi"],
+  ])("finds %s", (q, id) => {
+    expect(ids({ q })[0]).toBe(id);
   });
 
-  it("sorts by discovery date, with undated objects last both ways", () => {
-    expect(ids({ sort: "newest" }).slice(0, 2)).toEqual(["the-vey-shard", "seraph-9"]);
-    expect(ids({ sort: "oldest" })[0]).toBe("kepler-vane-array");
-    expect(ids({ sort: "newest" }).at(-1)).toBe("corvane");
-    expect(ids({ sort: "oldest" }).at(-1)).toBe("corvane");
+  it("reports no match", () => {
+    expect(ids({ q: "Zefirion" })).toEqual([]);
+  });
+
+  it("sorts by distance, with unknown ones last both ways", () => {
+    expect(ids({ sort: "nearest" }).slice(0, 3)).toEqual(["somon-yoli", "jeyms-uebb", "venera"]);
+    expect(ids({ sort: "farthest" }).slice(0, 2)).toEqual(["uzoq-koinot", "gildirak-galaktikasi"]);
+    const unknown = ["oumuamua", "wasp-19b"];
+    expect(ids({ sort: "nearest" }).slice(-2)).toEqual(unknown);
+    expect(ids({ sort: "farthest" }).slice(-2)).toEqual(unknown);
   });
 
   it("applies a chosen order to search results too", () => {
-    const found = ids({ q: "vey", sort: "name" });
-    expect(found.indexOf("monolith-of-vey")).toBeLessThan(found.indexOf("the-vey-shard"));
+    const found = ids({ q: "tumanlik", sort: "name" });
+    expect(found.indexOf("janubiy-halqa")).toBeLessThan(found.indexOf("orion-tumanligi"));
   });
 });
 
@@ -51,20 +63,20 @@ describe("address", () => {
     const query: ExploreQuery = {
       q: "deep & cold",
       kind: "planet",
-      galaxy: "umbra",
-      status: "restricted",
-      sort: "newest",
+      galaxy: "andromeda",
+      status: "disputed",
+      sort: "nearest",
       view: "list",
       page: 2,
-      object: "ilos",
+      object: "oy",
     };
     expect(parseQuery(getExploreHref(query).split("?")[1]!)).toEqual(query);
   });
 
   it("replaces only the values it cannot read", () => {
-    expect(parseQuery("?kind=comet&galaxy=umbra&page=-3&sort=")).toEqual({
+    expect(parseQuery("?kind=comet&galaxy=messier-87&page=-3&sort=")).toEqual({
       ...defaultQuery,
-      galaxy: "umbra",
+      galaxy: "messier-87",
     });
   });
 });

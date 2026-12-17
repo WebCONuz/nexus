@@ -4,6 +4,7 @@ import { useInView } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { routes } from "@/shared/config/routes";
+import { messages } from "@/shared/i18n";
 import { ArrowRightIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { useReducedMotion } from "@/shared/motion";
@@ -61,7 +62,7 @@ export function InstrumentShowcase() {
           className="group absolute inset-0 rounded-xl focus-visible:outline-offset-4"
         >
           <span className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 items-center gap-2.5 rounded-full bg-ink px-5 py-3 type-button whitespace-nowrap text-ink-inverse opacity-0 shadow-glow-light transition-opacity duration-base group-hover:opacity-100 group-focus-visible:opacity-100">
-            Open the explorer <ArrowRightIcon />
+            {messages.landing.instrument.open} <ArrowRightIcon />
           </span>
         </Link>
       </div>
@@ -92,7 +93,7 @@ export function InstrumentShowcase() {
                 }}
                 className={cn(
                   "w-full rounded-sm py-5 text-left transition-opacity duration-slow",
-                  !active && "opacity-60 hover:opacity-100",
+                  !active && "opacity-75 hover:opacity-100",
                 )}
               >
                 <span className="flex items-baseline gap-3">

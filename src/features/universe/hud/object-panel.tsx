@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { getObjectHref, type CatalogObject } from "@/entities/catalog";
-import { kindLabels, statusLabels } from "@/entities/core";
+import { formatLocation, getArtwork, kindLabels, statusLabels, statusTones } from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
-import type { Planet } from "@/entities/planet";
+import type { Atmosphere as AtmosphereRecord } from "@/entities/planet";
 import { useDiscovery } from "@/features/discoveries";
 import { useUnits } from "@/features/settings";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { messages } from "@/shared/i18n";
 import {
   ArrowRightIcon,
   BookmarkIcon,
@@ -17,9 +17,11 @@ import {
   PlusIcon,
 } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { formatCoordinates, formatPercent } from "@/shared/lib/format";
+import { formatNumber, formatPercent } from "@/shared/lib/format";
 import { ButtonLink, GlassPanel, IconButton, StatusPill } from "@/shared/ui";
 import { getReadings } from "../model/readings";
+
+const texts = messages.universe;
 
 interface ObjectPanelProps {
   object: CatalogObject;
@@ -28,7 +30,7 @@ interface ObjectPanelProps {
 
 /** Side panel for the focused object on wide screens. */
 export function ObjectPanel({ object, onClose }: ObjectPanelProps) {
-  const artwork = getEntityArtwork(object.id, object.galaxyId);
+  const artwork = getArtwork(object);
   return (
     <GlassPanel
       role="region"
@@ -55,7 +57,7 @@ export function ObjectPanel({ object, onClose }: ObjectPanelProps) {
       </div>
       <IconButton
         icon={CloseIcon}
-        label="Close panel"
+        label={texts.closePanel}
         size="sm"
         onClick={onClose}
         className="absolute! top-3.5 right-3.5 bg-canvas/60"
@@ -69,33 +71,30 @@ export function ObjectPanel({ object, onClose }: ObjectPanelProps) {
 
 /** Everything known about the object, short. Shared by the side panel and the sheet on phones. */
 export function ObjectSummary({ object }: { object: CatalogObject }) {
-  const readings = getReadings(object, useUnits());
-  const planet = object.kind === "planet" ? object : undefined;
+  const unit = useUnits();
+  const readings = getReadings(object, unit);
+  const detail = object.kind === "planet" ? object.detail : undefined;
+  const category = [kindLabels[object.kind].one, object.galaxyId && getGalaxy(object.galaxyId).name]
+    .filter(Boolean)
+    .join(", ");
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        <StatusPill tone={object.status}>{statusLabels[object.status]}</StatusPill>
-        {planet?.habitable && <StatusPill tone="new-signal">Habitable zone</StatusPill>}
-        {object.kind === "star-system" && object.onSignalRoute && (
-          <StatusPill tone="new-signal">Signal route</StatusPill>
+        <StatusPill tone={statusTones[object.status]}>{statusLabels[object.status]}</StatusPill>
+        {object.id === "yer" && (
+          <StatusPill tone="new-signal">{messages.planet.habitable}</StatusPill>
         )}
       </div>
       <div>
         <h1 className="type-h3">{object.name}</h1>
         <p className="mt-1 text-ink-secondary type-body-s">
-          {[
-            planet?.designation ??
-              `${kindLabels[object.kind].one}, ${getGalaxy(object.galaxyId).name}`,
-            object.classification,
-          ].join(" · ")}
+          {[...new Set([category, object.classification])].join(" · ")}
         </p>
       </div>
-      {object.coordinates && (
-        <p className="flex items-center gap-2 rounded-md bg-ink/4 px-3 py-2.5 type-data-s">
-          <OrbitIcon size={14} className="shrink-0 text-signal" />
-          {formatCoordinates(object.coordinates)}
-        </p>
-      )}
+      <p className="flex items-center gap-2 rounded-md bg-ink/4 px-3 py-2.5 type-data-s">
+        <OrbitIcon size={14} className="shrink-0 text-signal" />
+        {formatLocation(object, unit)}
+      </p>
       {readings.length > 0 ? (
         <dl className="grid grid-cols-2 gap-2.5">
           {readings.map(({ label, value, unit }) => (
@@ -109,20 +108,10 @@ export function ObjectSummary({ object }: { object: CatalogObject }) {
           ))}
         </dl>
       ) : null}
-      {planet?.atmosphere ? (
-        <Atmosphere atmosphere={planet.atmosphere} />
+      {detail ? (
+        <Atmosphere atmosphere={detail.atmosphere} />
       ) : (
         <p className="text-ink-secondary type-body-s">{object.summary}</p>
-      )}
-      {planet?.discovery && (
-        <div>
-          <p className="type-data-s text-ink-muted uppercase">Discovered</p>
-          <p className="mt-1 text-ink-secondary type-body-s">
-            {[`Cycle ${planet.discovery.cycle}`, planet.discovery.explorer]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
       )}
     </div>
   );
@@ -135,26 +124,25 @@ const gasColours = [
   { bar: "bg-ink-secondary", dot: "bg-ink-secondary" },
 ];
 
-function Atmosphere({ atmosphere }: { atmosphere: NonNullable<Planet["atmosphere"]> }) {
+function Atmosphere({ atmosphere }: { atmosphere: AtmosphereRecord }) {
   const { gases, pressureBar } = atmosphere;
-  const measured = gases.every((gas) => gas.percent !== undefined);
   return (
     <div>
       <p className="flex justify-between type-data-s text-ink-muted">
-        <span className="uppercase">Atmosphere</span>
-        {pressureBar !== undefined && <span className="text-ink">{pressureBar} bar</span>}
+        <span className="uppercase">{texts.atmosphere}</span>
+        <span className="text-ink">
+          {formatNumber(pressureBar)} {messages.planet.metrics.bar}
+        </span>
       </p>
-      {measured && (
-        <div aria-hidden className="mt-2 flex h-1.5 gap-0.5">
-          {gases.map(({ formula, percent }, index) => (
-            <span
-              key={formula}
-              style={{ flexGrow: percent }}
-              className={cn("rounded-full", gasColours[index % gasColours.length]?.bar)}
-            />
-          ))}
-        </div>
-      )}
+      <div aria-hidden className="mt-2 flex h-1.5 gap-0.5">
+        {gases.map(({ formula, percent }, index) => (
+          <span
+            key={formula}
+            style={{ flexGrow: percent }}
+            className={cn("rounded-full", gasColours[index % gasColours.length]?.bar)}
+          />
+        ))}
+      </div>
       <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 type-data-s">
         {gases.map(({ name, formula, percent }, index) => (
           <li key={formula} title={name} className="flex items-center gap-1.5">
@@ -162,8 +150,7 @@ function Atmosphere({ atmosphere }: { atmosphere: NonNullable<Planet["atmosphere
               aria-hidden
               className={cn("size-1 rounded-full", gasColours[index % gasColours.length]?.dot)}
             />
-            {formula}
-            {percent !== undefined && ` ${formatPercent(percent)}`}
+            {formula} {formatPercent(percent)}
           </li>
         ))}
       </ul>
@@ -176,18 +163,18 @@ export function ObjectActions({ object }: { object: CatalogObject }) {
   return (
     <div className="flex items-center gap-2">
       <ButtonLink href={getObjectHref(object)} icon={ArrowRightIcon} className="grow px-4">
-        Explore details
+        {texts.objectDetails}
       </ButtonLink>
       <IconButton
         icon={isSaved ? BookmarkIcon : PlusIcon}
-        label="Save to Discoveries"
+        label={messages.common.addDiscovery(object.name)}
         active={isSaved}
         onClick={toggleSaved}
         className="size-12"
       />
       <IconButton
         icon={HeartIcon}
-        label={`Favourite ${object.name}`}
+        label={messages.common.addFavourite(object.name)}
         active={isFavourite}
         onClick={toggleFavourite}
         className={cn("size-12", isFavourite && "bg-violet/18 text-violet hover:bg-violet/24")}

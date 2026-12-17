@@ -1,97 +1,84 @@
-import type { Galaxy } from "./model";
+import { galaxyIdSchema, readAliases, readFacts, readStatus } from "@/entities/core";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
+import type { Galaxy, PlaceCategory } from "./model";
 
-export const galaxies: readonly Galaxy[] = [
-  {
+const { galaxies: texts, catalog, milkyWay } = content;
+const labels = messages.galaxy.facts;
+/** The content marks an unknown figure with a dash. */
+const UNKNOWN = "—";
+
+const placeCategories: Readonly<Record<string, PlaceCategory>> = {
+  "sagittarius-a": "black-hole",
+  "quyosh-tizimi": "star-system",
+  "proksima-sentavr": "star-system",
+  pleyadalar: "star-cluster",
+  betelgeyze: "star",
+  "orion-tumanligi": "nebula",
+  "krab-tumanligi": "nebula",
+  "burgut-tumanligi": "nebula",
+  "omega-sentavr": "star-cluster",
+  "eta-karina": "star",
+  "katta-magellan-buluti": "galaxy",
+};
+
+function getPlaceCategory(id: string): PlaceCategory {
+  const category = placeCategories[id];
+  if (!category) throw new Error(`No category for the place "${id}"`);
+  return category;
+}
+
+/** Only our own galaxy is known well enough for a map, a history and more figures. */
+const home = {
+  description: milkyWay.lead,
+  tags: [...milkyWay.chips],
+  stats: readFacts(milkyWay.stats),
+  places: milkyWay.mapObjects.map((place) => ({ ...place, category: getPlaceCategory(place.id) })),
+  history: milkyWay.history.map(({ when, title, text, image }) => ({
+    date: when,
+    title,
+    description: text,
+    image,
+  })),
+} satisfies Partial<Galaxy>;
+
+const relations: Readonly<Record<string, string[]>> = {
+  "somon-yoli": ["quyosh-tizimi", "sagittarius-a", "andromeda", "orion-tumanligi"],
+  andromeda: ["somon-yoli", "messier-87", "gildirak-galaktikasi"],
+  "messier-87": ["sagittarius-a", "andromeda", "somon-yoli"],
+  "uzoq-koinot": ["jeyms-uebb", "gildirak-galaktikasi", "somon-yoli"],
+};
+
+export const galaxies: readonly Galaxy[] = texts.map((text) => {
+  const record = catalog.find(({ id }) => id === text.id);
+  // "Andromeda (M31)" is a name and a code.
+  const [name = text.name, code] = text.name.replace(")", "").split(" (");
+  const facts = [
+    { label: labels.distance, value: text.distance },
+    { label: labels.diameter, value: text.diameter },
+    { label: labels.stars, value: text.stars },
+    { label: labels.centre, value: text.center },
+  ].filter(({ value }) => value !== UNKNOWN);
+  return {
     kind: "galaxy",
-    id: "aetherion",
-    name: "Aetherion",
-    galaxyId: "aetherion",
-    code: "AE-00",
-    classification: "Grand spiral · SB(r)c",
-    summary: "The central galaxy and cradle of the Aether civilizations.",
-    description:
-      "The central galaxy of NEXUS. Eleven thousand years ago the Aether civilizations built their archives along its inner arms — and then, within a single generation, fell silent. Their beacons still answer the signal.",
-    status: "explored",
-    discovery: { cycle: "2293.02" },
-    coordinates: { sector: "AE-00", ra: "00h 00m 00s", dec: "+00° 00′" },
-    exploredPercent: 71,
-    explorerProgress: 71,
-    systemCount: 2184,
-    chart: { explored: 1551, partial: 402, uncharted: 231 },
-    planetCount: 9412,
-    artifactCount: 37,
-    habitableZoneCount: 318,
-    anomalyCount: 142,
-    history: [
-      {
-        date: "−11,200",
-        title: "The Aether Ascendancy",
-        description: "Archive-cities are raised along the inner arms. The first beacons are lit.",
-      },
-      {
-        date: "−9,840",
-        title: "The Quiet",
-        description:
-          "Within one generation every Aether world falls silent. No ruins show conflict.",
-      },
-      {
-        date: "2293.02",
-        title: "First Light",
-        description: "Human probes resolve Aetherion and map the signal’s source route.",
-      },
-      {
-        date: "2296.11",
-        title: "The Initiative",
-        description: "Explorers begin surveying the beacon worlds. 71% charted to date.",
-      },
-    ],
-  },
-  {
-    kind: "galaxy",
-    id: "veloris",
-    name: "Veloris",
-    galaxyId: "veloris",
-    code: "VL-12",
-    classification: "Flocculent spiral",
-    summary: "Violet nurseries and the scar of an ancient collision.",
-    status: "partial",
-    discovery: { cycle: "2293.02" },
-    coordinates: { sector: "VL-12" },
-    exploredPercent: 34,
-    explorerProgress: 34,
-    systemCount: 1327,
+    id: text.id,
+    galaxyId: galaxyIdSchema.parse(text.id),
+    name,
+    code,
+    aliases: [...readAliases(text.id), text.name],
+    classification: text.type,
+    summary: text.cardText,
+    status: readStatus(record?.status ?? messages.statuses.observed),
+    survey: text.status,
+    invitation: text.cta,
+    location: record?.location ?? text.distance,
+    image: text.image,
+    relatedIds: relations[text.id] ?? [],
+    facts,
+    tags: [],
+    stats: facts,
+    places: [],
     history: [],
-  },
-  {
-    kind: "galaxy",
-    id: "umbra",
-    name: "Umbra",
-    galaxyId: "umbra",
-    code: "UM-07",
-    classification: "Barred spiral · disrupted",
-    summary: "Wrapped in gravitational anomalies. Clearance III required.",
-    status: "restricted",
-    discovery: { cycle: "2293.02" },
-    coordinates: { sector: "UM-07" },
-    exploredPercent: 8,
-    explorerProgress: 8,
-    clearance: "III",
-    systemCount: 846,
-    history: [],
-  },
-  {
-    kind: "galaxy",
-    id: "unknown",
-    name: "Unknown",
-    galaxyId: "unknown",
-    code: "??",
-    classification: "Unclassified",
-    summary: "Beyond the signal source. Only fragments have returned.",
-    status: "uncharted",
-    discovery: { cycle: "2293.02" },
-    coordinates: { sector: "??" },
-    exploredPercent: 2,
-    explorerProgress: 2,
-    history: [],
-  },
-];
+    ...(text.id === "somon-yoli" ? home : {}),
+  };
+});

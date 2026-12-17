@@ -1,18 +1,16 @@
-import type { ExplorationStatus, ObjectKind } from "./model";
+import { messages } from "@/shared/i18n";
+import type { StatusTone } from "@/shared/ui";
+import type { ObjectKind, StudyStatus } from "./model";
 
-export const statusLabels: Record<ExplorationStatus, string> = {
-  explored: "Explored",
-  partial: "Partially explored",
-  restricted: "Restricted",
-  uncharted: "Uncharted",
-  "new-signal": "New signal",
+export const statusLabels: Readonly<Record<StudyStatus, string>> = messages.statuses;
+
+/** Colour of a status: green, yellow, cyan and grey-blue. */
+export const statusTones: Readonly<Record<StudyStatus, StatusTone>> = {
+  visited: "explored",
+  observed: "partial",
+  active: "new-signal",
+  disputed: "uncharted",
 };
 
-export const kindLabels: Record<ObjectKind, { one: string; many: string }> = {
-  galaxy: { one: "Galaxy", many: "Galaxies" },
-  "star-system": { one: "Star system", many: "Star Systems" },
-  planet: { one: "Planet", many: "Planets" },
-  moon: { one: "Moon", many: "Moons" },
-  anomaly: { one: "Anomaly", many: "Anomalies" },
-  artifact: { one: "Artifact", many: "Artifacts" },
-};
+export const kindLabels: Readonly<Record<ObjectKind, { one: string; many: string }>> =
+  messages.kinds;

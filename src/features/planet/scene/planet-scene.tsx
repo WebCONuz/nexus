@@ -3,12 +3,13 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import type { Group } from "three";
-import { getPlanetLook } from "@/entities/planet";
+import { getPlanetById, getPlanetLook } from "@/entities/planet";
 import { useMotionPreferences } from "@/shared/motion";
 import { PlanetSphere, SceneCanvas } from "@/shared/three";
 import { usePlanetLayers } from "../components/planet-layers";
 import { PlanetStill } from "../components/planet-still";
 import type { Turn } from "../model/turn";
+import { PlaceLabel } from "./place-label";
 
 const LIGHT: readonly [number, number, number] = [-1, 0.7, 0.8];
 
@@ -16,18 +17,25 @@ const LIGHT: readonly [number, number, number] = [-1, 0.7, 0.8];
 export default function PlanetScene() {
   const { level } = useMotionPreferences();
   const { planetId, layer, turn } = usePlanetLayers();
-  const { textures, atmosphere, rotation, radius, cloudiness } = getPlanetLook(planetId);
+  const { textures, atmosphere, rotation, radius, cloudiness, relief } = getPlanetLook(planetId);
   const planet = (
     <PlanetSphere
       textures={textures}
       layer={layer}
       cloudiness={cloudiness}
+      relief={relief}
       atmosphere={atmosphere}
       lightDirection={LIGHT}
       rotationSpeed={level === "minimal" ? 0 : 0.02}
       rotation={[...rotation]}
       radius={radius}
-    />
+    >
+      {/* Only where the planet is the subject of the page. */}
+      {turn &&
+        getPlanetById(planetId)?.detail?.callouts.map((place) => (
+          <PlaceLabel key={place.label} place={place} />
+        ))}
+    </PlanetSphere>
   );
   return (
     <SceneCanvas

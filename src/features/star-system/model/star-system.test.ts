@@ -7,9 +7,16 @@ import {
   starSystems,
 } from "@/entities/star-system";
 import { createOrbitClock, getPace } from "./orbit-clock";
-import { FIELD_OF_VIEW, getCameraPose, getCoveredWidth, WORLD_SCALE } from "./view";
+import {
+  FIELD_OF_VIEW,
+  getCameraPose,
+  getCoveredWidth,
+  getOverviewRadius,
+  INNER_WORLDS,
+  WORLD_SCALE,
+} from "./view";
 
-const lyra = getStarSystemById("lyra-vane")!;
+const solarSystem = getStarSystemById("quyosh-tizimi")!;
 const frames = [
   { width: 1440, height: 900 },
   { width: 1024, height: 768 },
@@ -30,15 +37,22 @@ describe("camera", () => {
     }
   });
 
-  it.each(frames)("fits every world of Lyra-Vane at $width px", (frame) => {
+  it.each(frames)("fits every planet of the Solar System at $width px", (frame) => {
     const free = frame.width - getCoveredWidth(frame.width);
-    for (const world of getWorlds(lyra)) {
-      const { distance } = getCameraPose(lyra, world, frame, 0);
+    for (const world of getWorlds(solarSystem)) {
+      const { distance } = getCameraPose(solarSystem, world, frame, 0);
       const radius = world.look.radius * WORLD_SCALE * (world.look.rings ? 2.4 : 1);
       const size = onScreen(radius, distance, frame.height) * 2;
       expect(size).toBeLessThan(free);
       expect(size).toBeLessThan(frame.height);
     }
+  });
+
+  it("starts with the inner planets where space is short", () => {
+    const radius = getOverviewRadius(solarSystem, true);
+    const visible = getWorlds(solarSystem).filter(({ orbitRadius }) => orbitRadius < radius);
+    expect(visible).toHaveLength(INNER_WORLDS);
+    expect(getOverviewRadius(solarSystem, false)).toBe(getSystemRadius(solarSystem));
   });
 
   it("leaves the whole width to the orbits on narrow screens", () => {
@@ -63,7 +77,7 @@ describe("orbit clock", () => {
     expect(clock.now()).toBe(0);
     clock.advance(600, 1);
     expect(clock.now()).toBeLessThan(1);
-    const world = getWorlds(lyra)[0]!;
+    const world = getWorlds(solarSystem)[0]!;
     const [x, , z] = getWorldOffset(world, clock.now());
     expect(Math.hypot(x, z)).toBeCloseTo(world.orbitRadius);
   });

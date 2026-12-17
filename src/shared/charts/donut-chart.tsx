@@ -10,6 +10,8 @@ const RADIUS = 45;
 const THICKNESS = 9;
 /** Gap between arcs, in percent of the ring. About 2 px at the drawn size. */
 const GAP = 0.45;
+/** 2.5° of the ring, so that the traces of a gas can still be seen. */
+const MINIMUM = 0.7;
 
 export interface DonutChartProps {
   label: string;
@@ -24,6 +26,7 @@ export function DonutChart({ label, shares, children }: DonutChartProps) {
   const arcs = ringArcs(
     shares.map(({ value }) => value),
     GAP,
+    MINIMUM,
   );
   const highlighted = shares.find(({ name }) => name === active);
 

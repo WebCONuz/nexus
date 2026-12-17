@@ -1,5 +1,6 @@
 import { searchIndex, type SearchRecord } from "@/entities/catalog";
-import { createFinder, kindLabels } from "@/entities/core";
+import { createFinder } from "@/entities/core";
+import { messages } from "@/shared/i18n";
 import type { ActionLog, LogAction } from "./store";
 
 export interface LogEntry {
@@ -13,13 +14,12 @@ export interface LogEntry {
 }
 
 const getRecord = createFinder(searchIndex);
+const texts = messages.discoveries.log;
 
 function getTitle(action: LogAction, { kind, title }: SearchRecord): string {
-  if (action === "saved") return `Saved to the archive — ${title}`;
-  if (action === "favourited") return `Added to favourites — ${title}`;
-  return kind === "codex"
-    ? `Codex entry opened — ${title}`
-    : `${kindLabels[kind].one} visited — ${title}`;
+  if (action === "saved") return texts.saved(title);
+  if (action === "favourited") return texts.favourited(title);
+  return kind === "article" ? texts.read(title) : texts.visited(title);
 }
 
 /** The log in words. Records that left the catalogue are skipped. */

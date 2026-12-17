@@ -1,11 +1,5 @@
-export {
-  explorerSchema,
-  signalTimelineSchema,
-  type Achievement,
-  type Explorer,
-  type MissionLogEntry,
-} from "./model";
-export { explorer, signalTimeline } from "./data";
+export { explorerSchema, type Achievement, type AchievementId, type Explorer } from "./model";
+export { explorer } from "./data";
 export {
   avatarKeys,
   isProfileEdited,
@@ -15,4 +9,3 @@ export {
   type Profile,
 } from "./profile-store";
 export { ExplorerAvatar, ExplorerName } from "./ui/identity";
-export { getRankProgress, getUnlockedAchievements } from "./selectors";

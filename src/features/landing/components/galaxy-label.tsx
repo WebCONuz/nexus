@@ -1,6 +1,5 @@
 import { GalaxyDot } from "@/entities/core";
 import type { Galaxy } from "@/entities/galaxy";
-import { formatNumber } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
 
 interface GalaxyLabelProps {
@@ -15,7 +14,6 @@ interface GalaxyLabelProps {
  * switcher below the map, so the tag stays out of the tab order.
  */
 export function GalaxyLabel({ galaxy, selected, highlighted = false, onSelect }: GalaxyLabelProps) {
-  const detail = galaxy.systemCount ? `${formatNumber(galaxy.systemCount)} systems` : galaxy.status;
   return (
     <button
       type="button"
@@ -36,7 +34,7 @@ export function GalaxyLabel({ galaxy, selected, highlighted = false, onSelect }:
         {galaxy.name}
       </span>
       <span className="mt-1 block px-2.5 type-data-s text-ink-muted max-md:hidden">
-        {galaxy.code} · {galaxy.status === "restricted" ? "restricted" : detail}
+        {[galaxy.code, galaxy.facts[0]?.value].filter(Boolean).join(" · ")}
       </span>
     </button>
   );

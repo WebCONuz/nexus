@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import { useId, useState } from "react";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { getArtwork } from "@/entities/core";
+import { content } from "@/shared/content";
 import { useHotkey } from "@/shared/hooks";
+import { messages } from "@/shared/i18n";
 import { CloseIcon, GalaxyIcon, type Icon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { GlassPanel, IconButton } from "@/shared/ui";
 import { listIds, lists, ObjectList, useListObjects, type ListId } from "./object-list";
+
+const { hud } = content.ui;
 
 interface LeftNavigationProps {
   /** Icons only. Narrow screens always get the collapsed version. */
@@ -32,11 +36,11 @@ export function LeftNavigation({
   };
 
   return (
-    <nav aria-label="Universe" className="flex items-start gap-3">
+    <nav aria-label={messages.universe.navigation} className="flex items-start gap-3">
       <GlassPanel radius="xl" className={cn("w-14 p-1.5", !collapsed && "xl:w-57.5 xl:p-2")}>
         <NavButton
           icon={GalaxyIcon}
-          label="Universe Overview"
+          label={hud.overview}
           collapsed={collapsed}
           active={atOverview && !open}
           aria-current={atOverview ? "true" : undefined}
@@ -56,7 +60,7 @@ export function LeftNavigation({
         ))}
         {!collapsed && recent.length > 0 && (
           <div className="mt-1 hidden border-t border-line-subtle px-3.5 pt-3.5 pb-2.5 xl:block">
-            <p className="type-data-s text-ink-muted uppercase">Recent</p>
+            <p className="type-data-s text-ink-muted uppercase">{hud.recent}</p>
             <ul className="mt-1.5">
               {recent.map((object) => (
                 <li key={object.id}>
@@ -66,7 +70,7 @@ export function LeftNavigation({
                     className="flex w-full items-center gap-2.5 rounded-sm py-1 text-left text-ink-secondary transition-colors duration-fast type-body-s hover:text-ink"
                   >
                     <Image
-                      src={getEntityArtwork(object.id, object.galaxyId).src}
+                      src={getArtwork(object).src}
                       alt=""
                       width={24}
                       height={24}
@@ -134,7 +138,7 @@ function ListPanel({ id, title, onClose, children }: ListPanelProps) {
         <h2 className="type-label-m">{title}</h2>
         <IconButton
           icon={CloseIcon}
-          label={`Close ${title}`}
+          label={`${title}: ${messages.common.close}`}
           variant="ghost"
           size="sm"
           onClick={onClose}

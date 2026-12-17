@@ -2,10 +2,10 @@
 
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { Suspense, useState, type Ref } from "react";
-import type { GalaxyId } from "@/entities/core";
+import { getArtwork, type GalaxyId } from "@/entities/core";
 import { galaxies, galaxyLooks } from "@/entities/galaxy";
 import type { Settings } from "@/features/settings";
-import { getEntityArtwork } from "@/shared/config/assets";
+import { messages } from "@/shared/i18n";
 import { useMotionPreferences } from "@/shared/motion";
 import {
   GalacticGrid,
@@ -29,10 +29,11 @@ const GRID_RINGS = [4, 8, 12, 16, 20, 24];
 
 /** Share of the points a focused galaxy gets on this quality level. */
 const density: Record<GalaxyId, number> = {
-  aetherion: 1,
-  veloris: 0.1,
-  umbra: 0.08,
-  unknown: 0.012,
+  "somon-yoli": 1,
+  andromeda: 0.1,
+  // Photographs of a black hole and of a deep field. Points would draw arms that are not there.
+  "messier-87": 0,
+  "uzoq-koinot": 0,
 };
 
 /** Brightness of the galaxies. Inside a system they are a dim, defocused backdrop. */
@@ -56,7 +57,7 @@ export interface UniverseSceneProps {
 export default function UniverseScene(props: UniverseSceneProps) {
   return (
     <SceneCanvas
-      label="Interactive 3D map of the NEXUS region. Drag to orbit, scroll to zoom."
+      label={messages.universe.sceneLabel}
       fallback={<UniverseFallback />}
       camera={{ position: [0, 9.5, 15], fov: FIELD_OF_VIEW, near: 0.01, far: 500 }}
       className="h-full cursor-grab active:cursor-grabbing"
@@ -85,7 +86,7 @@ function SceneContent({
   if (system && system !== lastSystem) setLastSystem(system);
   // The focused site is drawn as a picture, which a marker would only cover.
   const markers = getMarkers(layer).filter(
-    ({ object }) => focus.level !== "site" || object.id !== focus.object.id,
+    ({ id }) => focus.level !== "site" || id !== focus.object.id,
   );
   const { photo, points } = brightness[focus.level];
 
@@ -93,12 +94,13 @@ function SceneContent({
     <>
       <Starfield count={starCount} />
       {showGrid && !system && <GalacticGrid rings={GRID_RINGS} />}
-      {galaxies.map(({ id, galaxyId }) => {
+      {galaxies.map((galaxy) => {
+        const { id, galaxyId } = galaxy;
         const { position, radius } = regions[galaxyId];
         return (
           <group key={id} position={[...position]}>
             <GalaxyDisc
-              texture={getEntityArtwork(id).src}
+              texture={getArtwork(galaxy).src}
               radius={radius}
               opacity={photo}
               rotationSpeed={turning * 0.003}
@@ -115,12 +117,11 @@ function SceneContent({
       })}
 
       {!system &&
-        markers.map(({ object, position }) => (
+        markers.map((marker) => (
           <Marker
-            key={object.id}
-            object={object}
-            position={position}
-            selected={object.id === focus.object.id}
+            key={marker.id}
+            marker={marker}
+            selected={marker.id === focus.object.id}
             labelMode={labelMode}
             onSelect={onSelect}
           />
@@ -129,7 +130,7 @@ function SceneContent({
         <Suspense fallback={null}>
           <NebulaSprite
             key={focus.object.id}
-            texture={getEntityArtwork(focus.object.id, focus.object.galaxyId).src}
+            texture={getArtwork(focus.object).src}
             size={[6.4, 4.4]}
             position={[...focus.position]}
             opacity={0.95}

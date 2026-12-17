@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { ExplorerAvatar, ExplorerName } from "@/entities/explorer";
 import { useCommandPaletteStore } from "@/features/command-palette";
 import { NotificationCenter } from "@/features/notifications";
-import { useTranslation } from "@/features/settings";
 import { routes } from "@/shared/config/routes";
+import { content } from "@/shared/content";
+import { messages } from "@/shared/i18n";
 import { LogoMark, SearchIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
 import { IconButton } from "@/shared/ui";
@@ -15,11 +16,10 @@ import { isActive, mainNavigation } from "./navigation";
 /** Glass navigation on desktop, compact bar on mobile. Shared by the landing page and the app. */
 export function SiteHeader() {
   const pathname = usePathname();
-  const { t, language } = useTranslation();
   const openPalette = useCommandPaletteStore((state) => state.setOpen);
 
   return (
-    <header lang={language} className="pointer-events-none fixed inset-x-0 top-0 z-40">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
       <div
         className={cn(
           "mx-auto flex items-center justify-between gap-4 px-4 pt-4 *:pointer-events-auto md:px-6 md:pt-5",
@@ -34,7 +34,10 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label={t("Main")} className="glass relative hidden rounded-full p-1.5 lg:block">
+        <nav
+          aria-label={messages.shell.mainNavigation}
+          className="glass relative hidden rounded-full p-1.5 lg:block"
+        >
           <ul className="flex gap-1">
             {mainNavigation.map((item) => {
               const active = isActive(item, pathname);
@@ -48,7 +51,7 @@ export function SiteHeader() {
                       active ? "bg-ink/10 text-ink" : "text-ink-secondary hover:text-ink",
                     )}
                   >
-                    {t(item.label)}
+                    {item.label}
                   </Link>
                 </li>
               );
@@ -64,14 +67,14 @@ export function SiteHeader() {
             className="glass relative hidden h-11 items-center gap-2.5 rounded-full px-4 type-label-s whitespace-nowrap text-ink-muted md:flex"
           >
             <SearchIcon className="text-ink" />
-            {t("Search the universe")}
+            {content.ui.search}
             <kbd className="rounded-xs border border-line px-1.5 py-px type-data-s text-ink-secondary">
               ⌘K
             </kbd>
           </button>
           <IconButton
             icon={SearchIcon}
-            label={t("Search the universe")}
+            label={content.ui.search}
             className="md:hidden"
             onClick={() => openPalette(true)}
           />

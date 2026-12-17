@@ -1,151 +1,106 @@
 "use client";
 
+import { content } from "@/shared/content";
+import { languageName, messages } from "@/shared/i18n";
 import { SettingsIcon } from "@/shared/icons";
-import { formatNumber } from "@/shared/lib/format";
+import { formatNumber, formatPercent } from "@/shared/lib/format";
 import { Button, toast } from "@/shared/ui";
-import { useTranslation } from "../model/selectors";
+import { getOptions } from "../model/options";
 import { dragSpeedRange, hudOpacityRange, starCountRange, useSettingsStore } from "../model/store";
 import { useResolvedReducedMotion } from "../model/use-resolved-reduced-motion";
-import { ChoiceRow, Section, SliderRow, ToggleRow } from "./rows";
-import { languageOptions, useOptions } from "./use-options";
+import { ChoiceRow, Row, Section, SliderRow, ToggleRow } from "./rows";
 
-const formatPercentage = (value: number) => `${value}%`;
+const texts = messages.settings;
+const { intros } = texts;
+const [general, display, animation, sound, camera, hud] = content.ui.settings.tabs;
 
 export function SettingsForm() {
-  const { t } = useTranslation();
   const reducedMotion = useResolvedReducedMotion();
   const followSystemMotion = useSettingsStore((state) => state.followSystemMotion);
   const reset = useSettingsStore((state) => state.reset);
 
   return (
     <div className="space-y-6">
-      <Section
-        id="interface"
-        title="Interface preferences"
-        intro="Language, units, labels and panels."
-      >
-        <ChoiceRow
-          setting="language"
-          options={languageOptions}
-          title="Language"
-          hint="Menus, profile and settings. The archive itself is in English."
-        />
-        <ChoiceRow
-          setting="units"
-          options={useOptions("units")}
-          title="Units"
-          hint="Lengths and temperatures in readings and charts."
-        />
-        <ChoiceRow
-          setting="labelMode"
-          options={useOptions("labelMode")}
-          title="Object labels"
-          hint="When names appear next to objects in the universe."
-        />
-        <SliderRow
-          setting="hudOpacity"
-          range={hudOpacityRange}
-          format={formatPercentage}
-          title="HUD opacity"
-          hint="How solid the panels over the universe are."
-        />
+      <Section id="general" title={general} intro={intros.general}>
+        <Row {...texts.language}>
+          <p className="text-ink-secondary type-label-m">{languageName}</p>
+        </Row>
+        <ChoiceRow setting="units" options={getOptions("units")} {...texts.units} />
       </Section>
 
-      <Section id="display" title="Display settings" intro="Rendering quality of the 3D universe.">
+      <Section id="display" title={display} intro={intros.display}>
         <ChoiceRow
           setting="renderQuality"
-          options={useOptions("renderQuality")}
-          title="Render quality"
-          hint="Higher tiers add detail, resolution and bloom."
+          options={getOptions("renderQuality")}
+          title={texts.renderQuality.title}
+          hint={texts.renderQuality.hint}
         />
         <SliderRow
           setting="starCount"
           range={starCountRange}
           format={formatNumber}
-          title="Star density"
-          hint="Instanced stars rendered in the background field."
+          {...texts.starCount}
         />
       </Section>
 
-      <Section
-        id="camera"
-        title="Camera controls"
-        intro="Dragging planets, systems and the universe."
-      >
-        <SliderRow
-          setting="dragSpeed"
-          range={dragSpeedRange}
-          format={formatPercentage}
-          title="Drag speed"
-          hint="How far the view turns for the same movement."
-        />
-        <ToggleRow
-          setting="invertDrag"
-          title="Invert drag"
-          hint="Moves the camera instead of the object under it."
-        />
-      </Section>
-
-      <Section
-        id="animation"
-        title="Animation intensity"
-        intro="How much the camera and interface move."
-      >
+      <Section id="animation" title={animation} intro={intros.animation}>
         <ChoiceRow
           setting="motionLevel"
-          options={useOptions("motionLevel")}
-          title="Motion level"
-          hint="Cinematic flights, parallax and micro-interactions."
+          options={getOptions("motionLevel")}
+          title={texts.motionLevel.title}
+          hint={texts.motionLevel.hint}
         />
-      </Section>
-
-      <Section
-        id="reduced-motion"
-        title="Reduced motion"
-        intro="Accessibility · follows your system preference by default."
-      >
-        <ToggleRow
-          setting="followSystemMotion"
-          title="Follow system setting"
-          hint="prefers-reduced-motion is respected automatically."
-        />
+        <ToggleRow setting="followSystemMotion" {...texts.followSystemMotion} />
         <ToggleRow
           setting="reduceMotion"
-          title="Reduce motion"
-          hint="Replaces camera flights with cross-fades and stops auto-rotation."
+          {...texts.reduceMotion}
           checked={reducedMotion}
           disabled={followSystemMotion}
         />
       </Section>
 
-      <Section id="sound" title="Sound settings" intro="Ambient soundscape and interface feedback.">
-        <SliderRow setting="masterVolume" format={formatPercentage} title="Master volume" />
-        <ToggleRow
-          setting="ambientSound"
-          title="Ambient soundscape"
-          hint="Deep-space drones that react to your location."
+      <Section id="sound" title={sound} intro={intros.sound}>
+        <SliderRow setting="masterVolume" format={formatPercent} {...texts.masterVolume} />
+        <ToggleRow setting="ambientSound" {...texts.ambientSound} />
+        <ToggleRow setting="interfaceSounds" {...texts.interfaceSounds} />
+      </Section>
+
+      <Section id="camera" title={camera} intro={intros.camera}>
+        <SliderRow
+          setting="dragSpeed"
+          range={dragSpeedRange}
+          format={formatPercent}
+          {...texts.dragSpeed}
         />
-        <ToggleRow
-          setting="interfaceSounds"
-          title="Interface sounds"
-          hint="Subtle clicks for selection and saving."
+        <ToggleRow setting="invertDrag" {...texts.invertDrag} />
+      </Section>
+
+      <Section id="interface" title={hud} intro={intros.hud}>
+        <ChoiceRow
+          setting="labelMode"
+          options={getOptions("labelMode")}
+          title={texts.labelMode.title}
+          hint={texts.labelMode.hint}
+        />
+        <SliderRow
+          setting="hudOpacity"
+          range={hudOpacityRange}
+          format={formatPercent}
+          {...texts.hudOpacity}
         />
       </Section>
 
       <div className="flex flex-wrap items-center justify-between gap-6">
-        <p className="text-ink-secondary type-body-s">
-          {t("Changes apply at once and are stored on this device.")}
-        </p>
+        <p className="text-ink-secondary type-body-s">{texts.saved}</p>
         <Button
           variant="glass"
           size="sm"
           onClick={() => {
             reset();
-            // Not translated: the language is back to English as well.
-            toast({ title: "Settings restored to defaults", icon: SettingsIcon });
+            toast({ title: texts.restored, icon: SettingsIcon });
           }}
         >
-          {t("Restore defaults")}
+          {content.ui.buttons.reset}
         </Button>
       </div>
     </div>

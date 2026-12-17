@@ -1,15 +1,17 @@
-import { shiftCycle } from "@/entities/core";
-import type { GasShare, PlanetAnalysis } from "@/entities/planet";
+import type { Atmosphere, CarbonDioxide, PlanetDetail } from "@/entities/planet";
 import type { Bar, Share } from "@/shared/charts";
+import { messages } from "@/shared/i18n";
+
+const texts = messages.planet.analysis;
 
 /** A gas keeps its colour in every chart. Neighbours stay apart for colour-blind readers too. */
 const gasColours: Record<string, string> = {
   "N₂": "var(--accent-signal)",
   "O₂": "var(--accent-primary)",
-  "H₂O": "var(--nx-aetherion)",
+  Ar: "var(--nx-umbra)",
 };
 
-export const toGasShares = (gases: readonly GasShare[]): Share[] =>
+export const toGasShares = (gases: Atmosphere["gases"]): Share[] =>
   gases.map(({ name, formula, percent }) => ({
     name,
     symbol: formula,
@@ -22,46 +24,43 @@ const tint = (colour: string, percent: number) =>
 
 /** Dark enough for white text. Tiles are told apart by their labels, the tints only help. */
 const tileColours = [
-  tint("var(--nx-aetherion)", 32),
   tint("var(--nx-aetherion)", 56),
+  tint("var(--nx-umbra)", 40),
+  tint("var(--status-explored)", 34),
   tint("var(--accent-signal)", 50),
-  tint("var(--accent-secondary)", 60),
 ];
 
-export const toTiles = (parts: readonly { name: string; percent: number }[]): Share[] =>
+export const toTiles = (parts: PlanetDetail["coverage"]): Share[] =>
   parts.map(({ name, percent }, index) => ({
     name,
     value: percent,
     colour: tileColours[index % tileColours.length] as string,
   }));
 
-const latitudeStep = 10;
+const LATITUDE_STEP = 10;
+/** How much colder the poles are than the equator, in °C. */
+const POLAR_DROP = 60;
 
 function formatLatitude(degrees: number): string {
-  if (degrees === 0) return "Equator";
-  return `${Math.abs(degrees)}° ${degrees < 0 ? "S" : "N"}`;
+  if (degrees === 0) return texts.equator;
+  return degrees < 0 ? texts.south(-degrees) : texts.north(degrees);
 }
 
-export const toLatitudeSamples = (profile: readonly number[]) =>
-  profile.map((value, index) => ({ label: formatLatitude(index * latitudeStep - 90), value }));
-
-/** The most recent readings. With `group` above 1, each bar is the peak of that many cycles. */
-export function toEnergyBars(
-  { lastCycle, readings, events }: PlanetAnalysis["energy"],
-  { count, group = 1 }: { count: number; group?: number },
-): Bar[] {
-  const recent = readings.slice(-count);
-  return Array.from({ length: Math.ceil(recent.length / group) }, (_, index) => {
-    const values = recent.slice(index * group, (index + 1) * group);
-    const cycles = values.map((_, offset) =>
-      shiftCycle(lastCycle, index * group + offset - (recent.length - 1)),
-    );
-    const first = cycles[0] ?? lastCycle;
-    const last = cycles.at(-1) ?? lastCycle;
-    return {
-      label: first === last ? `Cycle ${first}` : `${first} – ${last}`,
-      value: Math.max(...values),
-      event: events.find(({ cycle }) => cycles.includes(cycle))?.title,
-    };
+/**
+ * An estimate, not a measurement: flat in the tropics, steep in the middle latitudes. The mean over
+ * the globe comes to 15 °C, as the fact sheet says.
+ */
+export const toLatitudeSamples = (equatorC: number) =>
+  Array.from({ length: 180 / LATITUDE_STEP + 1 }, (_, index) => {
+    const latitude = index * LATITUDE_STEP - 90;
+    const value = equatorC - POLAR_DROP * Math.sin((latitude * Math.PI) / 180) ** 4;
+    return { label: formatLatitude(latitude), value: Math.round(value) };
   });
-}
+
+/** The latest year stands out. */
+export const toCarbonBars = ({ series }: CarbonDioxide): Bar[] =>
+  series.map(({ year, value }, index) => ({
+    label: String(year),
+    value,
+    accent: index === series.length - 1,
+  }));

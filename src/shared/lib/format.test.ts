@@ -1,33 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { cn } from "./cn";
-import { formatCoordinates, formatNumber, formatTimeAgo, toRoman } from "./format";
+import { fmt, formatCompact, formatNumber, formatTimeAgo } from "./format";
 
 describe("formatters", () => {
-  it("formats numbers with separators and a true minus", () => {
-    expect(formatNumber(18140)).toBe("18,140");
+  it("formats numbers with no-break spaces, a decimal comma and a true minus", () => {
+    expect(formatNumber(12756)).toBe("12\u00a0756");
     expect(formatNumber(-12)).toBe("−12");
+    expect(fmt(2.7255, 3)).toBe("2,726");
+    expect(fmt(13.8, 2)).toBe("13,80");
   });
 
-  it("formats full and compact coordinates", () => {
-    const coordinates = { sector: "AE-04", ra: "21h 14m 08s", dec: "+34° 12′ 51″" };
-    expect(formatCoordinates(coordinates)).toBe("AE-04 · 21h 14m 08s · +34° 12′ 51″");
-    expect(formatCoordinates(coordinates, { compact: true })).toBe("AE-04 · 21h 14m");
-    expect(formatCoordinates({ sector: "??" })).toBe("??");
+  it("writes large numbers in words", () => {
+    expect(formatCompact(149_600_000)).toBe("149,6\u00a0mln");
+    expect(formatCompact(27_000)).toBe("27\u00a0000");
   });
 
   it("tells how long ago something was", () => {
     const now = Date.UTC(2026, 5, 15, 12);
     const minute = 60_000;
-    expect(formatTimeAgo(now + minute, now)).toBe("Just now");
-    expect(formatTimeAgo(now - 59 * minute, now)).toBe("59 min ago");
-    expect(formatTimeAgo(now - 60 * minute, now)).toBe("1 h ago");
-    expect(formatTimeAgo(now - 24 * 60 * minute, now)).toBe("1 d ago");
-    expect(formatTimeAgo(Date.UTC(2026, 0, 5, 12), now)).toBe("5 Jan 2026");
-  });
-
-  it("writes Roman numerals", () => {
-    expect(toRoman(4)).toBe("IV");
-    expect(() => toRoman(0)).toThrow(RangeError);
+    expect(formatTimeAgo(now + minute, now)).toBe("Hozirgina");
+    expect(formatTimeAgo(now - 59 * minute, now)).toBe("59 daqiqa oldin");
+    expect(formatTimeAgo(now - 60 * minute, now)).toBe("1 soat oldin");
+    expect(formatTimeAgo(now - 24 * 60 * minute, now)).toBe("1 kun oldin");
+    expect(formatTimeAgo(Date.UTC(2026, 0, 5, 12), now)).toBe("05.01.2026");
   });
 });
 

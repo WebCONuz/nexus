@@ -5,7 +5,6 @@ import type { ChartPoint } from "../model/chart";
 import {
   homeView,
   panBy,
-  toChart,
   ZOOM,
   zoomAround,
   type ChartView,
@@ -31,7 +30,6 @@ export function useChartView(frame: RefObject<HTMLElement | null>) {
   const [view, setView] = useState<ChartView>(homeView);
   /** Changes made with a button glide. Anything under a pointer has to be immediate. */
   const [gliding, setGliding] = useState(false);
-  const [cursor, setCursor] = useState<ChartPoint>();
   const pointers = useRef(new Map<number, ChartPoint>());
   const dragging = useRef(false);
 
@@ -61,9 +59,7 @@ export function useChartView(frame: RefObject<HTMLElement | null>) {
   };
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
-    const { pixel, window } = locate(event.currentTarget, event);
-    if (event.pointerType === "mouse") setCursor(toChart(view, pixel, window));
-
+    const { window } = locate(event.currentTarget, event);
     const last = pointers.current.get(event.pointerId);
     if (!last) return;
     const now = { x: event.clientX, y: event.clientY };
@@ -98,8 +94,6 @@ export function useChartView(frame: RefObject<HTMLElement | null>) {
   return {
     view,
     gliding,
-    /** Where the mouse is, or undefined without one. */
-    cursor,
     glide,
     handlers: {
       onPointerDown,
@@ -107,7 +101,6 @@ export function useChartView(frame: RefObject<HTMLElement | null>) {
       onPointerUp: endPointer,
       onPointerCancel: endPointer,
       onPointerLeave: (event: PointerEvent<HTMLElement>) => {
-        setCursor(undefined);
         // A captured pointer reports here only once it has been let go.
         endPointer(event);
       },

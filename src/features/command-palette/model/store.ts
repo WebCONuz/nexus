@@ -31,8 +31,9 @@ export const useCommandPaletteStore = create<CommandPaletteStore>()(
     }),
     {
       name: "nexus.recent",
-      version: 1,
+      version: 2,
       storage: browserStorage<Pick<CommandPaletteStore, "recentIds">>(),
+      migrate: () => ({ recentIds: [] }),
       partialize: ({ recentIds }) => ({ recentIds }),
       merge: (persisted, current) => {
         const parsed = persistedSchema.safeParse(persisted);
