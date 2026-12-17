@@ -2,8 +2,8 @@ import { getObjectById, type CatalogObject } from "@/entities/catalog";
 import { getGalaxy, type Galaxy } from "@/entities/galaxy";
 import type { Moon } from "@/entities/moon";
 import { getPlanetById, type Planet } from "@/entities/planet";
-import { getStarSystemById, type StarSystem } from "@/entities/star-system";
-import { getSitePosition, getWorlds, type Point, type World } from "./layout";
+import { getStarSystemById, getWorlds, type StarSystem, type World } from "@/entities/star-system";
+import { getSitePosition, type Point } from "./layout";
 
 export const layers = ["galaxies", "systems", "anomalies", "artifacts"] as const;
 /** What the map marks. One layer at a time. */

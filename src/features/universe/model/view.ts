@@ -1,14 +1,12 @@
-import { degrees } from "@/shared/lib/angle";
-import type { Focus, Layer } from "./focus";
 import {
   getMoonOffset,
-  getSystemPosition,
   getSystemRadius,
   getWorldOffset,
   MOON_RADIUS,
-  regions,
-  type Point,
-} from "./layout";
+} from "@/entities/star-system";
+import { degrees } from "@/shared/lib/angle";
+import type { Focus, Layer } from "./focus";
+import { getSystemPosition, regions, type Point } from "./layout";
 
 export const FIELD_OF_VIEW = 50;
 const HALF_TANGENT = Math.tan(degrees(FIELD_OF_VIEW / 2));

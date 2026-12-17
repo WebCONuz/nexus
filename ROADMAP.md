@@ -30,7 +30,7 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 5. Star System
 
-- [ ] 3D orbits with a planet selector
+- [x] 3D orbits with a planet selector
 
 ## 6. Explore
 

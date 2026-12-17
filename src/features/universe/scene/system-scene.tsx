@@ -1,28 +1,26 @@
 "use client";
 
-import { Billboard, Html } from "@react-three/drei";
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef, useState } from "react";
-import { AdditiveBlending, type Group } from "three";
-import type { StarSystem } from "@/entities/star-system";
-import { planetTextures } from "@/shared/config/assets";
-import { cn } from "@/shared/lib/cn";
-import { getTokenColour, OrbitPath, PlanetSphere, useToken } from "@/shared/three";
-import type { Focus } from "../model/focus";
+import type { Group } from "three";
 import {
   getMoonOffset,
-  getSystemPosition,
+  getStarColour,
   getWorldOffset,
   getWorlds,
   MOON_RADIUS,
   STAR_RADIUS,
-  type Point,
+  type StarSystem,
   type World,
   type WorldLook,
-} from "../model/layout";
-import { PaintedWorld } from "./painted-world";
+} from "@/entities/star-system";
+import { planetTextures } from "@/shared/config/assets";
+import { cn } from "@/shared/lib/cn";
+import { OrbitPath, PaintedWorld, PlanetSphere, Star } from "@/shared/three";
+import type { Focus } from "../model/focus";
+import { getSystemPosition, type Point } from "../model/layout";
 import { Reticle } from "./reticle";
-import { glowFragmentShader, worldVertexShader } from "./world-shader";
 
 interface SystemSceneProps {
   system: StarSystem;
@@ -53,7 +51,7 @@ export function SystemScene({ system, active, ...shared }: SystemSceneProps) {
 
   return (
     <group ref={group} position={[...star]} scale={0.0001}>
-      <Star starClass={system.starClass} />
+      <Star radius={STAR_RADIUS} colour={getStarColour(system)} />
       <pointLight intensity={3.2} decay={0} />
       <ambientLight intensity={0.05} />
       {worlds.map((world) => (
@@ -75,41 +73,6 @@ export function SystemScene({ system, active, ...shared }: SystemSceneProps) {
         </group>
       ))}
     </group>
-  );
-}
-
-/** By the first letter of the spectral class. */
-const starColours: Readonly<Record<string, `--${string}`>> = {
-  A: "--nx-text-100",
-  G: "--nx-warning",
-  K: "--nx-umbra-300",
-  M: "--nx-umbra",
-};
-
-function Star({ starClass }: { starClass: string | undefined }) {
-  const token = starColours[starClass?.charAt(0) ?? ""] ?? "--nx-aetherion-300";
-  const core = useToken("--nx-text-100");
-  const uniforms = useMemo(() => ({ uColour: { value: getTokenColour(token) } }), [token]);
-  return (
-    <>
-      <mesh>
-        <sphereGeometry args={[STAR_RADIUS, 48, 24]} />
-        <meshBasicMaterial color={core} />
-      </mesh>
-      <Billboard>
-        <mesh scale={STAR_RADIUS * 9}>
-          <planeGeometry />
-          <shaderMaterial
-            uniforms={uniforms}
-            vertexShader={worldVertexShader}
-            fragmentShader={glowFragmentShader}
-            transparent
-            depthWrite={false}
-            blending={AdditiveBlending}
-          />
-        </mesh>
-      </Billboard>
-    </>
   );
 }
 

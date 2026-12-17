@@ -3,11 +3,11 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import type { Group } from "three";
+import { getPlanetLook } from "@/entities/planet";
 import { useMotionPreferences } from "@/shared/motion";
 import { PlanetSphere, SceneCanvas } from "@/shared/three";
 import { usePlanetLayers } from "../components/planet-layers";
 import { PlanetStill } from "../components/planet-still";
-import { getPlanetLook } from "../model/looks";
 import type { Turn } from "../model/turn";
 
 const LIGHT: readonly [number, number, number] = [-1, 0.7, 0.8];

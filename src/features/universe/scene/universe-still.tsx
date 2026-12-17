@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { galaxies } from "@/entities/galaxy";
+import { getWorldOffset, getWorlds } from "@/entities/star-system";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { cn } from "@/shared/lib/cn";
 import { MarkerTag } from "../hud/marker-tag";
 import type { Focus, Layer } from "../model/focus";
-import { getWorldOffset, getWorlds, regions, type Point } from "../model/layout";
+import { regions, type Point } from "../model/layout";
 import { getMarkers } from "../model/markers";
 
 interface UniverseStillProps {

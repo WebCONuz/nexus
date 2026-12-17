@@ -342,3 +342,42 @@ test("a galaxy without surveys still maps its known sites", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "No published surveys" })).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
 });
+
+test("a star system opens its worlds from the orbits", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto("/system/lyra-vane");
+  await expect(page.locator("[data-part=orbits] canvas")).toBeVisible();
+  const planets = page.getByRole("list", { name: "Planets of Lyra-Vane" });
+  const whole = planets.getByRole("button", { name: "Whole system" });
+  await expect(whole).toHaveAttribute("aria-pressed", "true");
+
+  await planets.getByRole("button", { name: "Aetherion Prime" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Aetherion Prime" })).toBeVisible();
+  await expect(page.getByText("1.02 AU")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore planet" })).toHaveAttribute(
+    "href",
+    "/planet/aetherion-prime",
+  );
+
+  // Known by name only: it has a place in the system, but no page.
+  await planets.getByRole("button", { name: "Veil" }).click();
+  await expect(page.getByText("No survey record")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore planet" })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(whole).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("4.7 Gyr")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("star systems stay usable under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/system/lyra-vane");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.locator("[data-part=orbits] [data-world=Halcyon] circle").click();
+  await expect(page.getByRole("heading", { level: 2, name: "Halcyon" })).toBeVisible();
+});

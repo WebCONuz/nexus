@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { planets } from "@/entities/planet";
-import { getPlanetLook, getPlanetStill, planetLayers } from "./looks";
+import { getPlanetLook, planets } from "@/entities/planet";
+import { getPlanetStill, planetLayers } from "./looks";
 
 describe.each(planets.map(({ id, hasRings }) => ({ id, hasRings })))("$id", ({ id, hasRings }) => {
   const { textures } = getPlanetLook(id);

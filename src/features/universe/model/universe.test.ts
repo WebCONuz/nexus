@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { catalog } from "@/entities/catalog";
 import { getGalaxy } from "@/entities/galaxy";
+import { getWorldOffset, getWorlds } from "@/entities/star-system";
 import { getLayer, getParent, isHome, layers, resolveFocus } from "./focus";
-import { getWorldOffset, getWorlds } from "./layout";
 import { getMarkers } from "./markers";
 import { getReadings, getTeaser } from "./readings";
 import { useRecentStore } from "./recent-store";

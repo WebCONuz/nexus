@@ -3,10 +3,10 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { DoubleSide, Vector3, type Mesh } from "three";
-import { getTokenColour, useToken } from "@/shared/three";
-import { useQualityPreset } from "@/shared/three/quality";
-import type { Point, WorldLook } from "../model/layout";
-import { worldFragmentShader, worldVertexShader } from "./world-shader";
+import { getTokenColour } from "./lib/token-colour";
+import { useToken } from "./lib/use-token";
+import { useQualityPreset } from "./quality";
+import { worldFragmentShader, worldVertexShader } from "./shaders/world";
 
 /** Inner edge, outer edge and opacity, in planet radii. */
 const RINGS = [
@@ -16,11 +16,21 @@ const RINGS = [
   [2.02, 2.2, 0.26],
 ] as const;
 
-interface PaintedWorldProps {
-  look: WorldLook;
+export interface WorldPaint {
+  dark: `--${string}`;
+  mid: `--${string}`;
+  light: `--${string}`;
+  /** Gas giants have bands, rocky worlds have terrain. */
+  banded: boolean;
+  rings: boolean;
+  radius: number;
+}
+
+export interface PaintedWorldProps {
+  look: WorldPaint;
   seed: number;
   /** World position of the light. */
-  star: Point;
+  star: readonly [number, number, number];
   /** Radians per second. */
   rotationSpeed: number;
 }
