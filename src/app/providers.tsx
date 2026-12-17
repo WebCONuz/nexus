@@ -3,7 +3,8 @@
 import { useMemo, type ReactNode } from "react";
 import { CommandPalette } from "@/features/command-palette";
 import { HyperspaceOverlay } from "@/features/hyperspace";
-import { useResolvedReducedMotion, useSettingsStore } from "@/features/settings";
+import { getDragSpeed, useResolvedReducedMotion, useSettingsStore } from "@/features/settings";
+import { SoundSystem } from "@/features/sound";
 import { MotionProvider } from "@/shared/motion";
 import { SceneSettingsContext } from "@/shared/three/quality";
 import { Toaster, TooltipProvider } from "@/shared/ui";
@@ -17,7 +18,11 @@ export function Providers({ children }: { children: ReactNode }) {
   const motionLevel = useSettingsStore((state) => state.motionLevel);
   const quality = useSettingsStore((state) => state.renderQuality);
   const starCount = useSettingsStore((state) => state.starCount);
-  const sceneSettings = useMemo(() => ({ quality, starCount }), [quality, starCount]);
+  const dragSpeed = useSettingsStore(getDragSpeed);
+  const sceneSettings = useMemo(
+    () => ({ quality, starCount, dragSpeed }),
+    [quality, starCount, dragSpeed],
+  );
 
   return (
     <MotionProvider reduced={reduced} level={motionLevel}>
@@ -26,6 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
           {children}
           <CommandPalette />
           <Toaster />
+          <SoundSystem />
           <HyperspaceOverlay />
         </TooltipProvider>
       </SceneSettingsContext>

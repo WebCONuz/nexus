@@ -16,7 +16,7 @@ export const anomalies: readonly Anomaly[] = [
     hazard: "IV",
     metrics: [
       { label: "Mass", value: "4.1×10⁶ M☉" },
-      { label: "Horizon", value: "24.6 M km" },
+      { label: "Horizon", km: 24_600_000 },
       { label: "Spin", value: "0.92 a*" },
     ],
     relatedIds: ["cinder-reach", "umbra", "the-vey-shard"],

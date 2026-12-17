@@ -1,5 +1,7 @@
+import { getAnomalyMetrics } from "@/entities/anomaly";
 import type { CatalogObject } from "@/entities/catalog";
 import { formatNumber } from "@/shared/lib/format";
+import { toLength, toTemperature, type UnitSystem } from "@/shared/lib/units";
 
 export interface Reading {
   label: string;
@@ -13,13 +15,15 @@ const reading = (label: string, value: number | string | undefined, unit?: strin
     : [{ label, value: typeof value === "number" ? formatNumber(value) : value, unit }];
 
 /** Up to four figures for the object panel. Unknown ones are left out. */
-export function getReadings(object: CatalogObject): Reading[] {
+export function getReadings(object: CatalogObject, units: UnitSystem): Reading[] {
   switch (object.kind) {
     case "planet": {
       const { temperatureC, diameterKm, gravityG, rotationHours } = object.metrics;
+      const mean = temperatureC && toTemperature(temperatureC.mean, units);
+      const diameter = diameterKm === undefined ? undefined : toLength(diameterKm, units);
       return [
-        ...reading("Temperature", temperatureC?.mean, "°C mean"),
-        ...reading("Diameter", diameterKm, "km"),
+        ...reading("Temperature", mean?.value, mean && `${mean.unit} mean`),
+        ...reading("Diameter", diameter?.value, diameter?.unit),
         ...reading("Gravity", gravityG, "g"),
         ...reading("Day length", rotationHours, "h"),
       ];
@@ -32,7 +36,7 @@ export function getReadings(object: CatalogObject): Reading[] {
         ...reading("Age", object.ageGyr, "Gyr"),
       ];
     case "anomaly":
-      return object.metrics;
+      return getAnomalyMetrics(object, units);
     default:
       return [];
   }

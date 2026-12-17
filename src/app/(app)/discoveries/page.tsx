@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { explorer, getUnlockedAchievements } from "@/entities/explorer";
+import { explorer, ExplorerName, getUnlockedAchievements } from "@/entities/explorer";
 import { AchievementGrid, Collection, ExplorerOverview, MissionLog } from "@/features/discoveries";
 import { SectionHeader } from "@/shared/ui";
 
@@ -12,7 +12,9 @@ export default function DiscoveriesPage() {
   return (
     <div className="page-container space-y-24 pt-32 pb-20">
       <header>
-        <p className="type-overline text-ink-secondary">My Discoveries · {explorer.name}</p>
+        <p className="type-overline text-ink-secondary">
+          My Discoveries · <ExplorerName />
+        </p>
         <h1 className="mt-4 type-h1">Your corner of the universe.</h1>
       </header>
       <ExplorerOverview />

@@ -1,4 +1,4 @@
-import { explorer, getRankProgress } from "@/entities/explorer";
+import { explorer, ExplorerName, getRankProgress } from "@/entities/explorer";
 import { formatNumber } from "@/shared/lib/format";
 import { GlassPanel, ProgressBar, StatCard } from "@/shared/ui";
 import { GalaxyRings } from "./galaxy-rings";
@@ -9,7 +9,9 @@ export function ExplorerOverview() {
     <GlassPanel radius="2xl" className="grid items-center gap-10 p-8 lg:grid-cols-[auto_1fr_400px]">
       <GalaxyRings />
       <div>
-        <p className="type-h4">{explorer.name}</p>
+        <p className="type-h4">
+          <ExplorerName />
+        </p>
         <p className="mt-1 type-data-s text-signal uppercase">
           Rank {rank.numeral} · {rank.title}
         </p>

@@ -7,6 +7,7 @@ import { getObjectHref, type CatalogObject } from "@/entities/catalog";
 import { GalaxyDot, kindLabels, KindIcon, statusLabels } from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
 import { useDiscovery } from "@/features/discoveries";
+import { useUnits } from "@/features/settings";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { ArrowRightIcon, HeartIcon } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
@@ -32,7 +33,8 @@ export function DiscoveryTile({ object, size }: { object: CatalogObject; size: T
   const { isFavourite, toggleFavourite } = useDiscovery(object);
   const artwork = getEntityArtwork(object.id, object.galaxyId);
   const feature = size === "feature";
-  const metrics = feature ? getTileMetrics(object) : [];
+  const units = useUnits();
+  const metrics = feature ? getTileMetrics(object, units) : [];
   const description =
     "description" in object && object.description ? object.description : object.summary;
 

@@ -324,6 +324,23 @@
   background: var(--glass-fill-strong);
 }
 
+/*
+ * Panels over the 3D scene take their opacity from the settings, as --hud-opacity from 0 to 1.
+ * At 0.6 they match the glass tokens.
+ */
+@utility hud {
+  --glass-fill: linear-gradient(
+    120deg,
+    rgb(26 36 64 / calc(var(--hud-opacity) - 0.05)) 0%,
+    rgb(11 17 32 / calc(var(--hud-opacity) + 0.05)) 100%
+  );
+  --glass-fill-strong: linear-gradient(
+    120deg,
+    rgb(26 36 64 / calc(var(--hud-opacity) + 0.15)) 0%,
+    rgb(11 17 32 / calc(var(--hud-opacity) + 0.25)) 100%
+  );
+}
+
 /* ---------- Layout ---------- */
 @utility page-container {
   width: 100%;

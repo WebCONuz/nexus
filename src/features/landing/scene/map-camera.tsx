@@ -7,6 +7,7 @@ import { PerspectiveCamera, Spherical, Vector3 } from "three";
 import { degrees, nearestAngle } from "@/shared/lib/angle";
 import { durations, gsapEases } from "@/shared/motion";
 import { gsap, ScrollTrigger } from "@/shared/motion/gsap";
+import { useSceneSettings } from "@/shared/three/quality";
 import { cameraDistance, mapGalaxies, OVERVIEW_TARGET, type MapView } from "../model/galaxy-map";
 
 const HOME = { azimuth: 0, polar: degrees(62) };
@@ -21,6 +22,7 @@ interface MapCameraProps {
 /** Drag to orbit, page scroll to travel, and flights between galaxies. */
 export function MapCamera({ view, track }: MapCameraProps) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const { dragSpeed } = useSceneSettings();
   const get = useThree((state) => state.get);
   const aspect = useThree((state) => state.size.width / state.size.height);
   const first = useRef(true);
@@ -102,7 +104,7 @@ export function MapCamera({ view, track }: MapCameraProps) {
       dampingFactor={0.06}
       enablePan={false}
       enableZoom={false}
-      rotateSpeed={0.5}
+      rotateSpeed={0.5 * dragSpeed}
       minPolarAngle={POLAR_RANGE.min}
       maxPolarAngle={POLAR_RANGE.max}
     />

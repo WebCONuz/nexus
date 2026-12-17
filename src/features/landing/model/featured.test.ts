@@ -19,7 +19,7 @@ describe("featured discoveries", () => {
   it("gives every large tile at most three figures", () => {
     for (const { value } of featuredCategories) {
       const [first] = getFeatured(value);
-      const metrics = first ? getTileMetrics(first) : [];
+      const metrics = first ? getTileMetrics(first, "metric") : [];
       expect(metrics.length).toBeGreaterThan(0);
       expect(metrics.length).toBeLessThanOrEqual(3);
     }

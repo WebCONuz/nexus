@@ -1,7 +1,8 @@
 "use client";
 
+import { useUnits } from "@/features/settings";
 import { thermalRamp } from "@/shared/config/assets";
-import { formatNumber } from "@/shared/lib/format";
+import { formatTemperature } from "@/shared/lib/units";
 import { useReducedMotion } from "@/shared/motion";
 import { useWebGLSupport } from "@/shared/three/use-webgl-support";
 import { SegmentedControl } from "@/shared/ui";
@@ -23,8 +24,9 @@ export function PlanetLayerSwitch({ temperature }: PlanetLayerSwitchProps) {
   const { layer, setLayer } = usePlanetLayers();
   const webgl = useWebGLSupport();
   const reduced = useReducedMotion();
+  const units = useUnits();
   const [cold, hot] = temperature
-    ? [Math.min(...temperature), Math.max(...temperature)].map((t) => `${formatNumber(t)} °C`)
+    ? [Math.min(...temperature), Math.max(...temperature)].map((t) => formatTemperature(t, units))
     : ["Cooler", "Warmer"];
 
   return (

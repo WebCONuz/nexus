@@ -521,3 +521,79 @@ test("the mission log records real actions and the rings lead to the galaxies", 
     .click();
   await expect(page).toHaveURL("/galaxy/veloris");
 });
+
+test("settings reach the other pages: units, language and the HUD", async ({ page }) => {
+  await page.goto("/settings");
+  // Retried, because a click can land before hydration.
+  await expect(async () => {
+    await page.getByRole("radio", { name: "Imperial" }).click();
+    await expect(page.getByRole("region", { name: "Live preview" })).toContainText("11,272 mi", {
+      timeout: 1000,
+    });
+  }).toPass();
+  await page.getByRole("slider", { name: "HUD opacity" }).press("End");
+  await page.getByRole("radio", { name: "Oʻzbekcha" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Asbobingizni sozlang.");
+
+  await page.goto("/planet/aetherion-prime");
+  await expect(page.getByRole("region", { name: "Measured readings" })).toContainText("10°F mean");
+  await page.goto("/universe");
+  await expect(page.getByRole("link", { name: "Kashfiyotlar" })).toBeVisible();
+  await expect(page.locator(".hud")).toHaveCSS("--hud-opacity", "1");
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Asliga qaytarish" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tune your instrument.");
+});
+
+test("sound starts only after a gesture and follows the settings", async ({ page }) => {
+  await page.addInitScript(() => {
+    const counter = window as unknown as { starts: number };
+    counter.starts = 0;
+    for (const node of [OscillatorNode, AudioBufferSourceNode]) {
+      const start = node.prototype.start;
+      node.prototype.start = function (...args: [number?]) {
+        counter.starts += 1;
+        return start.apply(this, args);
+      };
+    }
+  });
+  const getStarts = () => page.evaluate(() => (window as unknown as { starts: number }).starts);
+  await page.goto("/settings");
+  const ambience = page.getByRole("switch", { name: "Ambient soundscape" });
+  await expect(ambience).not.toBeChecked();
+  expect(await getStarts()).toBe(0);
+  await page.getByRole("switch", { name: "Interface sounds" }).press("Space");
+  const before = await getStarts();
+  await ambience.press("Space");
+  // Four voices, the filter's tide and the noise.
+  await expect.poll(getStarts).toBe(before + 6);
+});
+
+test("the profile can be edited and shared as a picture", async ({ page }) => {
+  await page.goto("/profile");
+  const editor = page.getByRole("dialog", { name: "Edit profile" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Edit profile" }).click({ timeout: 1000 });
+    await expect(editor).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await editor.getByRole("textbox", { name: "Name" }).fill(" ");
+  await editor.getByRole("button", { name: "Save changes" }).click();
+  await expect(editor.getByRole("textbox", { name: "Name" })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await editor.getByRole("textbox", { name: "Name" }).fill("Oran Vey");
+  await editor.getByRole("radio", { name: "Seraph-9" }).check({ force: true });
+  await editor.getByRole("button", { name: "Save changes" }).click();
+  await expect(editor).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Oran Vey" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Oran Vey" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Share card" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PNG" }).click();
+  expect((await download).suggestedFilename()).toBe("nexus-explorer.png");
+});

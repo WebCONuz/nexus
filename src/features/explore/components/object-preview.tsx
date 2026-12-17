@@ -8,9 +8,11 @@ import {
   hasOwnPage,
   type CatalogObject,
 } from "@/entities/catalog";
+import { getAnomalyMetrics } from "@/entities/anomaly";
 import { GalaxyDot, kindLabels, statusLabels } from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
 import { DiscoveryActions, VisitRecorder } from "@/features/discoveries";
+import { useUnits } from "@/features/settings";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useIsMobile } from "@/shared/hooks";
 import { formatCoordinates } from "@/shared/lib/format";
@@ -58,7 +60,8 @@ function PreviewContent({
   getPreviewHref,
 }: Pick<ObjectPreviewProps, "getPreviewHref"> & { object: CatalogObject }) {
   const artwork = getEntityArtwork(object.id, object.galaxyId);
-  const metrics = object.kind === "anomaly" ? object.metrics : [];
+  const units = useUnits();
+  const metrics = object.kind === "anomaly" ? getAnomalyMetrics(object, units) : [];
   return (
     <div className="min-h-0 md:grid md:grid-cols-[5fr_6fr] md:grid-rows-[minmax(0,1fr)]">
       <VisitRecorder id={object.id} />

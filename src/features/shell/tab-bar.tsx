@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslation } from "@/features/settings";
 import { cn } from "@/shared/lib/cn";
 import { isActive, tabNavigation } from "./navigation";
 
 export function TabBar() {
   const pathname = usePathname();
+  const { t, language } = useTranslation();
   return (
     <nav
-      aria-label="Tabs"
+      lang={language}
+      aria-label={t("Tabs")}
       className="glass fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 h-(--tabbar-height) rounded-xl glass-strong lg:hidden"
     >
       <ul className="grid h-full grid-cols-5 gap-1 p-1">
@@ -27,7 +30,7 @@ export function TabBar() {
                 )}
               >
                 <IconComponent size={18} className={cn(active && "text-signal")} />
-                {item.label}
+                {t(item.label)}
               </Link>
             </li>
           );

@@ -7,6 +7,7 @@ import { MathUtils, PerspectiveCamera, Spherical, Vector3 } from "three";
 import { nearestAngle } from "@/shared/lib/angle";
 import { gsapEases, useMotionPreferences } from "@/shared/motion";
 import { gsap } from "@/shared/motion/gsap";
+import { useSceneSettings } from "@/shared/three/quality";
 import { publishCamera } from "../model/camera-store";
 import type { Focus, Layer } from "../model/focus";
 import { getCameraView, getPanelShift, getTarget } from "../model/view";
@@ -42,6 +43,7 @@ interface Flight {
  */
 export function CameraRig({ focus, layer, resets, panelOpen, handle }: CameraRigProps) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const { dragSpeed } = useSceneSettings();
   const flight = useRef<Flight | null>(null);
   const locked = useRef(new Vector3());
   const started = useRef(false);
@@ -173,7 +175,7 @@ export function CameraRig({ focus, layer, resets, panelOpen, handle }: CameraRig
       ref={controls}
       enableDamping
       dampingFactor={0.06}
-      rotateSpeed={0.6}
+      rotateSpeed={0.6 * dragSpeed}
       // Shift + drag. A locked world stays in the centre.
       enablePan={focus.level === "region"}
       minDistance={range.distance[0]}

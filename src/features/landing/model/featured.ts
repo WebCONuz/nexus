@@ -1,5 +1,6 @@
 import { getObjectById, type CatalogObject } from "@/entities/catalog";
-import { formatNumber } from "@/shared/lib/format";
+import { getAnomalyMetrics } from "@/entities/anomaly";
+import { formatLength, formatTemperature, type UnitSystem } from "@/shared/lib/units";
 
 export const featuredCategories = [
   { value: "all", label: "All" },
@@ -37,19 +38,21 @@ export interface TileMetric {
 }
 
 /** Up to three figures for the large tile. */
-export function getTileMetrics(object: CatalogObject): TileMetric[] {
+export function getTileMetrics(object: CatalogObject, units: UnitSystem): TileMetric[] {
   switch (object.kind) {
     case "anomaly":
       return [
-        ...object.metrics.slice(0, 2),
+        ...getAnomalyMetrics(object, units).slice(0, 2),
         ...(object.hazard ? [{ label: "Hazard", value: `Level ${object.hazard}` }] : []),
       ];
     case "planet": {
       const { diameterKm, gravityG, temperatureC } = object.metrics;
       return [
-        ...(diameterKm ? [{ label: "Diameter", value: `${formatNumber(diameterKm)} km` }] : []),
+        ...(diameterKm ? [{ label: "Diameter", value: formatLength(diameterKm, units) }] : []),
         ...(gravityG ? [{ label: "Gravity", value: `${gravityG} g` }] : []),
-        ...(temperatureC ? [{ label: "Mean", value: `${temperatureC.mean} °C` }] : []),
+        ...(temperatureC
+          ? [{ label: "Mean", value: formatTemperature(temperatureC.mean, units) }]
+          : []),
       ];
     }
     case "artifact":

@@ -56,6 +56,14 @@ flowchart TD
 read the settings store. `app/providers.tsx` resolves the settings and passes them down through
 `MotionProvider` and `SceneSettingsContext`.
 
+**Units and language.** Data is metric. `shared/lib/units.ts` converts it at the moment it is shown,
+with `useUnits()` from the settings. `useTranslation()` covers the menus, the profile and the
+settings; a missing translation is a type error. The archive's own texts are in English. A new
+language is one more dictionary in `features/settings/model/messages.ts`.
+
+**Sound is synthesised** in `features/sound` with Web Audio. The context is created on the first
+click or key press, and only if the settings ask for sound.
+
 **One RAF loop for scrolling.** Lenis runs on GSAP's ticker, so smooth scroll, ScrollTrigger and
 timelines advance together. Import GSAP from `shared/motion/gsap`, where plugins are registered.
 

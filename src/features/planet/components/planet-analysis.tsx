@@ -2,8 +2,10 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { getGasShares, type Planet, type PlanetAnalysis as Analysis } from "@/entities/planet";
-import { AreaChart, BarChart, DonutChart, ticks, Treemap } from "@/shared/charts";
+import { useUnits } from "@/features/settings";
+import { AreaChart, BarChart, DonutChart, ticks, Treemap, type Domain } from "@/shared/charts";
 import { formatNumber } from "@/shared/lib/format";
+import { convertTemperature, getDegreeSign, type UnitSystem } from "@/shared/lib/units";
 import { gsapEases, useReducedMotion } from "@/shared/motion";
 import { gsap, useGSAP } from "@/shared/motion/gsap";
 import { SegmentedControl, type SegmentedControlProps } from "@/shared/ui";
@@ -39,19 +41,23 @@ const temperatureLayers = [
   { value: "upper", label: "Upper atm." },
 ] as const;
 /** Shared by both layers, so switching shows the real difference. */
-const temperatureDomain = { min: -80, max: 40 };
-const temperatureTicks = ticks(temperatureDomain, 40).map((value) => ({
-  value,
-  label: `${formatNumber(value)}°`,
-}));
+const temperatureScales: Record<UnitSystem, { domain: Domain; step: number }> = {
+  metric: { domain: { min: -80, max: 40 }, step: 40 },
+  imperial: { domain: { min: -120, max: 120 }, step: 60 },
+};
 
 function TemperatureCard({ temperature }: { temperature: Analysis["temperature"] }) {
   const [layer, setLayer] = useState<keyof Analysis["temperature"]>("surface");
-  const samples = toLatitudeSamples(temperature[layer]);
+  const units = useUnits();
+  const { domain, step } = temperatureScales[units];
+  const sign = getDegreeSign(units);
+  const samples = toLatitudeSamples(
+    temperature[layer].map((value) => convertTemperature(value, units)),
+  );
   return (
     <ChartCard
       title="Temperature distribution"
-      subtitle={`°C by latitude · ${layer === "surface" ? "surface" : "upper atmosphere"}`}
+      subtitle={`${sign} by latitude · ${layer === "surface" ? "surface" : "upper atmosphere"}`}
       control={{
         label: "Temperature layer",
         options: temperatureLayers,
@@ -64,9 +70,9 @@ function TemperatureCard({ temperature }: { temperature: Analysis["temperature"]
         dimension="Latitude"
         measure="Temperature"
         samples={samples}
-        format={(value) => `${formatNumber(value)} °C`}
-        domain={temperatureDomain}
-        ticks={temperatureTicks}
+        format={(value) => `${formatNumber(Math.round(value * 10) / 10)} ${sign}`}
+        domain={domain}
+        ticks={ticks(domain, step).map((value) => ({ value, label: `${formatNumber(value)}°` }))}
         axisLabels={["90°S", "0°", "90°N"]}
         rest={Math.floor(samples.length / 2)}
       />

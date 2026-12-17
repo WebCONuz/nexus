@@ -1,3 +1,4 @@
+import type { Message } from "@/features/settings";
 import { routes } from "@/shared/config/routes";
 import {
   BookmarkIcon,
@@ -9,7 +10,7 @@ import {
 } from "@/shared/icons";
 
 interface NavigationItem {
-  label: string;
+  label: Message;
   href: string;
   /** Detail routes that keep this item highlighted. */
   children?: readonly string[];

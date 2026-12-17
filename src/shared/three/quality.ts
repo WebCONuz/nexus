@@ -25,11 +25,14 @@ export const qualityPresets: Record<RenderQuality, QualityPreset> = {
 export interface SceneSettings {
   quality: RenderQuality;
   starCount: number;
+  /** Turn per drag, where 1 is normal. Negative when a drag moves the camera, not the scene. */
+  dragSpeed: number;
 }
 
 export const SceneSettingsContext = createContext<SceneSettings>({
   quality: "high",
   starCount: 20_000,
+  dragSpeed: 1,
 });
 
 export const useSceneSettings = () => use(SceneSettingsContext);

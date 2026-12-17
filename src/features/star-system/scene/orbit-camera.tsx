@@ -8,6 +8,7 @@ import { getWorldOffset, type StarSystem, type World } from "@/entities/star-sys
 import { degrees, nearestAngle } from "@/shared/lib/angle";
 import { durations, gsapEases } from "@/shared/motion";
 import { gsap } from "@/shared/motion/gsap";
+import { useSceneSettings } from "@/shared/three/quality";
 import type { OrbitClock } from "../model/orbit-clock";
 import { getCameraPose, getCoveredWidth } from "../model/view";
 
@@ -34,6 +35,7 @@ interface OrbitCameraProps {
  */
 export function OrbitCamera({ system, world, clock }: OrbitCameraProps) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const { dragSpeed } = useSceneSettings();
   const flight = useRef<Flight | null>(null);
   const locked = useRef(new Vector3());
   /** The world of the last flight, or null before the first pose. */
@@ -130,7 +132,7 @@ export function OrbitCamera({ system, world, clock }: OrbitCameraProps) {
       ref={controls}
       enableDamping
       dampingFactor={0.06}
-      rotateSpeed={0.5}
+      rotateSpeed={0.5 * dragSpeed}
       enablePan={false}
       enableZoom={false}
       minPolarAngle={POLAR_RANGE.min}

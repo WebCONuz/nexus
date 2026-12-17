@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { getPlanetById } from "@/entities/planet";
+import { useUnits } from "@/features/settings";
 import { getAsset, getEntityArtwork } from "@/shared/config/assets";
 import {
   BookmarkIcon,
@@ -19,7 +20,8 @@ import {
   ZoomOutIcon,
 } from "@/shared/icons";
 import { cn } from "@/shared/lib/cn";
-import { formatCoordinates, formatNumber } from "@/shared/lib/format";
+import { formatCoordinates } from "@/shared/lib/format";
+import { formatLength, formatTemperature } from "@/shared/lib/units";
 import { useReducedMotion } from "@/shared/motion";
 import { GlowDot } from "@/shared/ui";
 import type { InstrumentMode } from "../model/instrument";
@@ -49,6 +51,7 @@ function useFocusDemo(active: boolean): number {
 /** A miniature of the Universe Explorer. Illustration only, so it is hidden from assistive tech. */
 export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
   const reduced = useReducedMotion();
+  const units = useUnits();
   const target = getPlanetById("thalassa-4");
   const focused = useFocusDemo(mode === "access" && !reduced);
   if (!target) return null;
@@ -57,8 +60,8 @@ export function InstrumentWindow({ mode }: { mode: InstrumentMode }) {
   const showPanel = mode === "universe" || mode === "data";
   const { diameterKm, temperatureC } = target.metrics;
   const rows = [
-    { label: "Temperature", value: temperatureC && `${temperatureC.mean} °C` },
-    { label: "Diameter", value: diameterKm && `${formatNumber(diameterKm)} km` },
+    { label: "Temperature", value: temperatureC && formatTemperature(temperatureC.mean, units) },
+    { label: "Diameter", value: diameterKm && formatLength(diameterKm, units) },
     {
       label: "Atmosphere",
       value: target.atmosphere?.gases.map((gas) => gas.formula).join(" · "),

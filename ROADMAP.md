@@ -48,9 +48,9 @@ Ordered by priority. `TODO(<feature>)` comments mark the main insertion points i
 
 ## 9. Profile and Settings
 
-- [ ] Profile editing, share card, quick settings
-- [ ] Language, units, HUD opacity, camera controls, live preview
-- [ ] Sound: settings are stored, but nothing plays yet
+- [x] Profile editing, share card, quick settings
+- [x] Language, units, HUD opacity, camera controls, live preview
+- [x] Sound: settings are stored, but nothing plays yet
 
 ## Across features
 

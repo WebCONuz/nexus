@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSettingsStore } from "@/features/settings";
+import { useHudStyle, useSettingsStore } from "@/features/settings";
 import { getEntityArtwork } from "@/shared/config/assets";
 import { useHotkey, useIsMobile } from "@/shared/hooks";
 import { ArrowRightIcon, OrbitIcon } from "@/shared/icons";
@@ -44,6 +44,7 @@ export function Explorer({ focusId }: { focusId: string | null }) {
   const reduced = useReducedMotion();
   const live = useWebGLSupport() && !reduced;
   const labelMode = useSettingsStore((state) => state.labelMode);
+  const hudStyle = useHudStyle();
   const updateSettings = useSettingsStore((state) => state.update);
   const visit = useRecentStore((state) => state.visit);
 
@@ -86,7 +87,7 @@ export function Explorer({ focusId }: { focusId: string | null }) {
   const { coordinates } = focus.object;
 
   return (
-    <div className="relative isolate h-dvh overflow-hidden bg-scene">
+    <div style={hudStyle} className="relative isolate h-dvh overflow-hidden bg-scene hud">
       <div className="absolute inset-0 -z-10">
         {live ? (
           <UniverseCanvas

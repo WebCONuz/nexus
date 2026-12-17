@@ -85,11 +85,11 @@ describe("camera", () => {
 
 describe("readings", () => {
   it("leaves out what is unknown", () => {
-    expect(getReadings(resolveFocus("thalassa-4").object)).toEqual([
+    expect(getReadings(resolveFocus("thalassa-4").object, "metric")).toEqual([
       { label: "Temperature", value: "−48", unit: "°C mean" },
       { label: "Diameter", value: "18,420", unit: "km" },
     ]);
-    expect(getReadings(resolveFocus("halcyon").object)).toEqual([]);
+    expect(getReadings(resolveFocus("halcyon").object, "metric")).toEqual([]);
   });
 
   it("sums up a system in one line", () => {

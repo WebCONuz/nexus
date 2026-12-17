@@ -1,9 +1,13 @@
+"use client";
+
 import { statusLabels } from "@/entities/core";
 import { getPlanetById } from "@/entities/planet";
 import type { StarSystem, World } from "@/entities/star-system";
+import { useUnits } from "@/features/settings";
 import { routes } from "@/shared/config/routes";
 import { ArrowRightIcon, OrbitIcon } from "@/shared/icons";
 import { formatNumber } from "@/shared/lib/format";
+import { formatLength, formatTemperature } from "@/shared/lib/units";
 import { ButtonLink, StatusPill } from "@/shared/ui";
 import { FactList } from "./fact-list";
 
@@ -12,6 +16,7 @@ const measured = (value: number | undefined, unit: string) =>
 
 /** The selected world, in short. */
 export function WorldDetails({ system, world }: { system: StarSystem; world: World }) {
+  const units = useUnits();
   const planet = world.planetId ? getPlanetById(world.planetId) : undefined;
   const { orbitAu, orbitalPeriodDays, diameterKm, temperatureC } = planet?.metrics ?? {};
 
@@ -38,8 +43,11 @@ export function WorldDetails({ system, world }: { system: StarSystem; world: Wor
         facts={[
           { label: "Orbit", value: measured(orbitAu, "AU") },
           { label: "Year", value: measured(orbitalPeriodDays, "days") },
-          { label: "Diameter", value: measured(diameterKm, "km") },
-          { label: "Mean temperature", value: measured(temperatureC?.mean, "°C") },
+          { label: "Diameter", value: diameterKm ? formatLength(diameterKm, units) : undefined },
+          {
+            label: "Mean temperature",
+            value: temperatureC && formatTemperature(temperatureC.mean, units),
+          },
         ]}
       />
       {planet && (

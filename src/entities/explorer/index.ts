@@ -6,4 +6,12 @@ export {
   type MissionLogEntry,
 } from "./model";
 export { explorer, signalTimeline } from "./data";
+export {
+  avatarKeys,
+  profileSchema,
+  useProfileStore,
+  type AvatarKey,
+  type Profile,
+} from "./profile-store";
+export { ExplorerAvatar, ExplorerName } from "./ui/identity";
 export { getRankProgress, getUnlockedAchievements } from "./selectors";

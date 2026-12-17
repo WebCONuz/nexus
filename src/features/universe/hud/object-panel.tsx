@@ -6,6 +6,7 @@ import { kindLabels, statusLabels } from "@/entities/core";
 import { getGalaxy } from "@/entities/galaxy";
 import type { Planet } from "@/entities/planet";
 import { useDiscovery } from "@/features/discoveries";
+import { useUnits } from "@/features/settings";
 import { getEntityArtwork } from "@/shared/config/assets";
 import {
   ArrowRightIcon,
@@ -68,7 +69,7 @@ export function ObjectPanel({ object, onClose }: ObjectPanelProps) {
 
 /** Everything known about the object, short. Shared by the side panel and the sheet on phones. */
 export function ObjectSummary({ object }: { object: CatalogObject }) {
-  const readings = getReadings(object);
+  const readings = getReadings(object, useUnits());
   const planet = object.kind === "planet" ? object : undefined;
   return (
     <div className="space-y-5">
